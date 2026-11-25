@@ -19,4 +19,3 @@ boa_engine = { version = "0.22.0", default-features = false }
 tulpar-css = { workspace = true }
 tulpar-style = { workspace = true }
 tulpar-layout = { workspace = true }
-tulpar-paint = { workspace = true }

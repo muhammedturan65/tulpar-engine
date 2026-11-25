@@ -143,5 +143,35 @@ pub fn get_engine_capabilities() -> Vec<SubsystemCapability> {
             CapabilityStatus::ImplementedAndTested,
             "Directive fallback, connect/script-src enforcement, active mixed content blocking, crash log sanitization",
         ),
+        SubsystemCapability::new(
+            "Graphics",
+            "Image Decode & Decompression Bomb Defense",
+            CapabilityStatus::ImplementedAndTested,
+            "PNG/JPEG/WebP/GIF sniffing, BMP & PPM decoders, 16K dimension limits, 64MB memory cap, 250:1 ratio cap",
+        ),
+        SubsystemCapability::new(
+            "Graphics",
+            "HTML5 Canvas 2D API & State Model",
+            CapabilityStatus::ImplementedAndTested,
+            "W3C Canvas 2D rendering context, save/restore state stack, 2D affine transforms, paths, fill/stroke, ImageData",
+        ),
+        SubsystemCapability::new(
+            "Graphics",
+            "Safe SVG Vector Subset",
+            CapabilityStatus::ImplementedAndTested,
+            "Safe SVG shapes renderer with script execution and external network tracking strictly blocked",
+        ),
+        SubsystemCapability::new(
+            "Media",
+            "Audio/Video Lifecycle & Codec Matrix",
+            CapabilityStatus::ImplementedAndTested,
+            "WebM/VP8/VP9/AV1/Opus royalty-free priority; H.264/AAC platform delegation; monotonic MediaClock sync",
+        ),
+        SubsystemCapability::new(
+            "Graphics",
+            "GPU Resource Management & CPU Fallback",
+            CapabilityStatus::ImplementedAndTested,
+            "wgpu hardware abstraction with automatic seamless fallback to SoftwareSurface on device loss (ADR-0003)",
+        ),
     ]
 }

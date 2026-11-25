@@ -1393,7 +1393,6 @@ dependencies = [
  "tulpar-html",
  "tulpar-layout",
  "tulpar-net",
- "tulpar-paint",
  "tulpar-security",
  "tulpar-storage",
  "tulpar-style",

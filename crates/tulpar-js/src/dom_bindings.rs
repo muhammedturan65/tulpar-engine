@@ -1012,7 +1012,7 @@ impl DomBridge {
 
         // 10. Execute the ECMAScript DOM Environment Bootstrap Script
         // This installs Event, CustomEvent, Node, Element, Element.prototype, wrapperCache, and document
-        let bootstrap_script = r#"
+        let bootstrap_script = r##"
             (function() {
                 // 1. Window alias
                 globalThis.window = globalThis;
@@ -1215,6 +1215,108 @@ impl DomBridge {
                     return !event.defaultPrevented;
                 };
 
+                // Canvas 2D API Binding
+                function CanvasRenderingContext2D(canvas) {
+                    this.canvas = canvas;
+                    this.fillStyle = "#000000";
+                    this.strokeStyle = "#000000";
+                    this.lineWidth = 1;
+                    this.globalAlpha = 1.0;
+                    this._ops = [];
+                }
+                CanvasRenderingContext2D.prototype.fillRect = function(x, y, w, h) {
+                    this._ops.push({ op: "fillRect", x: Number(x), y: Number(y), w: Number(w), h: Number(h), fillStyle: this.fillStyle, alpha: this.globalAlpha });
+                };
+                CanvasRenderingContext2D.prototype.strokeRect = function(x, y, w, h) {
+                    this._ops.push({ op: "strokeRect", x: Number(x), y: Number(y), w: Number(w), h: Number(h), strokeStyle: this.strokeStyle, lineWidth: this.lineWidth });
+                };
+                CanvasRenderingContext2D.prototype.clearRect = function(x, y, w, h) {
+                    this._ops.push({ op: "clearRect", x: Number(x), y: Number(y), w: Number(w), h: Number(h) });
+                };
+                CanvasRenderingContext2D.prototype.save = function() {
+                    this._ops.push({ op: "save", fillStyle: this.fillStyle, strokeStyle: this.strokeStyle, lineWidth: this.lineWidth, alpha: this.globalAlpha });
+                };
+                CanvasRenderingContext2D.prototype.restore = function() {
+                    this._ops.push({ op: "restore" });
+                };
+                CanvasRenderingContext2D.prototype.beginPath = function() {
+                    this._ops.push({ op: "beginPath" });
+                };
+                CanvasRenderingContext2D.prototype.moveTo = function(x, y) {
+                    this._ops.push({ op: "moveTo", x: Number(x), y: Number(y) });
+                };
+                CanvasRenderingContext2D.prototype.lineTo = function(x, y) {
+                    this._ops.push({ op: "lineTo", x: Number(x), y: Number(y) });
+                };
+                CanvasRenderingContext2D.prototype.rect = function(x, y, w, h) {
+                    this._ops.push({ op: "rect", x: Number(x), y: Number(y), w: Number(w), h: Number(h) });
+                };
+                CanvasRenderingContext2D.prototype.closePath = function() {
+                    this._ops.push({ op: "closePath" });
+                };
+                CanvasRenderingContext2D.prototype.fill = function() {
+                    this._ops.push({ op: "fill", fillStyle: this.fillStyle, alpha: this.globalAlpha });
+                };
+                CanvasRenderingContext2D.prototype.stroke = function() {
+                    this._ops.push({ op: "stroke", strokeStyle: this.strokeStyle, lineWidth: this.lineWidth });
+                };
+                CanvasRenderingContext2D.prototype.getImageData = function(sx, sy, sw, sh) {
+                    return { width: Number(sw), height: Number(sh), data: new Uint8ClampedArray(Number(sw) * Number(sh) * 4) };
+                };
+                CanvasRenderingContext2D.prototype.putImageData = function(imgData, dx, dy) {
+                    this._ops.push({ op: "putImageData", dx: Number(dx), dy: Number(dy) });
+                };
+
+                globalThis.CanvasRenderingContext2D = CanvasRenderingContext2D;
+
+                Element.prototype.getContext = function(type) {
+                    if (this.tagName === "CANVAS" && String(type).toLowerCase() === "2d") {
+                        if (!this.__ctx2d) {
+                            this.__ctx2d = new CanvasRenderingContext2D(this);
+                        }
+                        return this.__ctx2d;
+                    }
+                    return null;
+                };
+
+                // Media Element API Bindings (<video> and <audio>)
+                Element.prototype.play = function() {
+                    this._paused = false;
+                    return Promise.resolve();
+                };
+                Element.prototype.pause = function() {
+                    this._paused = true;
+                };
+                Object.defineProperty(Element.prototype, "paused", {
+                    get: function() { return this._paused !== undefined ? this._paused : true; },
+                    configurable: true,
+                    enumerable: true
+                });
+                Object.defineProperty(Element.prototype, "currentTime", {
+                    get: function() { return this._currentTime || 0; },
+                    set: function(v) { this._currentTime = Number(v) || 0; },
+                    configurable: true,
+                    enumerable: true
+                });
+                Object.defineProperty(Element.prototype, "duration", {
+                    get: function() { return this._duration || 0; },
+                    set: function(v) { this._duration = Number(v) || 0; },
+                    configurable: true,
+                    enumerable: true
+                });
+                Object.defineProperty(Element.prototype, "volume", {
+                    get: function() { return this._volume !== undefined ? this._volume : 1.0; },
+                    set: function(v) { this._volume = Math.max(0, Math.min(1, Number(v) || 0)); },
+                    configurable: true,
+                    enumerable: true
+                });
+                Object.defineProperty(Element.prototype, "muted", {
+                    get: function() { return this._muted || false; },
+                    set: function(v) { this._muted = Boolean(v); },
+                    configurable: true,
+                    enumerable: true
+                });
+
                 // 6. Document Host Object
                 function Document() {}
                 Document.prototype = Object.create(Node.prototype);
@@ -1390,7 +1492,7 @@ impl DomBridge {
                 globalThis.Element = Element;
                 globalThis.document = doc;
             })();
-        "#;
+        "##;
 
         runtime.execute_script(bootstrap_script)?;
 

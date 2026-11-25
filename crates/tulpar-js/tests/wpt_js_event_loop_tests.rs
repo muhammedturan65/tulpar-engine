@@ -605,3 +605,49 @@ fn test_wpt_js_navigator_permissions_query() {
         vec!["INITIAL_GEO=prompt", "AFTER_GRANT_GEO=granted", "CAMERA=prompt"]
     );
 }
+
+#[test]
+fn test_wpt_js_canvas_2d_and_media_elements() {
+    let mut adapter = BoaRuntimeAdapter::new();
+    let html = r#"<!doctype html><html><body><canvas id="c"></canvas><video id="v"></video></body></html>"#;
+    let tree = Rc::new(RefCell::new(HtmlParser::parse(html)));
+    let ev = Rc::new(RefCell::new(EventLoop::new()));
+    let timers = Rc::new(RefCell::new(TimerManager::new()));
+    let bridge = DomBridge::new(tree, ev.clone(), timers);
+
+    bridge.install(&mut adapter).unwrap();
+
+    let script = r##"
+        var canvas = document.getElementById("c");
+        var ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ff0000";
+        ctx.fillRect(10, 10, 50, 50);
+        ctx.save();
+        ctx.fillStyle = "#0000ff";
+        ctx.restore();
+
+        console.log("CANVAS_OPS=" + ctx._ops.length);
+
+        var video = document.getElementById("v");
+        console.log("VIDEO_INITIAL_PAUSED=" + video.paused);
+        video.play();
+        console.log("VIDEO_PLAYING=" + !video.paused);
+        video.currentTime = 12.5;
+        console.log("VIDEO_TIME=" + video.currentTime);
+        video.volume = 0.5;
+        console.log("VIDEO_VOL=" + video.volume);
+    "##;
+    adapter.execute_script(script).unwrap();
+    ev.borrow_mut().run_until_idle(&mut adapter).unwrap();
+
+    assert_eq!(
+        bridge.console_logs(),
+        vec![
+            "CANVAS_OPS=3",
+            "VIDEO_INITIAL_PAUSED=true",
+            "VIDEO_PLAYING=true",
+            "VIDEO_TIME=12.5",
+            "VIDEO_VOL=0.5"
+        ]
+    );
+}

@@ -58,6 +58,18 @@ impl SoftwareSurface {
         ))
     }
 
+    /// Sets the pixel at (x, y) unconditionally (without blending).
+    pub fn set_pixel(&mut self, x: usize, y: usize, color: Color) {
+        if x >= self.width || y >= self.height {
+            return;
+        }
+        let idx = (y * self.width + x) * 4;
+        self.pixels[idx] = color.r;
+        self.pixels[idx + 1] = color.g;
+        self.pixels[idx + 2] = color.b;
+        self.pixels[idx + 3] = color.a;
+    }
+
     /// Blends a pixel using standard Porter-Duff source-over alpha blending.
     pub fn blend_pixel(&mut self, x: usize, y: usize, r: u8, g: u8, b: u8, a: u8) {
         if x >= self.width || y >= self.height || a == 0 {

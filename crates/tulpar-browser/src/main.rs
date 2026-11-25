@@ -8,7 +8,10 @@ use tulpar_css::{CssParser, OriginKind};
 use tulpar_html::HtmlParser;
 use tulpar_js::{BoaRuntimeAdapter, DomBridge, EventLoop, JsRuntime, TimerManager};
 use tulpar_layout::LayoutEngine;
-use tulpar_paint::{PaintEngine, SoftwareSurface};
+use tulpar_paint::{
+    CanvasRenderingContext2D, GpuDeviceManager, ImageFormatMatrix, ImageSecurityLimits,
+    MediaCodecMatrix, PaintEngine, SoftwareSurface,
+};
 use tulpar_security::{get_schemeful_site, PublicSuffixList};
 use tulpar_style::{Color, StyleResolver};
 use tulpar_net::{FetchEngine, FetchRequest, NavigationController, RequestMode, TulparUrl};
@@ -342,13 +345,68 @@ fn main() {
         return;
     }
 
+    if args.iter().any(|arg| arg == "--graphics-diagnostics") {
+        println!("============================================================");
+        println!("       TULPAR ENGINE GRAPHICS, CANVAS & MEDIA DIAGNOSTICS    ");
+        println!("============================================================");
+        println!("1. Supported Image Format Matrix:");
+        for entry in ImageFormatMatrix::entries() {
+            println!("  - {:<6} ({:<24}): Alpha={} Anim={} | {}", entry.format.extension(), entry.mime_type, entry.supports_alpha, entry.supports_animation, entry.license_notes);
+        }
+        println!("\n2. Image Decompression Bomb Security Limits:");
+        let limits = ImageSecurityLimits::default();
+        println!("  - Max Dimensions      : {}x{} px", limits.max_width, limits.max_height);
+        println!("  - Max Memory Cap      : {} MB per image", limits.max_decoded_bytes / (1024 * 1024));
+        println!("  - Max Expansion Ratio : {}:1", limits.max_compression_ratio);
+
+        println!("\n3. Audio/Video Codec & Patent Licensing Matrix:");
+        for codec in MediaCodecMatrix::entries() {
+            println!("  - {:<10} ({:<5} / {:<4}) : {:<35} | {}", codec.name, codec.media_type, codec.container, codec.licensing_tier.to_string(), codec.patent_pool_notes);
+        }
+
+        println!("\n4. GPU Abstraction & Software Fallback (ADR-0003):");
+        let gpu = GpuDeviceManager::default();
+        println!("  - Active Backend      : {}", gpu.backend());
+        println!("  - Fallback Status     : {}", if gpu.is_fallback_active() { "Active (Headless / CPU Rasterizer)" } else { "Hardware Accelerated" });
+        println!("============================================================");
+        return;
+    }
+
+    if let Some(_pos) = args.iter().position(|arg| arg == "--render-canvas") {
+        let width = 400;
+        let height = 300;
+        let mut ctx = CanvasRenderingContext2D::new(width, height);
+        ctx.set_fill_style(tulpar_style::Color::rgb(240, 240, 245));
+        ctx.fill_rect(0.0, 0.0, width as f32, height as f32);
+
+        // Draw sample canvas primitives
+        ctx.set_fill_style(tulpar_style::Color::rgb(220, 50, 40));
+        ctx.fill_rect(50.0, 50.0, 100.0, 100.0);
+
+        ctx.set_stroke_style(tulpar_style::Color::rgb(30, 80, 220));
+        ctx.set_line_width(4.0);
+        ctx.stroke_rect(180.0, 50.0, 100.0, 100.0);
+
+        let out_path = if let Some(out_pos) = args.iter().position(|arg| arg == "--output") {
+            args.get(out_pos + 1).map(|s| s.as_str()).unwrap_or("canvas_render.ppm")
+        } else {
+            "canvas_render.ppm"
+        };
+
+        match ctx.surface().save_ppm(out_path) {
+            Ok(_) => println!("Canvas rendering successfully saved to '{}'", out_path),
+            Err(e) => eprintln!("Failed to save canvas rendering: {}", e),
+        }
+        return;
+    }
+
     if args.iter().any(|arg| arg == "--version" || arg == "-v") {
         println!("Tulpar Engine v0.1.0 (Independent Rust Web Browser Engine)");
         return;
     }
 
     println!("Tulpar Engine v0.1.0");
-    println!("Usage: tulpar-browser [--diagnose | -d] [--security-status] [--permissions-dump [origin]] [--fetch \"<url>\"] [--navigate \"<url>\"] [--storage-dump \"<origin>\"] [--clear-data \"<origin>\"] [--parse-html \"<html...>\"] [--parse-css \"<css...>\"] [--layout \"<html...>\" [--css \"<css...>\"]] [--paint \"<html...>\" [--css \"<css...>\"] [--output \"<out.ppm>\"]] [--eval \"<js...>\"] [--eval-dom \"<html...>\" \"<js...>\"] [--version | -v]");
+    println!("Usage: tulpar-browser [--diagnose | -d] [--graphics-diagnostics] [--render-canvas] [--output \"<out.ppm>\"] [--security-status] [--permissions-dump [origin]] [--fetch \"<url>\"] [--navigate \"<url>\"] [--storage-dump \"<origin>\"] [--clear-data \"<origin>\"] [--parse-html \"<html...>\"] [--parse-css \"<css...>\"] [--layout \"<html...>\" [--css \"<css...>\"]] [--paint \"<html...>\" [--css \"<css...>\"]] [--eval \"<js...>\"] [--eval-dom \"<html...>\" \"<js...>\"] [--version | -v]");
     println!("\nRun with '--diagnose' to view the subsystem capability and conformance matrix.");
 }
 
@@ -357,7 +415,7 @@ fn print_diagnostics() {
     println!("               TULPAR ENGINE DIAGNOSTICS                    ");
     println!("============================================================");
     println!("Engine Identity : Independent Rust Web Browser Engine");
-    println!("Milestone Phase : M008 (Security, Sandboxing, CSP, IPC & Permission Model)");
+    println!("Milestone Phase : M009 (Graphics, Images, Canvas & Media Pipeline)");
     println!("License         : Apache-2.0");
     println!("Target OS       : Windows, Linux, macOS\n");
 
@@ -365,6 +423,7 @@ fn print_diagnostics() {
     let sample_site = get_schemeful_site(&psl, "https", "sub.example.co.uk");
     println!("Security R-005  : Active PSL (e.g. 'sub.example.co.uk' -> '{}')", sample_site);
     println!("OS Sandbox M008 : Broker & OS Isolation (Honest Platform Sandbox Reporting Active)");
+    println!("Graphics M009   : Canvas 2D, BMP/PPM Decoders, Decompression Bomb Defense & Media Matrix");
     println!("HTML Parser     : Active WHATWG Tokenizer + Tree Construction Engine");
     println!("CSS & Cascade   : Active CSS3 Syntax, Selectors L4 & Cascade L4 Engine");
     println!("Layout Engine   : Active BFC + IFC Box Model & Fragment Tree Engine");
