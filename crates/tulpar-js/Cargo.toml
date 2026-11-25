@@ -1,0 +1,19 @@
+[package]
+name = "tulpar-js"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Tulpar Engine JavaScript runtime adapter, HTML event loop, and WebIDL DOM bindings"
+
+[dependencies]
+tulpar-core = { workspace = true }
+tulpar-dom = { workspace = true }
+tulpar-html = { workspace = true }
+boa_engine = { version = "0.22.0", default-features = false }
+
+[dev-dependencies]
+tulpar-css = { workspace = true }
+tulpar-style = { workspace = true }
+tulpar-layout = { workspace = true }
+tulpar-paint = { workspace = true }

@@ -1,9 +1,12 @@
 //! Tulpar Engine CLI & Browser entry point.
 
+use std::cell::RefCell;
 use std::env;
+use std::rc::Rc;
 use tulpar_core::{get_engine_capabilities, Size};
 use tulpar_css::{CssParser, OriginKind};
 use tulpar_html::HtmlParser;
+use tulpar_js::{BoaRuntimeAdapter, DomBridge, EventLoop, JsRuntime, TimerManager};
 use tulpar_layout::LayoutEngine;
 use tulpar_paint::{PaintEngine, SoftwareSurface};
 use tulpar_security::{get_schemeful_site, PublicSuffixList};
@@ -117,13 +120,64 @@ fn main() {
         }
     }
 
+    if let Some(pos) = args.iter().position(|arg| arg == "--eval") {
+        if let Some(script) = args.get(pos + 1) {
+            println!("Executing script in Tulpar Boa Runtime Adapter:");
+            let mut adapter = BoaRuntimeAdapter::new();
+            match adapter.execute_script(script) {
+                Ok(val) => println!("=> Result: {}", val),
+                Err(err) => eprintln!("=> Exception: {}", err),
+            }
+            return;
+        }
+    }
+
+    if let Some(pos) = args.iter().position(|arg| arg == "--eval-dom") {
+        if let Some(html_input) = args.get(pos + 1) {
+            let script = args.get(pos + 2).map(|s| s.as_str()).unwrap_or("");
+            println!("Tulpar Full Pipeline: DOM Tree + JS Runtime + Event Loop:");
+            let tree = Rc::new(RefCell::new(HtmlParser::parse(html_input)));
+            let event_loop = Rc::new(RefCell::new(EventLoop::new()));
+            let timers = Rc::new(RefCell::new(TimerManager::new()));
+
+            let bridge = DomBridge::new(tree.clone(), event_loop.clone(), timers.clone());
+            let mut adapter = BoaRuntimeAdapter::new();
+            if let Err(e) = bridge.install(&mut adapter) {
+                eprintln!("Failed to install DOM bindings: {}", e);
+                return;
+            }
+
+            println!("Executing script: {}", script);
+            match adapter.execute_script(script) {
+                Ok(val) => println!("=> Result: {}", val),
+                Err(err) => eprintln!("=> Exception: {}", err),
+            }
+
+            let steps = event_loop.borrow_mut().run_until_idle(&mut adapter).unwrap_or(0);
+            println!("Event loop ran {} turn(s) to idle.", steps);
+
+            let logs = bridge.console_logs();
+            if !logs.is_empty() {
+                println!("--- CONSOLE LOGS ---");
+                for line in logs {
+                    println!("[console.log] {}", line);
+                }
+            }
+
+            println!("--- MUTATED DOM TREE ---");
+            let t = tree.borrow();
+            print!("{}", t.to_debug_string(t.document_id(), 0));
+            return;
+        }
+    }
+
     if args.iter().any(|arg| arg == "--version" || arg == "-v") {
         println!("Tulpar Engine v0.1.0 (Independent Rust Web Browser Engine)");
         return;
     }
 
     println!("Tulpar Engine v0.1.0");
-    println!("Usage: tulpar-browser [--diagnose | -d] [--parse-html \"<html...>\"] [--parse-css \"<css...>\"] [--layout \"<html...>\" [--css \"<css...>\"]] [--paint \"<html...>\" [--css \"<css...>\"] [--output \"<out.ppm>\"]] [--version | -v]");
+    println!("Usage: tulpar-browser [--diagnose | -d] [--parse-html \"<html...>\"] [--parse-css \"<css...>\"] [--layout \"<html...>\" [--css \"<css...>\"]] [--paint \"<html...>\" [--css \"<css...>\"] [--output \"<out.ppm>\"]] [--eval \"<js...>\"] [--eval-dom \"<html...>\" \"<js...>\"] [--version | -v]");
     println!("\nRun with '--diagnose' to view the subsystem capability and conformance matrix.");
 }
 
@@ -132,7 +186,7 @@ fn print_diagnostics() {
     println!("               TULPAR ENGINE DIAGNOSTICS                    ");
     println!("============================================================");
     println!("Engine Identity : Independent Rust Web Browser Engine");
-    println!("Milestone Phase : M004 (Display List, Paint & 2D Compositing Foundation)");
+    println!("Milestone Phase : M005 (JavaScript Runtime Adapter, Event Loop & DOM Bindings)");
     println!("License         : Apache-2.0");
     println!("Target OS       : Windows, Linux, macOS\n");
 
@@ -143,6 +197,7 @@ fn print_diagnostics() {
     println!("CSS & Cascade   : Active CSS3 Syntax, Selectors L4 & Cascade L4 Engine");
     println!("Layout Engine   : Active BFC + IFC Box Model & Fragment Tree Engine");
     println!("Paint Engine    : Active Retained Display List, Stacking Contexts & 2D Rasterizer");
+    println!("JS & DOM Runtime: Active Boa Adapter (ADR-0002), HTML Event Loop & WebIDL Bindings");
     println!();
 
     println!("{:<14} | {:<32} | {:<30} | Notes", "Subsystem", "Feature", "Status");

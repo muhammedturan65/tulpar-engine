@@ -104,8 +104,8 @@ pub fn get_engine_capabilities() -> Vec<SubsystemCapability> {
         SubsystemCapability::new(
             "JS",
             "Boa Runtime Adapter & WebIDL",
-            CapabilityStatus::Unimplemented,
-            "Scheduled for M005",
+            CapabilityStatus::ImplementedAndTested,
+            "Boa adapter (ADR-0002), HTML Living Standard event loop, microtask queues, WebIDL DOM bindings",
         ),
         SubsystemCapability::new(
             "Network",
