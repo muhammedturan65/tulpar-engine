@@ -92,8 +92,8 @@ pub fn get_engine_capabilities() -> Vec<SubsystemCapability> {
         SubsystemCapability::new(
             "Layout",
             "Box Model & Formatting Contexts",
-            CapabilityStatus::Unimplemented,
-            "Scheduled for M003",
+            CapabilityStatus::ImplementedAndTested,
+            "Block/Inline formatting contexts, Box model, margin collapse, sizing, fragment tree",
         ),
         SubsystemCapability::new(
             "Paint",

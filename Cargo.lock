@@ -10,6 +10,7 @@ dependencies = [
  "tulpar-css",
  "tulpar-dom",
  "tulpar-html",
+ "tulpar-layout",
  "tulpar-security",
  "tulpar-style",
 ]
@@ -39,6 +40,16 @@ version = "0.1.0"
 dependencies = [
  "tulpar-core",
  "tulpar-dom",
+]
+
+[[package]]
+name = "tulpar-layout"
+version = "0.1.0"
+dependencies = [
+ "tulpar-core",
+ "tulpar-css",
+ "tulpar-dom",
+ "tulpar-style",
 ]
 
 [[package]]

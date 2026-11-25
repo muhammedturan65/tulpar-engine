@@ -1,0 +1,15 @@
+[package]
+name = "tulpar-layout"
+description = "Tulpar Engine Box Model, Formatting Contexts, and Fragment Tree"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+tulpar-core = { workspace = true }
+tulpar-dom = { workspace = true }
+tulpar-style = { workspace = true }
+
+[dev-dependencies]
+tulpar-css = { workspace = true }

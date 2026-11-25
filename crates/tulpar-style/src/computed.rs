@@ -1,6 +1,6 @@
 //! Computed style representation containing fully resolved CSS properties.
 
-use crate::values::{Color, Display, Length, Position, RectLengths};
+use crate::values::{BoxSizing, Color, Display, Length, Overflow, Position, RectLengths};
 use std::collections::HashMap;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -12,8 +12,19 @@ pub struct ComputedStyle {
     pub font_size: f32, // in px
     pub width: Length,
     pub height: Length,
+    pub min_width: Length,
+    pub max_width: Length,
+    pub min_height: Length,
+    pub max_height: Length,
     pub margin: RectLengths,
     pub padding: RectLengths,
+    pub border: RectLengths,
+    pub top: Length,
+    pub right: Length,
+    pub bottom: Length,
+    pub left: Length,
+    pub box_sizing: BoxSizing,
+    pub overflow: Overflow,
     pub opacity: f32,
     pub z_index: Option<i32>,
     pub custom_properties: HashMap<String, String>,
@@ -29,8 +40,19 @@ impl Default for ComputedStyle {
             font_size: 16.0,
             width: Length::Auto,
             height: Length::Auto,
+            min_width: Length::Auto,
+            max_width: Length::Auto,
+            min_height: Length::Auto,
+            max_height: Length::Auto,
             margin: RectLengths::ZERO,
             padding: RectLengths::ZERO,
+            border: RectLengths::ZERO,
+            top: Length::Auto,
+            right: Length::Auto,
+            bottom: Length::Auto,
+            left: Length::Auto,
+            box_sizing: BoxSizing::ContentBox,
+            overflow: Overflow::Visible,
             opacity: 1.0,
             z_index: None,
             custom_properties: HashMap::new(),

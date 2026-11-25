@@ -1,7 +1,7 @@
 //! CSS Cascade and property application according to CSS Cascading and Inheritance Level 4.
 
 use crate::computed::ComputedStyle;
-use crate::values::{Color, Display, Length, Position, RectLengths};
+use crate::values::{BoxSizing, Color, Display, Length, Overflow, Position, RectLengths};
 use std::collections::HashMap;
 use tulpar_core::NodeId;
 use tulpar_css::{OriginKind, Rule, Specificity, StyleSheet};
@@ -324,6 +324,103 @@ fn apply_property(
                 style.padding = RectLengths::uniform(l);
             }
         }
+        "padding-top" => {
+            if let Some(l) = Length::parse(val) {
+                style.padding.top = l;
+            }
+        }
+        "padding-bottom" => {
+            if let Some(l) = Length::parse(val) {
+                style.padding.bottom = l;
+            }
+        }
+        "padding-left" => {
+            if let Some(l) = Length::parse(val) {
+                style.padding.left = l;
+            }
+        }
+        "padding-right" => {
+            if let Some(l) = Length::parse(val) {
+                style.padding.right = l;
+            }
+        }
+        "border-width" => {
+            if let Some(l) = Length::parse(val) {
+                style.border = RectLengths::uniform(l);
+            }
+        }
+        "border-top-width" => {
+            if let Some(l) = Length::parse(val) {
+                style.border.top = l;
+            }
+        }
+        "border-bottom-width" => {
+            if let Some(l) = Length::parse(val) {
+                style.border.bottom = l;
+            }
+        }
+        "border-left-width" => {
+            if let Some(l) = Length::parse(val) {
+                style.border.left = l;
+            }
+        }
+        "border-right-width" => {
+            if let Some(l) = Length::parse(val) {
+                style.border.right = l;
+            }
+        }
+        "top" => {
+            if let Some(l) = Length::parse(val) {
+                style.top = l;
+            }
+        }
+        "bottom" => {
+            if let Some(l) = Length::parse(val) {
+                style.bottom = l;
+            }
+        }
+        "left" => {
+            if let Some(l) = Length::parse(val) {
+                style.left = l;
+            }
+        }
+        "right" => {
+            if let Some(l) = Length::parse(val) {
+                style.right = l;
+            }
+        }
+        "min-width" => {
+            if let Some(l) = Length::parse(val) {
+                style.min_width = l;
+            }
+        }
+        "max-width" => {
+            if let Some(l) = Length::parse(val) {
+                style.max_width = l;
+            }
+        }
+        "min-height" => {
+            if let Some(l) = Length::parse(val) {
+                style.min_height = l;
+            }
+        }
+        "max-height" => {
+            if let Some(l) = Length::parse(val) {
+                style.max_height = l;
+            }
+        }
+        "box-sizing" => match val.trim().to_ascii_lowercase().as_str() {
+            "border-box" => style.box_sizing = BoxSizing::BorderBox,
+            "content-box" => style.box_sizing = BoxSizing::ContentBox,
+            _ => {}
+        },
+        "overflow" => match val.trim().to_ascii_lowercase().as_str() {
+            "visible" => style.overflow = Overflow::Visible,
+            "hidden" => style.overflow = Overflow::Hidden,
+            "scroll" => style.overflow = Overflow::Scroll,
+            "auto" => style.overflow = Overflow::Auto,
+            _ => {}
+        },
         "opacity" => {
             if let Ok(v) = val.trim().parse::<f32>() {
                 style.opacity = v.clamp(0.0, 1.0);
