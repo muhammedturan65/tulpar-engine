@@ -1,6 +1,6 @@
 //! CSS 2.1 Appendix E Stacking Context tree construction and paint ordering.
 
-use tulpar_layout::{FragmentId, FragmentTree};
+use tulpar_layout::{FragmentId, FragmentKind, FragmentTree};
 use tulpar_style::Position;
 
 /// A node in the CSS 2.1 Stacking Context hierarchy.
@@ -57,6 +57,11 @@ impl StackingContext {
             None => return false,
         };
 
+        // Text fragments never establish stacking contexts
+        if node.kind == FragmentKind::Text {
+            return false;
+        }
+
         if node.parent.is_none() {
             // Root element always establishes the root stacking context
             return true;
@@ -67,8 +72,8 @@ impl StackingContext {
             if style.opacity < 1.0 {
                 return true;
             }
-            // Positioned with explicit z-index creates a stacking context
-            if style.position != Position::Static && style.z_index.is_some() {
+            // Positioned elements (relative, absolute, fixed) create stacking contexts / positioned layers
+            if style.position != Position::Static {
                 return true;
             }
         }

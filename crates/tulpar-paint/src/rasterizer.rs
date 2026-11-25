@@ -280,6 +280,15 @@ impl SoftwareSurface {
         }
 
         let total_pixels = self.width * self.height;
+        if total_pixels == 0 {
+            return VisualDiffResult {
+                total_pixels: 0,
+                mismatched_pixels: 0,
+                diff_percentage: 0.0,
+                is_identical: true,
+            };
+        }
+
         let mut mismatched = 0;
 
         for (p1, p2) in self.pixels.chunks_exact(4).zip(other.pixels.chunks_exact(4)) {

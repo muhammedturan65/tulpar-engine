@@ -92,6 +92,13 @@ impl PaintEngine {
             false
         };
 
+        // 1. Paint background and borders of the element forming the stacking context
+        // (Text fragments do not have independent background/border)
+        if node.kind != FragmentKind::Text {
+            Self::paint_fragment_background_and_border(node, list);
+        }
+
+        // 2. Taşan alt öğeler için clip uygula (kendi border ve arkaplanının ardından)
         let pushed_clip = if let Some(ref style) = node.style {
             if style.overflow == Overflow::Hidden {
                 list.push(DisplayItem::PushClip { rect: node.content_bounds });
@@ -102,9 +109,6 @@ impl PaintEngine {
         } else {
             false
         };
-
-        // 1. Paint background and borders of the element forming the stacking context
-        Self::paint_fragment_background_and_border(node, list);
 
         // 2. Paint child stacking contexts with negative z-index
         for child_sc in &sc.negative_z_children {
@@ -159,6 +163,12 @@ impl PaintEngine {
             false
         };
 
+        // 1. Background fill and border stroke (skip for text fragments)
+        if node.kind != FragmentKind::Text {
+            Self::paint_fragment_background_and_border(node, list);
+        }
+
+        // 2. Taşan alt öğeler için clip uygula (kendi border ve arkaplanının ardından)
         let pushed_clip = if let Some(ref style) = node.style {
             if style.overflow == Overflow::Hidden {
                 list.push(DisplayItem::PushClip { rect: node.content_bounds });
@@ -170,10 +180,7 @@ impl PaintEngine {
             false
         };
 
-        // 1. Background fill and border stroke
-        Self::paint_fragment_background_and_border(node, list);
-
-        // 2. Text rendering if this is a Text fragment
+        // 3. Text rendering if this is a Text fragment
         if node.kind == FragmentKind::Text {
             if let Some(ref txt) = node.text {
                 let color = node.style.as_ref().map(|s| s.color).unwrap_or(Color::BLACK);

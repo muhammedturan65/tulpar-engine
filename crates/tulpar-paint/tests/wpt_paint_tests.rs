@@ -279,3 +279,164 @@ fn test_border_painting_and_rendering() {
     // Border top edge at (0, 0) should be red
     assert_eq!(surface.get_pixel(10, 2), Some(Color::RED));
 }
+
+#[test]
+fn test_wpt_opacity_with_text_rev_m004_01() {
+    let mut tree = DocumentTree::new();
+    let doc_id = tree.document_id();
+    let html = tree.create_element("html", Namespace::Html);
+    let body = tree.create_element("body", Namespace::Html);
+    let p = tree.create_element("p", Namespace::Html);
+    let text = tree.create_text("VisibleOpacityText");
+
+    tree.append_child(doc_id, html).unwrap();
+    tree.append_child(html, body).unwrap();
+    tree.append_child(body, p).unwrap();
+    tree.append_child(p, text).unwrap();
+
+    let css = "p { opacity: 0.5; color: #000000; font-size: 16px; }";
+    let sheet = CssParser::parse_stylesheet(css, OriginKind::Author);
+    let styles = StyleResolver::resolve_document(&tree, &[sheet]);
+    let layout = LayoutEngine::layout_document(&tree, &styles, Size::new(400.0, 300.0));
+    let display_list = PaintEngine::build_display_list(&layout);
+
+    // Verify DrawText is preserved inside PushOpacity/PopOpacity
+    let mut found_push = false;
+    let mut found_text = false;
+    let mut found_pop = false;
+
+    for item in display_list.items() {
+        match item {
+            DisplayItem::PushOpacity { opacity } if (*opacity - 0.5).abs() < 0.01 => {
+                found_push = true;
+            }
+            DisplayItem::DrawText { text, .. } if text == "VisibleOpacityText" => {
+                assert!(found_push, "DrawText must appear AFTER PushOpacity");
+                found_text = true;
+            }
+            DisplayItem::PopOpacity => {
+                if found_text {
+                    found_pop = true;
+                }
+            }
+            _ => {}
+        }
+    }
+
+    assert!(found_push, "Must emit PushOpacity");
+    assert!(found_text, "Must emit DrawText under opacity container (REV-M004-01)");
+    assert!(found_pop, "Must emit PopOpacity after DrawText");
+}
+
+#[test]
+fn test_wpt_overflow_hidden_preserves_borders_rev_m004_02() {
+    let mut tree = DocumentTree::new();
+    let doc_id = tree.document_id();
+    let html = tree.create_element("html", Namespace::Html);
+    let body = tree.create_element("body", Namespace::Html);
+    let div = tree.create_element("div", Namespace::Html);
+
+    tree.append_child(doc_id, html).unwrap();
+    tree.append_child(html, body).unwrap();
+    tree.append_child(body, div).unwrap();
+
+    let css = "body { margin: 0; } div { width: 100px; height: 100px; border-width: 10px; color: #ff0000; overflow: hidden; }";
+    let sheet = CssParser::parse_stylesheet(css, OriginKind::Author);
+    let styles = StyleResolver::resolve_document(&tree, &[sheet]);
+    let layout = LayoutEngine::layout_document(&tree, &styles, Size::new(400.0, 300.0));
+    let display_list = PaintEngine::build_display_list(&layout);
+
+    // Verify DrawBorder occurs BEFORE PushClip in the display list
+    let mut draw_border_idx = None;
+    let mut push_clip_idx = None;
+
+    for (idx, item) in display_list.items().iter().enumerate() {
+        match item {
+            DisplayItem::DrawBorder { .. } => {
+                if draw_border_idx.is_none() {
+                    draw_border_idx = Some(idx);
+                }
+            }
+            DisplayItem::PushClip { .. } => {
+                if push_clip_idx.is_none() {
+                    push_clip_idx = Some(idx);
+                }
+            }
+            _ => {}
+        }
+    }
+
+    assert!(draw_border_idx.is_some(), "Must have DrawBorder");
+    assert!(push_clip_idx.is_some(), "Must have PushClip");
+    assert!(
+        draw_border_idx.unwrap() < push_clip_idx.unwrap(),
+        "DrawBorder must precede PushClip so element's own border is not clipped away (REV-M004-02)"
+    );
+
+    // Rasterize and assert border pixels at outer border-box are rendered
+    let mut surface = SoftwareSurface::new(400, 300);
+    surface.clear(Color::WHITE);
+    surface.rasterize(&display_list);
+
+    // Top border at (5, 5) should be red
+    assert_eq!(surface.get_pixel(5, 5), Some(Color::RED));
+}
+
+#[test]
+fn test_wpt_positioned_auto_z_index_layer_6_rev_m004_04() {
+    let mut tree = DocumentTree::new();
+    let doc_id = tree.document_id();
+    let html = tree.create_element("html", Namespace::Html);
+    let body = tree.create_element("body", Namespace::Html);
+    let p_inline = tree.create_element("p", Namespace::Html);
+    let inline_text = tree.create_text("InflowText");
+    let positioned_div = tree.create_element("div", Namespace::Html);
+
+    if let Some(e) = tree.get_mut(positioned_div).and_then(|n| n.data.as_element_mut()) {
+        e.set_attribute("id", "pos-auto");
+    }
+
+    tree.append_child(doc_id, html).unwrap();
+    tree.append_child(html, body).unwrap();
+    tree.append_child(body, p_inline).unwrap();
+    tree.append_child(p_inline, inline_text).unwrap();
+    tree.append_child(body, positioned_div).unwrap();
+
+    let css = r#"
+        body { margin: 0; }
+        p { color: #000000; font-size: 16px; }
+        #pos-auto {
+            position: relative; /* z-index is auto (None) */
+            width: 100px;
+            height: 50px;
+            background-color: #00ff00;
+        }
+    "#;
+    let sheet = CssParser::parse_stylesheet(css, OriginKind::Author);
+    let styles = StyleResolver::resolve_document(&tree, &[sheet]);
+    let layout = LayoutEngine::layout_document(&tree, &styles, Size::new(400.0, 300.0));
+    let display_list = PaintEngine::build_display_list(&layout);
+
+    let text_idx = display_list.items().iter().position(|item| matches!(item, DisplayItem::DrawText { .. }));
+    let pos_fill_idx = display_list.items().iter().position(|item| {
+        matches!(item, DisplayItem::FillRect { color, .. } if *color == Color::rgb(0, 255, 0))
+    });
+
+    assert!(text_idx.is_some(), "Must contain DrawText");
+    assert!(pos_fill_idx.is_some(), "Must contain FillRect for pos-auto");
+    assert!(
+        text_idx.unwrap() < pos_fill_idx.unwrap(),
+        "Positioned element with z-index: auto must paint AFTER in-flow inline/text (CSS 2.1 Layer 6) (REV-M004-04)"
+    );
+}
+
+#[test]
+fn test_wpt_zero_size_surface_diff_rev_m004_05() {
+    let s1 = SoftwareSurface::new(0, 0);
+    let s2 = SoftwareSurface::new(0, 0);
+    let result = s1.diff(&s2, 0);
+    assert_eq!(result.total_pixels, 0);
+    assert_eq!(result.diff_percentage, 0.0);
+    assert!(!result.diff_percentage.is_nan());
+    assert!(result.is_identical);
+}
