@@ -58,13 +58,13 @@ impl Cascade {
             }
 
             for rule in &sheet.rules {
-                source_order += 1;
                 if let Rule::Qualified(q) = rule {
                     let selectors = tulpar_css::CssParser::parse_selectors(&q.selector_str);
                     for sel in selectors {
                         if sel.matches(node_id, tree) {
                             let spec = sel.specificity();
                             for decl in &q.declarations {
+                                source_order += 1;
                                 let origin_weight = compute_origin_weight(sheet.origin, decl.important);
                                 let candidate = MatchedProperty {
                                     name: decl.name.clone(),
@@ -92,12 +92,12 @@ impl Cascade {
         // Also check inline style attribute if any
         if let Some(elem) = tree.get(node_id).and_then(|n| n.data.as_element()) {
             if let Some(inline_style) = elem.get_attribute("style") {
-                source_order += 1;
                 let inline_css = format!("* {{ {} }}", inline_style);
                 let inline_sheet = tulpar_css::CssParser::parse_stylesheet(&inline_css, OriginKind::Author);
                 for rule in &inline_sheet.rules {
                     if let Rule::Qualified(q) = rule {
                         for decl in &q.declarations {
+                            source_order += 1;
                             let origin_weight = if decl.important { 45 } else { 35 }; // Inline styles have higher specificity
                             let candidate = MatchedProperty {
                                 name: decl.name.clone(),
@@ -149,38 +149,84 @@ fn compute_origin_weight(origin: OriginKind, important: bool) -> u8 {
     }
 }
 
-/// Resolves CSS `var(--custom-prop, fallback)` expressions.
+/// Resolves CSS `var(--custom-prop, fallback)` expressions safely with cycle detection and recursion depth guard.
 pub fn resolve_var_syntax(input: &str, vars: &HashMap<String, String>) -> String {
     if !input.contains("var(") {
         return input.to_string();
     }
 
+    let mut expanding = std::collections::HashSet::new();
+    resolve_vars_in_str(input, vars, &mut expanding, 0).unwrap_or_default()
+}
+
+fn resolve_vars_in_str(
+    input: &str,
+    vars: &HashMap<String, String>,
+    expanding: &mut std::collections::HashSet<String>,
+    depth: usize,
+) -> Option<String> {
+    if depth > 32 {
+        return None;
+    }
+    if !input.contains("var(") {
+        return Some(input.to_string());
+    }
+
     let mut result = input.to_string();
+    let mut iterations = 0;
+
     while let Some(start_idx) = result.find("var(") {
+        iterations += 1;
+        if iterations > 32 {
+            return None;
+        }
+
         if let Some(end_idx) = result[start_idx..].find(')') {
             let full_var_expr = &result[start_idx..start_idx + end_idx + 1];
-            let inner = &full_var_expr[4..full_var_expr.len() - 1].trim();
+            let inner = full_var_expr[4..full_var_expr.len() - 1].trim();
 
             let (var_name, fallback) = if let Some(comma_idx) = inner.find(',') {
                 let name = inner[..comma_idx].trim();
                 let fb = inner[comma_idx + 1..].trim();
                 (name, Some(fb))
             } else {
-                (*inner, None)
+                (inner, None)
             };
 
-            let replacement = vars
-                .get(var_name)
-                .map(|s| s.as_str())
-                .or(fallback)
-                .unwrap_or("");
-
-            result = result.replace(full_var_expr, replacement);
+            let resolved_val = resolve_single_var(var_name, fallback, vars, expanding, depth + 1)?;
+            result = result.replace(full_var_expr, &resolved_val);
         } else {
             break;
         }
     }
-    result
+
+    Some(result)
+}
+
+fn resolve_single_var(
+    var_name: &str,
+    fallback: Option<&str>,
+    vars: &HashMap<String, String>,
+    expanding: &mut std::collections::HashSet<String>,
+    depth: usize,
+) -> Option<String> {
+    if depth > 32 || expanding.contains(var_name) {
+        // Cycle or depth limit detected
+        return fallback.map(|s| s.to_string());
+    }
+
+    if let Some(raw_val) = vars.get(var_name) {
+        expanding.insert(var_name.to_string());
+        let res = resolve_vars_in_str(raw_val, vars, expanding, depth + 1);
+        expanding.remove(var_name);
+
+        match res {
+            Some(resolved) => Some(resolved),
+            None => fallback.map(|s| s.to_string()),
+        }
+    } else {
+        fallback.map(|s| s.to_string())
+    }
 }
 
 fn apply_property(

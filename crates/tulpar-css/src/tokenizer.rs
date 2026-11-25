@@ -213,6 +213,17 @@ impl<'a> CssTokenizer<'a> {
                     if self.peek() == Some('"') || self.peek() == Some('\'') {
                         let q = self.next_char().unwrap();
                         url = self.consume_string(q);
+                        // Skip whitespace after closing quote
+                        while let Some(ws) = self.peek() {
+                            if ws.is_whitespace() {
+                                self.next_char();
+                            } else {
+                                break;
+                            }
+                        }
+                        if self.peek() == Some(')') {
+                            self.next_char(); // consume ')'
+                        }
                     } else {
                         while let Some(url_char) = self.next_char() {
                             if url_char == ')' {
@@ -220,14 +231,6 @@ impl<'a> CssTokenizer<'a> {
                             } else if !url_char.is_whitespace() {
                                 url.push(url_char);
                             }
-                        }
-                    }
-                    while let Some(end) = self.peek() {
-                        if end == ')' {
-                            self.next_char();
-                            break;
-                        } else {
-                            self.next_char();
                         }
                     }
                     CssToken::Url(url)
@@ -293,5 +296,17 @@ mod tests {
             CssToken::Url(u) => u == "img/bg.png",
             _ => false,
         }));
+    }
+
+    #[test]
+    fn test_unquoted_url_does_not_swallow_subsequent_tokens() {
+        let css = "div { background: url(http://example.com/logo.png); } p { color: blue; } h1 { font-size: 20px; }";
+        let mut tokenizer = CssTokenizer::new(css);
+        let tokens = tokenizer.tokenize_all();
+
+        // Must tokenize url without corrupting p and h1
+        assert!(tokens.iter().any(|t| matches!(t, CssToken::Url(u) if u == "http://example.com/logo.png")));
+        assert!(tokens.iter().any(|t| matches!(t, CssToken::Ident(i) if i == "p")));
+        assert!(tokens.iter().any(|t| matches!(t, CssToken::Ident(i) if i == "h1")));
     }
 }

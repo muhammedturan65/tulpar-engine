@@ -192,10 +192,102 @@ fn test_fuzz_hostile_css_inputs() {
         let sheet = CssParser::parse_stylesheet(css, OriginKind::Author);
         let mut tree = DocumentTree::new();
         let doc_id = tree.document_id();
+        let html = tree.create_element("html", Namespace::Html);
+        let body = tree.create_element("body", Namespace::Html);
         let p = tree.create_element("p", Namespace::Html);
-        tree.append_child(doc_id, p).unwrap();
+        let div = tree.create_element("div", Namespace::Html);
+        tree.append_child(doc_id, html).unwrap();
+        tree.append_child(html, body).unwrap();
+        tree.append_child(body, p).unwrap();
+        tree.append_child(body, div).unwrap();
 
         // Must resolve without panic, hang, or stack overflow
         let _ = StyleResolver::resolve_document(&tree, &[sheet]);
     }
+}
+
+#[test]
+fn test_circular_css_variables_do_not_hang() {
+    let mut tree = DocumentTree::new();
+    let doc_id = tree.document_id();
+    let html = tree.create_element("html", Namespace::Html);
+    let body = tree.create_element("body", Namespace::Html);
+    let div = tree.create_element("div", Namespace::Html);
+    tree.append_child(doc_id, html).unwrap();
+    tree.append_child(html, body).unwrap();
+    tree.append_child(body, div).unwrap();
+
+    // 1. Direct self-reference with fallback
+    let css1 = "div { --a: var(--a); color: var(--a, red); }";
+    let sheet1 = CssParser::parse_stylesheet(css1, OriginKind::Author);
+    let styles1 = StyleResolver::resolve_document(&tree, &[sheet1]);
+    let div_style1 = styles1.get(&div).unwrap();
+    assert_eq!(div_style1.color, Color::RED);
+
+    // 2. Mutual circular dependency (--a -> --b -> --a)
+    let css2 = "div { --a: var(--b); --b: var(--a); color: var(--a, blue); }";
+    let sheet2 = CssParser::parse_stylesheet(css2, OriginKind::Author);
+    let styles2 = StyleResolver::resolve_document(&tree, &[sheet2]);
+    let div_style2 = styles2.get(&div).unwrap();
+    assert_eq!(div_style2.color, Color::BLUE);
+
+    // 3. Inline style circular reference
+    let mut tree_inline = DocumentTree::new();
+    let doc_inline = tree_inline.document_id();
+    let html_inline = tree_inline.create_element("html", Namespace::Html);
+    let body_inline = tree_inline.create_element("body", Namespace::Html);
+    let div_inline = tree_inline.create_element("div", Namespace::Html);
+    tree_inline.append_child(doc_inline, html_inline).unwrap();
+    tree_inline.append_child(html_inline, body_inline).unwrap();
+    tree_inline.append_child(body_inline, div_inline).unwrap();
+    if let Some(elem) = tree_inline.get_mut(div_inline).and_then(|n| n.data.as_element_mut()) {
+        elem.set_attribute("style", "color: var(--a, green); --a: var(--a);");
+    }
+    let styles_inline = StyleResolver::resolve_document(&tree_inline, &[]);
+    let div_style_inline = styles_inline.get(&div_inline).unwrap();
+    assert_eq!(div_style_inline.color, Color::GREEN);
+}
+
+#[test]
+fn test_same_rule_declaration_order_cascade() {
+    let mut tree = DocumentTree::new();
+    let doc_id = tree.document_id();
+    let html = tree.create_element("html", Namespace::Html);
+    let body = tree.create_element("body", Namespace::Html);
+    let div = tree.create_element("div", Namespace::Html);
+    tree.append_child(doc_id, html).unwrap();
+    tree.append_child(html, body).unwrap();
+    tree.append_child(body, div).unwrap();
+
+    let css = "div { display: flex; display: grid; }";
+    let sheet = CssParser::parse_stylesheet(css, OriginKind::Author);
+    let styles = StyleResolver::resolve_document(&tree, &[sheet]);
+    let div_style = styles.get(&div).unwrap();
+
+    // The latter declaration in the same rule must take precedence
+    assert_eq!(div_style.display, Display::Grid);
+}
+
+#[test]
+fn test_unquoted_url_stylesheet_rule_preservation() {
+    let mut tree = DocumentTree::new();
+    let doc_id = tree.document_id();
+    let html = tree.create_element("html", Namespace::Html);
+    let body = tree.create_element("body", Namespace::Html);
+    let div = tree.create_element("div", Namespace::Html);
+    let p = tree.create_element("p", Namespace::Html);
+    let h1 = tree.create_element("h1", Namespace::Html);
+    tree.append_child(doc_id, html).unwrap();
+    tree.append_child(html, body).unwrap();
+    tree.append_child(body, div).unwrap();
+    tree.append_child(body, p).unwrap();
+    tree.append_child(body, h1).unwrap();
+
+    let css = "div { background: url(http://example.com/logo.png); } p { color: blue; } h1 { font-size: 20px; }";
+    let sheet = CssParser::parse_stylesheet(css, OriginKind::Author);
+    assert_eq!(sheet.rules.len(), 3);
+
+    let styles = StyleResolver::resolve_document(&tree, &[sheet]);
+    assert_eq!(styles.get(&p).unwrap().color, Color::BLUE);
+    assert_eq!(styles.get(&h1).unwrap().font_size, 20.0);
 }
