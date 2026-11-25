@@ -11,6 +11,7 @@ tulpar-core = { workspace = true }
 tulpar-dom = { workspace = true }
 tulpar-html = { workspace = true }
 tulpar-net = { workspace = true }
+tulpar-storage = { workspace = true }
 boa_engine = { version = "0.22.0", default-features = false }
 
 [dev-dependencies]

@@ -116,8 +116,8 @@ pub fn get_engine_capabilities() -> Vec<SubsystemCapability> {
         SubsystemCapability::new(
             "Storage",
             "SQLite Origin-Partitioned Storage",
-            CapabilityStatus::Unimplemented,
-            "Scheduled for M007",
+            CapabilityStatus::ImplementedAndTested,
+            "Origin/site partitioned SQLite schema, QuotaManager (5MB), WebStorage & HTTP cache (ADR-0006)",
         ),
         SubsystemCapability::new(
             "Security",

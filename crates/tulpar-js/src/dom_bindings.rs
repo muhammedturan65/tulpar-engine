@@ -9,6 +9,7 @@ use std::sync::Arc;
 use tulpar_core::NodeId;
 use tulpar_dom::{DocumentTree, Namespace, NodeData};
 use tulpar_net::{CredentialsMode, FetchEngine, FetchRequest, RequestMode, TulparUrl};
+use tulpar_storage::{StorageEngine, StoragePartitionKey};
 
 use crate::event_loop::{EventLoop, TaskQueueHandle};
 use crate::runtime::{JsError, JsRuntime, JsValue};
@@ -100,6 +101,7 @@ pub struct DomBridge {
     listeners: Rc<RefCell<HashMap<(u64, String), Vec<u64>>>>,
     fetch_engine: Arc<FetchEngine>,
     document_url: Rc<RefCell<TulparUrl>>,
+    storage_engine: Arc<StorageEngine>,
 }
 
 impl DomBridge {
@@ -117,6 +119,7 @@ impl DomBridge {
             listeners: Rc::new(RefCell::new(HashMap::new())),
             fetch_engine: Arc::new(FetchEngine::new()),
             document_url: Rc::new(RefCell::new(TulparUrl::parse("https://tulpar.local/").unwrap())),
+            storage_engine: Arc::new(StorageEngine::in_memory().unwrap()),
         }
     }
 
@@ -135,7 +138,20 @@ impl DomBridge {
             listeners: Rc::new(RefCell::new(HashMap::new())),
             fetch_engine,
             document_url: Rc::new(RefCell::new(TulparUrl::parse("https://tulpar.local/").unwrap())),
+            storage_engine: Arc::new(StorageEngine::in_memory().unwrap()),
         }
+    }
+
+    pub fn with_storage_engine(
+        mut self,
+        storage_engine: Arc<StorageEngine>,
+    ) -> Self {
+        self.storage_engine = storage_engine;
+        self
+    }
+
+    pub fn storage_engine(&self) -> Arc<StorageEngine> {
+        self.storage_engine.clone()
     }
 
     pub fn document_url(&self) -> TulparUrl {
@@ -781,7 +797,141 @@ impl DomBridge {
             }),
         )?;
 
-        // 8. Execute the ECMAScript DOM Environment Bootstrap Script
+        // 8. Install Web Storage Host Functions (localStorage & sessionStorage)
+        let storage_engine_get = self.storage_engine.clone();
+        let doc_url_get = self.document_url.clone();
+        runtime.register_global_function(
+            "__tulpar_storage_get_item",
+            Box::new(move |args| {
+                let is_session = args.get(0).and_then(|v| v.as_boolean()).unwrap_or(false);
+                let key = match args.get(1) {
+                    Some(v) => WebIdl::to_string(v),
+                    None => return Ok(JsValue::Null),
+                };
+                let origin = doc_url_get.borrow().origin().ascii_serialization();
+                let partition = StoragePartitionKey::for_origin(origin);
+
+                let res = if is_session {
+                    storage_engine_get.get_session_storage("default_session", &partition, &key)
+                } else {
+                    storage_engine_get.get_local_storage(&partition, &key)
+                };
+
+                match res {
+                    Ok(Some(val)) => Ok(JsValue::String(val)),
+                    _ => Ok(JsValue::Null),
+                }
+            }),
+        )?;
+
+        let storage_engine_set = self.storage_engine.clone();
+        let doc_url_set = self.document_url.clone();
+        runtime.register_global_function(
+            "__tulpar_storage_set_item",
+            Box::new(move |args| {
+                let is_session = args.get(0).and_then(|v| v.as_boolean()).unwrap_or(false);
+                let key = match args.get(1) {
+                    Some(v) => WebIdl::to_string(v),
+                    None => return Ok(JsValue::Null),
+                };
+                let value = match args.get(2) {
+                    Some(v) => WebIdl::to_string(v),
+                    None => "undefined".to_string(),
+                };
+                let origin = doc_url_set.borrow().origin().ascii_serialization();
+                let partition = StoragePartitionKey::for_origin(origin);
+
+                let res = if is_session {
+                    storage_engine_set.set_session_storage("default_session", &partition, &key, &value)
+                } else {
+                    storage_engine_set.set_local_storage(&partition, &key, &value)
+                };
+
+                match res {
+                    Ok(_) => Ok(JsValue::Null),
+                    Err(e) => Ok(JsValue::String(e.to_string())),
+                }
+            }),
+        )?;
+
+        let storage_engine_rem = self.storage_engine.clone();
+        let doc_url_rem = self.document_url.clone();
+        runtime.register_global_function(
+            "__tulpar_storage_remove_item",
+            Box::new(move |args| {
+                let is_session = args.get(0).and_then(|v| v.as_boolean()).unwrap_or(false);
+                let key = match args.get(1) {
+                    Some(v) => WebIdl::to_string(v),
+                    None => return Ok(JsValue::Undefined),
+                };
+                let origin = doc_url_rem.borrow().origin().ascii_serialization();
+                let partition = StoragePartitionKey::for_origin(origin);
+
+                if is_session {
+                    let _ = storage_engine_rem.remove_session_storage("default_session", &partition, &key);
+                } else {
+                    let _ = storage_engine_rem.remove_local_storage(&partition, &key);
+                }
+                Ok(JsValue::Undefined)
+            }),
+        )?;
+
+        let storage_engine_clear = self.storage_engine.clone();
+        let doc_url_clear = self.document_url.clone();
+        runtime.register_global_function(
+            "__tulpar_storage_clear",
+            Box::new(move |args| {
+                let is_session = args.get(0).and_then(|v| v.as_boolean()).unwrap_or(false);
+                let origin = doc_url_clear.borrow().origin().ascii_serialization();
+                let partition = StoragePartitionKey::for_origin(origin);
+
+                if is_session {
+                    let _ = storage_engine_clear.clear_session_storage("default_session", &partition);
+                } else {
+                    let _ = storage_engine_clear.clear_local_storage(&partition);
+                }
+                Ok(JsValue::Undefined)
+            }),
+        )?;
+
+        let storage_engine_key = self.storage_engine.clone();
+        let doc_url_key = self.document_url.clone();
+        runtime.register_global_function(
+            "__tulpar_storage_key",
+            Box::new(move |args| {
+                let is_session = args.get(0).and_then(|v| v.as_boolean()).unwrap_or(false);
+                let idx = args.get(1).and_then(|v| v.as_number()).unwrap_or(0.0) as usize;
+                let origin = doc_url_key.borrow().origin().ascii_serialization();
+                let partition = StoragePartitionKey::for_origin(origin);
+
+                if !is_session {
+                    if let Ok(Some(k)) = storage_engine_key.get_local_storage_key_at(&partition, idx) {
+                        return Ok(JsValue::String(k));
+                    }
+                }
+                Ok(JsValue::Null)
+            }),
+        )?;
+
+        let storage_engine_len = self.storage_engine.clone();
+        let doc_url_len = self.document_url.clone();
+        runtime.register_global_function(
+            "__tulpar_storage_length",
+            Box::new(move |args| {
+                let is_session = args.get(0).and_then(|v| v.as_boolean()).unwrap_or(false);
+                let origin = doc_url_len.borrow().origin().ascii_serialization();
+                let partition = StoragePartitionKey::for_origin(origin);
+
+                let len = if is_session {
+                    storage_engine_len.get_session_storage_len("default_session", &partition).unwrap_or(0)
+                } else {
+                    storage_engine_len.get_local_storage_len(&partition).unwrap_or(0)
+                };
+                Ok(JsValue::Number(len as f64))
+            }),
+        )?;
+
+        // 9. Execute the ECMAScript DOM Environment Bootstrap Script
         // This installs Event, CustomEvent, Node, Element, Element.prototype, wrapperCache, and document
         let bootstrap_script = r#"
             (function() {
@@ -1103,6 +1253,42 @@ impl DomBridge {
                         }
                     });
                 };
+
+                // 8. Web Storage (HTML §11.2)
+                function Storage(isSession) {
+                    this._isSession = Boolean(isSession);
+                }
+                Storage.prototype.getItem = function(key) {
+                    return __tulpar_storage_get_item(this._isSession, String(key));
+                };
+                Storage.prototype.setItem = function(key, val) {
+                    var err = __tulpar_storage_set_item(this._isSession, String(key), String(val));
+                    if (err !== null && err !== undefined) {
+                        var e = new Error(err);
+                        e.name = "QuotaExceededError";
+                        throw e;
+                    }
+                };
+                Storage.prototype.removeItem = function(key) {
+                    __tulpar_storage_remove_item(this._isSession, String(key));
+                };
+                Storage.prototype.clear = function() {
+                    __tulpar_storage_clear(this._isSession);
+                };
+                Storage.prototype.key = function(idx) {
+                    return __tulpar_storage_key(this._isSession, Number(idx));
+                };
+                Object.defineProperty(Storage.prototype, 'length', {
+                    get: function() {
+                        return __tulpar_storage_length(this._isSession);
+                    },
+                    configurable: true,
+                    enumerable: true
+                });
+
+                globalThis.Storage = Storage;
+                globalThis.localStorage = new Storage(false);
+                globalThis.sessionStorage = new Storage(true);
 
                 globalThis.Node = Node;
                 globalThis.Element = Element;

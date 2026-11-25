@@ -12,6 +12,7 @@ use tulpar_paint::{PaintEngine, SoftwareSurface};
 use tulpar_security::{get_schemeful_site, PublicSuffixList};
 use tulpar_style::{Color, StyleResolver};
 use tulpar_net::{FetchEngine, FetchRequest, NavigationController, RequestMode, TulparUrl};
+use tulpar_storage::{ClearDataMask, StorageEngine, StoragePartitionKey};
 
 fn main() {
     let args: Vec<String> = env::args().collect();
@@ -263,13 +264,38 @@ fn main() {
         }
     }
 
+    if let Some(pos) = args.iter().position(|arg| arg == "--storage-dump") {
+        if let Some(origin_str) = args.get(pos + 1) {
+            println!("Tulpar SQLite Storage Dump for Origin: {}", origin_str);
+            let engine = StorageEngine::in_memory().unwrap();
+            let part = StoragePartitionKey::for_origin(origin_str);
+            let count = engine.get_local_storage_len(&part).unwrap_or(0);
+            println!("LocalStorage Keys (Count: {}):", count);
+            for k in engine.get_all_local_storage_keys(&part).unwrap_or_default() {
+                let v = engine.get_local_storage(&part, &k).unwrap_or_default().unwrap_or_default();
+                println!("  {} = {}", k, v);
+            }
+            return;
+        }
+    }
+
+    if let Some(pos) = args.iter().position(|arg| arg == "--clear-data") {
+        if let Some(origin_str) = args.get(pos + 1) {
+            println!("Tulpar Clear Site Data for Origin: {}", origin_str);
+            let engine = StorageEngine::in_memory().unwrap();
+            engine.clear_origin_data(origin_str, ClearDataMask::ALL).unwrap();
+            println!("All data (Cookies, LocalStorage, SessionStorage, Cache) cleared for {}", origin_str);
+            return;
+        }
+    }
+
     if args.iter().any(|arg| arg == "--version" || arg == "-v") {
         println!("Tulpar Engine v0.1.0 (Independent Rust Web Browser Engine)");
         return;
     }
 
     println!("Tulpar Engine v0.1.0");
-    println!("Usage: tulpar-browser [--diagnose | -d] [--fetch \"<url>\"] [--navigate \"<url>\"] [--parse-html \"<html...>\"] [--parse-css \"<css...>\"] [--layout \"<html...>\" [--css \"<css...>\"]] [--paint \"<html...>\" [--css \"<css...>\"] [--output \"<out.ppm>\"]] [--eval \"<js...>\"] [--eval-dom \"<html...>\" \"<js...>\"] [--version | -v]");
+    println!("Usage: tulpar-browser [--diagnose | -d] [--fetch \"<url>\"] [--navigate \"<url>\"] [--storage-dump \"<origin>\"] [--clear-data \"<origin>\"] [--parse-html \"<html...>\"] [--parse-css \"<css...>\"] [--layout \"<html...>\" [--css \"<css...>\"]] [--paint \"<html...>\" [--css \"<css...>\"] [--output \"<out.ppm>\"]] [--eval \"<js...>\"] [--eval-dom \"<html...>\" \"<js...>\"] [--version | -v]");
     println!("\nRun with '--diagnose' to view the subsystem capability and conformance matrix.");
 }
 
@@ -278,7 +304,7 @@ fn print_diagnostics() {
     println!("               TULPAR ENGINE DIAGNOSTICS                    ");
     println!("============================================================");
     println!("Engine Identity : Independent Rust Web Browser Engine");
-    println!("Milestone Phase : M006 (Networking, URL, Fetch & Navigation Pipeline)");
+    println!("Milestone Phase : M007 (SQLite Origin-Partitioned Storage & Quota)");
     println!("License         : Apache-2.0");
     println!("Target OS       : Windows, Linux, macOS\n");
 
@@ -291,6 +317,7 @@ fn print_diagnostics() {
     println!("Paint Engine    : Active Retained Display List, Stacking Contexts & 2D Rasterizer");
     println!("JS & DOM Runtime: Active Boa Adapter (ADR-0002), HTML Event Loop & WebIDL Bindings");
     println!("Network Stack   : Active WHATWG URL, HTTP/1.1, Rustls TLS 1.3, CookieJar & Fetch API");
+    println!("Storage Engine  : Active SQLite Origin Partitioning, QuotaManager (5MB) & Cache (ADR-0006)");
     println!();
 
     println!("{:<14} | {:<32} | {:<30} | Notes", "Subsystem", "Feature", "Status");

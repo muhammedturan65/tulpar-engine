@@ -384,3 +384,82 @@ fn test_wpt_js_fetch_api_execution() {
     let logs = bridge.console_logs();
     assert_eq!(logs, vec!["FETCH_MSG=Hello from Tulpar Network!"]);
 }
+
+#[test]
+fn test_wpt_js_local_storage_and_session_storage() {
+    let html = "<html><body></body></html>";
+    let tree = Rc::new(RefCell::new(HtmlParser::parse(html)));
+    let event_loop = Rc::new(RefCell::new(EventLoop::new()));
+    let timers = Rc::new(RefCell::new(TimerManager::new()));
+
+    let bridge = DomBridge::new(tree.clone(), event_loop.clone(), timers.clone());
+    let mut adapter = BoaRuntimeAdapter::new();
+    bridge.install(&mut adapter).unwrap();
+
+    let script = r#"
+        localStorage.setItem("user", "TulparTester");
+        localStorage.setItem("theme", "dark");
+        console.log("LS_LEN=" + localStorage.length);
+        console.log("LS_USER=" + localStorage.getItem("user"));
+
+        sessionStorage.setItem("tab_temp", "12345");
+        console.log("SS_TEMP=" + sessionStorage.getItem("tab_temp"));
+
+        localStorage.removeItem("theme");
+        console.log("LS_LEN_AFTER_REM=" + localStorage.length);
+        console.log("LS_THEME_NULL=" + localStorage.getItem("theme"));
+
+        localStorage.clear();
+        console.log("LS_LEN_CLEAR=" + localStorage.length);
+    "#;
+
+    adapter.execute_script(script).unwrap();
+    event_loop.borrow_mut().run_until_idle(&mut adapter).unwrap();
+
+    let logs = bridge.console_logs();
+    assert_eq!(
+        logs,
+        vec![
+            "LS_LEN=2",
+            "LS_USER=TulparTester",
+            "SS_TEMP=12345",
+            "LS_LEN_AFTER_REM=1",
+            "LS_THEME_NULL=null",
+            "LS_LEN_CLEAR=0",
+        ]
+    );
+}
+
+#[test]
+fn test_wpt_js_local_storage_origin_isolation() {
+    let storage_engine = std::sync::Arc::new(tulpar_storage::StorageEngine::in_memory().unwrap());
+
+    // Page A (origin A: https://site-a.com)
+    let tree_a = Rc::new(RefCell::new(HtmlParser::parse("<html></html>")));
+    let ev_a = Rc::new(RefCell::new(EventLoop::new()));
+    let tm_a = Rc::new(RefCell::new(TimerManager::new()));
+    let bridge_a = DomBridge::new(tree_a, ev_a.clone(), tm_a)
+        .with_storage_engine(storage_engine.clone());
+    bridge_a.set_document_url(tulpar_net::TulparUrl::parse("https://site-a.com/page").unwrap());
+    let mut adapter_a = BoaRuntimeAdapter::new();
+    bridge_a.install(&mut adapter_a).unwrap();
+
+    // Page B (origin B: https://site-b.com)
+    let tree_b = Rc::new(RefCell::new(HtmlParser::parse("<html></html>")));
+    let ev_b = Rc::new(RefCell::new(EventLoop::new()));
+    let tm_b = Rc::new(RefCell::new(TimerManager::new()));
+    let bridge_b = DomBridge::new(tree_b, ev_b.clone(), tm_b)
+        .with_storage_engine(storage_engine.clone());
+    bridge_b.set_document_url(tulpar_net::TulparUrl::parse("https://site-b.com/page").unwrap());
+    let mut adapter_b = BoaRuntimeAdapter::new();
+    bridge_b.install(&mut adapter_b).unwrap();
+
+    // Site A writes private token
+    adapter_a.execute_script("localStorage.setItem('auth', 'token_a');").unwrap();
+
+    // Site B attempts to read 'auth'
+    adapter_b.execute_script("console.log('SITE_B_AUTH=' + localStorage.getItem('auth'));").unwrap();
+
+    let logs_b = bridge_b.console_logs();
+    assert_eq!(logs_b, vec!["SITE_B_AUTH=null"]);
+}
