@@ -81,6 +81,7 @@ pub struct FetchRequest {
     pub client_origin: Origin,
     pub referrer: Option<String>,
     pub referrer_policy: ReferrerPolicy,
+    pub csp: Option<tulpar_security::ContentSecurityPolicy>,
 }
 
 impl FetchRequest {
@@ -95,7 +96,13 @@ impl FetchRequest {
             client_origin,
             referrer: None,
             referrer_policy: ReferrerPolicy::StrictOriginWhenCrossOrigin,
+            csp: None,
         }
+    }
+
+    pub fn with_csp(mut self, csp: tulpar_security::ContentSecurityPolicy) -> Self {
+        self.csp = Some(csp);
+        self
     }
 }
 
@@ -123,6 +130,8 @@ pub enum FetchError {
     SameOriginViolation,
     CorsError(CorsError),
     HttpError(HttpError),
+    BlockedByContentSecurityPolicy(String),
+    BlockedActiveMixedContent(String),
 }
 
 impl fmt::Display for FetchError {
@@ -132,6 +141,8 @@ impl fmt::Display for FetchError {
             Self::SameOriginViolation => write!(f, "Cross-origin request blocked by same-origin request mode"),
             Self::CorsError(e) => write!(f, "CORS policy violation: {}", e),
             Self::HttpError(e) => write!(f, "Network error: {}", e),
+            Self::BlockedByContentSecurityPolicy(msg) => write!(f, "Content Security Policy violation: {}", msg),
+            Self::BlockedActiveMixedContent(msg) => write!(f, "Mixed content violation: {}", msg),
         }
     }
 }
@@ -190,6 +201,31 @@ impl FetchEngine {
         // Scheme validation
         if scheme != "http" && scheme != "https" {
             return Err(FetchError::UnsupportedScheme(scheme.to_string()));
+        }
+
+        // 1.1 Mixed content check: Active subresource fetch over plain HTTP from secure HTTPS origin
+        // (Excludes localhost/127.0.0.1 which are defined as potentially trustworthy in W3C Secure Contexts)
+        if let Origin::SchemeHostPort { scheme: client_scheme, .. } = &req.client_origin {
+            let is_target_loopback = req.url.host == "localhost" || req.url.host == "127.0.0.1" || req.url.host == "::1";
+            if client_scheme == "https" && scheme == "http" && !is_target_loopback {
+                return Err(FetchError::BlockedActiveMixedContent(format!(
+                    "Insecure HTTP fetch to '{}' blocked from secure HTTPS origin '{}'",
+                    req.url.serialize(),
+                    req.client_origin
+                )));
+            }
+        }
+
+        // 1.2 Content Security Policy (connect-src directive) check
+        if let Some(ref csp) = req.csp {
+            let sec_origin: tulpar_security::Origin = (&req.client_origin).into();
+            let target_url_str = req.url.serialize();
+            if !csp.is_allowed(tulpar_security::CspDirective::ConnectSrc, &target_url_str, &sec_origin) {
+                return Err(FetchError::BlockedByContentSecurityPolicy(format!(
+                    "Fetch to '{}' blocked by CSP connect-src policy",
+                    target_url_str
+                )));
+            }
         }
 
         let target_origin = req.url.origin();

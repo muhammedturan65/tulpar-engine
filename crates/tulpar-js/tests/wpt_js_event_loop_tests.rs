@@ -554,3 +554,54 @@ fn test_wpt_js_session_storage_keys_and_tab_isolation() {
         vec!["TAB2_LEN=0", "TAB2_KEY0=null", "TAB2_GET=null"]
     );
 }
+
+#[test]
+fn test_wpt_js_navigator_permissions_query() {
+    let mut adapter = BoaRuntimeAdapter::new();
+    let tree = Rc::new(RefCell::new(HtmlParser::parse("<!doctype html><html><body></body></html>")));
+    let ev = Rc::new(RefCell::new(EventLoop::new()));
+    let timers = Rc::new(RefCell::new(TimerManager::new()));
+    let bridge = DomBridge::new(tree, ev.clone(), timers);
+
+    // Initial query should return prompt
+    bridge.install(&mut adapter).unwrap();
+
+    let script = r#"
+        navigator.permissions.query({ name: "geolocation" }).then(function(res) {
+            console.log("INITIAL_GEO=" + res.state);
+        });
+    "#;
+    adapter.execute_script(script).unwrap();
+    ev.borrow_mut().run_until_idle(&mut adapter).unwrap();
+
+    assert_eq!(bridge.console_logs(), vec!["INITIAL_GEO=prompt"]);
+
+    // Now update permission manager to Granted for this origin
+    let doc_origin = bridge.document_url().origin().ascii_serialization();
+    let desc = tulpar_security::PermissionDescriptor {
+        permission: tulpar_security::PermissionType::Geolocation,
+        origin: doc_origin,
+        top_level_origin: None,
+    };
+    bridge.permission_manager().lock().unwrap().handle_decision(
+        desc,
+        tulpar_security::PermissionPromptDecision::AllowAlways,
+        1700000000,
+    );
+
+    let script2 = r#"
+        navigator.permissions.query({ name: "geolocation" }).then(function(res) {
+            console.log("AFTER_GRANT_GEO=" + res.state);
+        });
+        navigator.permissions.query({ name: "camera" }).then(function(res) {
+            console.log("CAMERA=" + res.state);
+        });
+    "#;
+    adapter.execute_script(script2).unwrap();
+    ev.borrow_mut().run_until_idle(&mut adapter).unwrap();
+
+    assert_eq!(
+        bridge.console_logs(),
+        vec!["INITIAL_GEO=prompt", "AFTER_GRANT_GEO=granted", "CAMERA=prompt"]
+    );
+}

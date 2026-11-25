@@ -121,9 +121,27 @@ pub fn get_engine_capabilities() -> Vec<SubsystemCapability> {
         ),
         SubsystemCapability::new(
             "Security",
-            "OS Sandbox & IPC Isolation",
-            CapabilityStatus::Unimplemented,
-            "Scheduled for M008 & M010",
+            "OS Sandbox & Honest Capability Reporting",
+            CapabilityStatus::ImplementedAndTested,
+            "Windows Job Objects/Tokens, Linux seccomp/namespaces, macOS Seatbelt architecture, honest unconfined reporting",
+        ),
+        SubsystemCapability::new(
+            "Security",
+            "Capability IPC & Site Isolation Boundary",
+            CapabilityStatus::ImplementedAndTested,
+            "Mediator-enforced denial of raw files/sockets for renderers, origin spoofing rejection, payload fuzzing",
+        ),
+        SubsystemCapability::new(
+            "Security",
+            "W3C Permissions & Lifecycle Store",
+            CapabilityStatus::ImplementedAndTested,
+            "Origin-partitioned prompt/grant/deny/remember lifecycle, session scoping, JSON persistence",
+        ),
+        SubsystemCapability::new(
+            "Security",
+            "CSP Level 3, Mixed Content & Sensitive Redaction",
+            CapabilityStatus::ImplementedAndTested,
+            "Directive fallback, connect/script-src enforcement, active mixed content blocking, crash log sanitization",
         ),
     ]
 }

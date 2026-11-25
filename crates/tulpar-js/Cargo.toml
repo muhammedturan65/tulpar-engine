@@ -8,6 +8,7 @@ description = "Tulpar Engine JavaScript runtime adapter, HTML event loop, and We
 
 [dependencies]
 tulpar-core = { workspace = true }
+tulpar-security = { workspace = true }
 tulpar-dom = { workspace = true }
 tulpar-html = { workspace = true }
 tulpar-net = { workspace = true }

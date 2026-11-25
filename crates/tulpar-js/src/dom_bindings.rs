@@ -4,11 +4,12 @@
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use tulpar_core::NodeId;
 use tulpar_dom::{DocumentTree, Namespace, NodeData};
 use tulpar_net::{CredentialsMode, FetchEngine, FetchRequest, RequestMode, TulparUrl};
+use tulpar_security::{PermissionDescriptor, PermissionManager, PermissionType};
 use tulpar_storage::{StorageEngine, StoragePartitionKey};
 
 use crate::event_loop::{EventLoop, TaskQueueHandle};
@@ -102,6 +103,7 @@ pub struct DomBridge {
     fetch_engine: Arc<FetchEngine>,
     document_url: Rc<RefCell<TulparUrl>>,
     storage_engine: Arc<StorageEngine>,
+    permission_manager: Arc<Mutex<PermissionManager>>,
     session_id: String,
 }
 
@@ -128,6 +130,7 @@ impl DomBridge {
             fetch_engine: Arc::new(FetchEngine::new()),
             document_url: Rc::new(RefCell::new(TulparUrl::parse("https://tulpar.local/").unwrap())),
             storage_engine: Arc::new(StorageEngine::in_memory().unwrap()),
+            permission_manager: Arc::new(Mutex::new(PermissionManager::new())),
             session_id,
         }
     }
@@ -155,8 +158,21 @@ impl DomBridge {
             fetch_engine,
             document_url: Rc::new(RefCell::new(TulparUrl::parse("https://tulpar.local/").unwrap())),
             storage_engine: Arc::new(StorageEngine::in_memory().unwrap()),
+            permission_manager: Arc::new(Mutex::new(PermissionManager::new())),
             session_id,
         }
+    }
+
+    pub fn with_permission_manager(
+        mut self,
+        permission_manager: Arc<Mutex<PermissionManager>>,
+    ) -> Self {
+        self.permission_manager = permission_manager;
+        self
+    }
+
+    pub fn permission_manager(&self) -> Arc<Mutex<PermissionManager>> {
+        self.permission_manager.clone()
     }
 
     pub fn with_session_id(mut self, session_id: impl Into<String>) -> Self {
@@ -969,7 +985,32 @@ impl DomBridge {
             }),
         )?;
 
-        // 9. Execute the ECMAScript DOM Environment Bootstrap Script
+        // 9. Install W3C Permission Query Host Function
+        let perm_mgr = self.permission_manager.clone();
+        let doc_url_perm = self.document_url.clone();
+        runtime.register_global_function(
+            "__tulpar_permission_query",
+            Box::new(move |args| {
+                let name = match args.get(0) {
+                    Some(v) => WebIdl::to_string(v),
+                    None => return Err(JsError::type_error("Permission descriptor name is required")),
+                };
+                let perm_type = match PermissionType::from_name(&name) {
+                    Some(pt) => pt,
+                    None => return Err(JsError::type_error(format!("'{}' is not a valid PermissionName", name))),
+                };
+                let origin = doc_url_perm.borrow().origin().ascii_serialization();
+                let desc = PermissionDescriptor {
+                    permission: perm_type,
+                    origin,
+                    top_level_origin: None,
+                };
+                let state = perm_mgr.lock().unwrap().query(&desc);
+                Ok(JsValue::String(state.as_str().to_string()))
+            }),
+        )?;
+
+        // 10. Execute the ECMAScript DOM Environment Bootstrap Script
         // This installs Event, CustomEvent, Node, Element, Element.prototype, wrapperCache, and document
         let bootstrap_script = r#"
             (function() {
@@ -1327,6 +1368,23 @@ impl DomBridge {
                 globalThis.Storage = Storage;
                 globalThis.localStorage = new Storage(false);
                 globalThis.sessionStorage = new Storage(true);
+
+                // 10. Navigator and Permissions API
+                globalThis.navigator = {
+                    permissions: {
+                        query: function(desc) {
+                            if (!desc || typeof desc.name !== "string") {
+                                return Promise.reject(new TypeError("Failed to execute 'query' on 'Permissions': parameter 1 is not a valid PermissionDescriptor"));
+                            }
+                            try {
+                                var state = __tulpar_permission_query(desc.name);
+                                return Promise.resolve({ state: state });
+                            } catch (e) {
+                                return Promise.reject(e);
+                            }
+                        }
+                    }
+                };
 
                 globalThis.Node = Node;
                 globalThis.Element = Element;

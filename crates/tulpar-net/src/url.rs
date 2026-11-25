@@ -81,6 +81,19 @@ impl fmt::Display for Origin {
     }
 }
 
+impl From<&Origin> for tulpar_security::Origin {
+    fn from(orig: &Origin) -> Self {
+        match orig {
+            Origin::SchemeHostPort { scheme, host, port } => tulpar_security::Origin::Tuple {
+                scheme: scheme.clone(),
+                host: host.clone(),
+                port: *port,
+            },
+            Origin::Opaque(id) => tulpar_security::Origin::Opaque(*id),
+        }
+    }
+}
+
 /// Parsed WHATWG URL representation.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct TulparUrl {

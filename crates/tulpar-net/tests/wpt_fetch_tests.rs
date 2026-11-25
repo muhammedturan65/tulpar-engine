@@ -201,6 +201,46 @@ fn test_wpt_fetch_data_urls() {
 }
 
 #[test]
+fn test_wpt_fetch_csp_connect_src_and_mixed_content_enforcement() {
+    let engine = FetchEngine::new();
+
+    // 1. CSP connect-src policy blocking
+    let csp = tulpar_security::ContentSecurityPolicy::parse(
+        "default-src 'self'; connect-src https://api.allowed.com",
+    );
+    let target_blocked = TulparUrl::parse("https://api.blocked.com/v1/data").unwrap();
+    let doc_origin = Origin::new("https", "my-app.com", 443);
+    let req = FetchRequest::new(target_blocked, doc_origin.clone()).with_csp(csp.clone());
+
+    let res = engine.fetch(&req);
+    assert!(
+        res.is_err(),
+        "Fetch to disallowed host must be rejected by CSP connect-src"
+    );
+    match res.unwrap_err() {
+        tulpar_net::FetchError::BlockedByContentSecurityPolicy(msg) => {
+            assert!(msg.contains("blocked by CSP connect-src policy"));
+        }
+        other => panic!("Expected BlockedByContentSecurityPolicy, got {:?}", other),
+    }
+
+    // 2. Mixed content blocking: HTTPS document fetching from external plain HTTP target
+    let insecure_target = TulparUrl::parse("http://insecure-third-party.com/api").unwrap();
+    let mixed_req = FetchRequest::new(insecure_target, doc_origin);
+    let res_mixed = engine.fetch(&mixed_req);
+    assert!(
+        res_mixed.is_err(),
+        "Insecure HTTP fetch from HTTPS origin must be blocked by Mixed Content policy"
+    );
+    match res_mixed.unwrap_err() {
+        tulpar_net::FetchError::BlockedActiveMixedContent(msg) => {
+            assert!(msg.contains("Insecure HTTP fetch"));
+        }
+        other => panic!("Expected BlockedActiveMixedContent, got {:?}", other),
+    }
+}
+
+#[test]
 fn test_tls_untrusted_certificate_rejection() {
     let client = tulpar_net::HttpClient::new();
     let url = TulparUrl::parse("https://untrusted-root.badssl.com/").unwrap();

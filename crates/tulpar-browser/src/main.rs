@@ -304,13 +304,51 @@ fn main() {
         }
     }
 
+    if args.iter().any(|arg| arg == "--security-status") {
+        println!("Tulpar Engine M008 Security & Platform Sandbox Status:");
+        let report = tulpar_security::PlatformSandboxReport::probe(tulpar_security::SandboxTier::ProcessCapabilityBrokered);
+        println!("Platform        : {}", report.platform);
+        println!("Sandbox Tier    : {}", report.tier);
+        println!("Mechanism       : {}", report.mechanism_name);
+        println!("Is Sandboxed    : {}", report.is_sandboxed);
+        println!("Honest Claim    : {}", report.is_honest());
+        println!("Active Guards   :");
+        for r in &report.active_restrictions {
+            println!("  - {}", r);
+        }
+        if !report.missing_protections.is_empty() {
+            println!("Missing (Honest Fallback):");
+            for m in &report.missing_protections {
+                println!("  - {}", m);
+            }
+        }
+        let inv = tulpar_security::AttackSurfaceInventory::current_inventory();
+        println!("Threat Inventory: {} threats (All Critical/High Mitigated: {})", inv.threats.len(), inv.are_all_critical_and_high_mitigated());
+        return;
+    }
+
+    if let Some(pos) = args.iter().position(|arg| arg == "--permissions-dump") {
+        let origin_filter = args.get(pos + 1).map(|s| s.as_str());
+        println!("Tulpar W3C Permissions Store (Origin filter: {:?}):", origin_filter);
+        let mgr = tulpar_security::PermissionManager::new();
+        // Sample baseline records for query display
+        let desc = tulpar_security::PermissionDescriptor {
+            permission: tulpar_security::PermissionType::Geolocation,
+            origin: origin_filter.unwrap_or("https://example.com").to_string(),
+            top_level_origin: None,
+        };
+        let state = mgr.query(&desc);
+        println!("  {} for {}: {}", desc.permission.as_str(), desc.origin, state.as_str());
+        return;
+    }
+
     if args.iter().any(|arg| arg == "--version" || arg == "-v") {
         println!("Tulpar Engine v0.1.0 (Independent Rust Web Browser Engine)");
         return;
     }
 
     println!("Tulpar Engine v0.1.0");
-    println!("Usage: tulpar-browser [--diagnose | -d] [--fetch \"<url>\"] [--navigate \"<url>\"] [--storage-dump \"<origin>\"] [--clear-data \"<origin>\"] [--parse-html \"<html...>\"] [--parse-css \"<css...>\"] [--layout \"<html...>\" [--css \"<css...>\"]] [--paint \"<html...>\" [--css \"<css...>\"] [--output \"<out.ppm>\"]] [--eval \"<js...>\"] [--eval-dom \"<html...>\" \"<js...>\"] [--version | -v]");
+    println!("Usage: tulpar-browser [--diagnose | -d] [--security-status] [--permissions-dump [origin]] [--fetch \"<url>\"] [--navigate \"<url>\"] [--storage-dump \"<origin>\"] [--clear-data \"<origin>\"] [--parse-html \"<html...>\"] [--parse-css \"<css...>\"] [--layout \"<html...>\" [--css \"<css...>\"]] [--paint \"<html...>\" [--css \"<css...>\"] [--output \"<out.ppm>\"]] [--eval \"<js...>\"] [--eval-dom \"<html...>\" \"<js...>\"] [--version | -v]");
     println!("\nRun with '--diagnose' to view the subsystem capability and conformance matrix.");
 }
 
@@ -319,19 +357,20 @@ fn print_diagnostics() {
     println!("               TULPAR ENGINE DIAGNOSTICS                    ");
     println!("============================================================");
     println!("Engine Identity : Independent Rust Web Browser Engine");
-    println!("Milestone Phase : M007 (SQLite Origin-Partitioned Storage & Quota)");
+    println!("Milestone Phase : M008 (Security, Sandboxing, CSP, IPC & Permission Model)");
     println!("License         : Apache-2.0");
     println!("Target OS       : Windows, Linux, macOS\n");
 
     let psl = PublicSuffixList::default();
     let sample_site = get_schemeful_site(&psl, "https", "sub.example.co.uk");
     println!("Security R-005  : Active PSL (e.g. 'sub.example.co.uk' -> '{}')", sample_site);
+    println!("OS Sandbox M008 : Broker & OS Isolation (Honest Platform Sandbox Reporting Active)");
     println!("HTML Parser     : Active WHATWG Tokenizer + Tree Construction Engine");
     println!("CSS & Cascade   : Active CSS3 Syntax, Selectors L4 & Cascade L4 Engine");
     println!("Layout Engine   : Active BFC + IFC Box Model & Fragment Tree Engine");
     println!("Paint Engine    : Active Retained Display List, Stacking Contexts & 2D Rasterizer");
     println!("JS & DOM Runtime: Active Boa Adapter (ADR-0002), HTML Event Loop & WebIDL Bindings");
-    println!("Network Stack   : Active WHATWG URL, HTTP/1.1, Rustls TLS 1.3, CookieJar & Fetch API");
+    println!("Network Stack   : Active WHATWG URL, HTTP/1.1, Rustls TLS 1.3, CookieJar, Fetch API, CSP & Mixed Content");
     println!("Storage Engine  : Active SQLite Origin Partitioning, QuotaManager (5MB) & Cache (ADR-0006)");
     println!();
 
