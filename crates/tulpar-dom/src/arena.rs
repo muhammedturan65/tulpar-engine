@@ -49,10 +49,16 @@ impl Node {
 }
 
 /// An arena-backed DOM tree where all nodes are stored in contiguous memory.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone)]
 pub struct DocumentTree {
     nodes: Vec<Option<Node>>,
     document_id: Option<NodeId>,
+}
+
+impl Default for DocumentTree {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl DocumentTree {
@@ -190,6 +196,11 @@ impl DocumentTree {
             return Err(DomError::HierarchyRequestError(
                 "Cannot insert a node into itself",
             ));
+        }
+
+        // WHATWG DOM 4.2.3.3: If reference_child is child, return early
+        if reference_child == Some(child_id) {
+            return Ok(());
         }
 
         // Cycle check: child cannot be an ancestor of parent
@@ -495,5 +506,28 @@ mod tests {
         tree.remove_child(html, p2).unwrap();
         let children_after = tree.children(html);
         assert_eq!(children_after, vec![p1, p3]);
+    }
+
+    #[test]
+    fn test_rev_01_self_reference_insert_before_no_op() {
+        let mut tree = DocumentTree::new();
+        let p = tree.create_element("div", Namespace::Html);
+        let c = tree.create_element("span", Namespace::Html);
+        tree.append_child(tree.document_id(), p).unwrap();
+        tree.append_child(p, c).unwrap();
+
+        // Inserting child before itself must be a safe no-op
+        tree.insert_before(p, c, Some(c)).unwrap();
+        let children = tree.children(p);
+        assert_eq!(children, vec![c]);
+    }
+
+    #[test]
+    fn test_rev_02_default_document_tree_is_valid() {
+        let tree = DocumentTree::default();
+        assert_eq!(tree.document_id().as_u64(), 0);
+        let doc_node = tree.get(tree.document_id());
+        assert!(doc_node.is_some());
+        assert!(doc_node.unwrap().data.is_document());
     }
 }
