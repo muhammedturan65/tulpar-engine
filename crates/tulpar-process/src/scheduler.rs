@@ -62,6 +62,7 @@ impl Ord for ScheduledTask {
 #[derive(Default)]
 struct SchedulerState {
     heap: BinaryHeap<ScheduledTask>,
+    active_tasks: usize,
     completed_count: usize,
     is_shutdown: bool,
 }
@@ -84,15 +85,21 @@ impl TaskScheduler {
             let handle = thread::spawn(move || loop {
                 let task_opt = {
                     let mut s = state_clone.lock().unwrap();
-                    if s.is_shutdown && s.heap.is_empty() {
+                    if s.is_shutdown && s.heap.is_empty() && s.active_tasks == 0 {
                         break;
                     }
-                    s.heap.pop()
+                    if let Some(task) = s.heap.pop() {
+                        s.active_tasks += 1;
+                        Some(task)
+                    } else {
+                        None
+                    }
                 };
 
                 if let Some(task) = task_opt {
                     (task.work)();
                     let mut s = state_clone.lock().unwrap();
+                    s.active_tasks = s.active_tasks.saturating_sub(1);
                     s.completed_count += 1;
                 } else {
                     thread::yield_now();
@@ -144,12 +151,12 @@ impl TaskScheduler {
         s.completed_count
     }
 
-    /// Blocks cooperatively until all pending tasks have executed.
+    /// Blocks cooperatively until all pending and currently executing tasks have completed.
     pub fn wait_until_idle(&self) {
         loop {
             {
                 let s = self.state.lock().unwrap();
-                if s.heap.is_empty() {
+                if s.heap.is_empty() && s.active_tasks == 0 {
                     break;
                 }
             }
