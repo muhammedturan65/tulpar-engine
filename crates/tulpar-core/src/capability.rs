@@ -68,20 +68,20 @@ pub fn get_engine_capabilities() -> Vec<SubsystemCapability> {
         SubsystemCapability::new(
             "HTML",
             "Tokenizer & State Machine",
-            CapabilityStatus::Unimplemented,
-            "Scheduled for M001",
+            CapabilityStatus::ImplementedAndTested,
+            "WHATWG state machine, entities, doctype, rawtext, comments",
         ),
         SubsystemCapability::new(
             "HTML",
             "Tree Construction",
-            CapabilityStatus::Unimplemented,
-            "Scheduled for M001",
+            CapabilityStatus::ImplementedAndTested,
+            "Insertion modes, open elements, foster parenting, auto-closing",
         ),
         SubsystemCapability::new(
             "DOM",
             "Core DOM Nodes & Mutations",
-            CapabilityStatus::Unimplemented,
-            "Scheduled for M001",
+            CapabilityStatus::ImplementedAndTested,
+            "Arena tree, cycle prevention, element attributes, namespaces",
         ),
         SubsystemCapability::new(
             "CSS",

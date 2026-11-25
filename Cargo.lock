@@ -7,12 +7,29 @@ name = "tulpar-browser"
 version = "0.1.0"
 dependencies = [
  "tulpar-core",
+ "tulpar-dom",
+ "tulpar-html",
  "tulpar-security",
 ]
 
 [[package]]
 name = "tulpar-core"
 version = "0.1.0"
+
+[[package]]
+name = "tulpar-dom"
+version = "0.1.0"
+dependencies = [
+ "tulpar-core",
+]
+
+[[package]]
+name = "tulpar-html"
+version = "0.1.0"
+dependencies = [
+ "tulpar-core",
+ "tulpar-dom",
+]
 
 [[package]]
 name = "tulpar-security"

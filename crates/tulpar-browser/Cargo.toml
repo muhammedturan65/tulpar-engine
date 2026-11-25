@@ -8,3 +8,5 @@ license.workspace = true
 [dependencies]
 tulpar-core = { workspace = true }
 tulpar-security = { workspace = true }
+tulpar-dom = { workspace = true }
+tulpar-html = { workspace = true }
