@@ -139,10 +139,34 @@ impl LayoutEngine {
         let mut max_inline_width: f32 = 0.0;
         let mut prev_margin_bottom: f32 = 0.0;
 
-        let inner_cb = ContainingBlock::new(Rect::new(
-            Point::new(content_x, content_y),
-            Size::new(content_width, 0.0),
-        ));
+        // If parent has definite height (Px or resolved Percent), propagate it to inner containing block
+        let parent_definite_height = match style.height {
+            Length::Px(px) => {
+                if style.box_sizing == BoxSizing::BorderBox {
+                    Some((px - padding.vertical_sum() - border.vertical_sum()).max(0.0))
+                } else {
+                    Some(px.max(0.0))
+                }
+            }
+            Length::Percent(p) => cb.available_height.map(|h| {
+                let total_h = h * (p / 100.0);
+                if style.box_sizing == BoxSizing::BorderBox {
+                    (total_h - padding.vertical_sum() - border.vertical_sum()).max(0.0)
+                } else {
+                    total_h.max(0.0)
+                }
+            }),
+            _ => None,
+        };
+
+        let inner_cb = ContainingBlock {
+            bounds: Rect::new(
+                Point::new(content_x, content_y),
+                Size::new(content_width, parent_definite_height.unwrap_or(0.0)),
+            ),
+            available_width: content_width,
+            available_height: parent_definite_height,
+        };
 
         if has_block_child {
             // Block Formatting Context (BFC)

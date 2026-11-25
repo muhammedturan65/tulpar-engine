@@ -298,6 +298,80 @@ fn test_fuzz_pathological_and_deep_layout() {
     assert!(!layout.is_empty());
 }
 
+#[test]
+fn test_wpt_percentage_height_with_definite_parent() {
+    let mut tree = DocumentTree::new();
+    let doc_id = tree.document_id();
+    let html = tree.create_element("html", Namespace::Html);
+    let body = tree.create_element("body", Namespace::Html);
+    let parent = tree.create_element("div", Namespace::Html);
+    let child = tree.create_element("div", Namespace::Html);
+
+    if let Some(e) = tree.get_mut(parent).and_then(|n| n.data.as_element_mut()) {
+        e.set_attribute("id", "parent");
+    }
+    if let Some(e) = tree.get_mut(child).and_then(|n| n.data.as_element_mut()) {
+        e.set_attribute("id", "child");
+    }
+
+    tree.append_child(doc_id, html).unwrap();
+    tree.append_child(html, body).unwrap();
+    tree.append_child(body, parent).unwrap();
+    tree.append_child(parent, child).unwrap();
+
+    let css = r#"
+        body { margin: 0; }
+        #parent { width: 400px; height: 300px; padding: 0; margin: 0; }
+        #child { width: 100%; height: 50%; }
+    "#;
+
+    let sheet = CssParser::parse_stylesheet(css, OriginKind::Author);
+    let styles = StyleResolver::resolve_document(&tree, &[sheet]);
+    let layout = LayoutEngine::layout_document(&tree, &styles, Size::new(800.0, 600.0));
+
+    let f_child = find_fragment_by_tag_or_id(&layout, layout.root().unwrap(), "child").unwrap();
+    assert_eq!(f_child.bounds.size.width, 400.0);
+    // 50% of parent 300px height = 150px!
+    assert_eq!(f_child.bounds.size.height, 150.0);
+}
+
+#[test]
+fn test_wpt_percentage_margins_relative_to_width() {
+    let mut tree = DocumentTree::new();
+    let doc_id = tree.document_id();
+    let html = tree.create_element("html", Namespace::Html);
+    let body = tree.create_element("body", Namespace::Html);
+    let container = tree.create_element("div", Namespace::Html);
+    let inner = tree.create_element("div", Namespace::Html);
+
+    if let Some(e) = tree.get_mut(container).and_then(|n| n.data.as_element_mut()) {
+        e.set_attribute("id", "container");
+    }
+    if let Some(e) = tree.get_mut(inner).and_then(|n| n.data.as_element_mut()) {
+        e.set_attribute("id", "inner");
+    }
+
+    tree.append_child(doc_id, html).unwrap();
+    tree.append_child(html, body).unwrap();
+    tree.append_child(body, container).unwrap();
+    tree.append_child(container, inner).unwrap();
+
+    let css = r#"
+        body { margin: 0; }
+        #container { width: 500px; height: 200px; padding: 0; margin: 0; }
+        #inner { width: 100px; height: 50px; margin-top: 10%; margin-left: 10%; }
+    "#;
+
+    let sheet = CssParser::parse_stylesheet(css, OriginKind::Author);
+    let styles = StyleResolver::resolve_document(&tree, &[sheet]);
+    let layout = LayoutEngine::layout_document(&tree, &styles, Size::new(800.0, 600.0));
+
+    let f_inner = find_fragment_by_tag_or_id(&layout, layout.root().unwrap(), "inner").unwrap();
+    // In CSS 2.1 §8.3, margin-top: 10% is 10% of container WIDTH (500px) = 50px (NOT 10% of height)!
+    assert_eq!(f_inner.bounds.origin.x, 50.0);
+    assert_eq!(f_inner.bounds.origin.y, 50.0);
+}
+
 // --- Helper search functions ---
 
 fn find_fragment_by_tag_or_id<'a>(
