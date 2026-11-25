@@ -12,6 +12,7 @@ members = [
     "crates/tulpar-net",
     "crates/tulpar-storage",
     "crates/tulpar-process",
+    "crates/tulpar-devtools",
 ]
 resolver = "2"
 
@@ -35,3 +36,4 @@ tulpar-js = { path = "crates/tulpar-js" }
 tulpar-net = { path = "crates/tulpar-net" }
 tulpar-storage = { path = "crates/tulpar-storage" }
 tulpar-process = { path = "crates/tulpar-process" }
+tulpar-devtools = { path = "crates/tulpar-devtools" }

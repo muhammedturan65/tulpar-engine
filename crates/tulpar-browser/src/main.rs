@@ -12,6 +12,9 @@ use tulpar_paint::{
     CanvasRenderingContext2D, GpuDeviceManager, ImageFormatMatrix, ImageSecurityLimits,
     MediaCodecMatrix, PaintEngine, SoftwareSurface,
 };
+use tulpar_devtools::{
+    UiShell, CDP_PRODUCT_NAME, CDP_PROTOCOL_VERSION,
+};
 use tulpar_process::{
     BrowserCoordinator, ProcessExecutionMode, SiteIsolationPool, TaskScheduler,
 };
@@ -442,13 +445,69 @@ fn main() {
         return;
     }
 
+    if args.iter().any(|arg| arg == "--cdp-diagnostics") {
+        println!("============================================================");
+        println!("       TULPAR ENGINE CHROME DEVTOOLS PROTOCOL (CDP 1.3)     ");
+        println!("============================================================");
+        println!("Protocol Version : {}", CDP_PROTOCOL_VERSION);
+        println!("Product Identity : {}", CDP_PRODUCT_NAME);
+        println!("\nSupported Domain Subset (M011):");
+        println!("  - Browser : getVersion, close");
+        println!("  - Target  : getTargets, createTarget, attachToTarget, detachFromTarget, closeTarget");
+        println!("  - Page    : enable, navigate, reload, getNavigationHistory");
+        println!("  - Runtime : enable, evaluate, getProperties");
+        println!("  - DOM     : enable, getDocument, querySelector, querySelectorAll, getOuterHTML");
+        println!("  - CSS     : enable, getComputedStyleForNode, getMatchedStylesForNode");
+        println!("  - Network : enable, getCookies, setUserAgentOverride");
+        println!("  - Log     : enable, clear, entryAdded");
+        println!("  - Input   : dispatchKeyEvent, dispatchMouseEvent");
+        println!("\nSecurity & Unsupported Fallback:");
+        println!("  - Unsupported methods produce explicit -32601 'Method not found' error.");
+        println!("  - Runtime.evaluate strictly rejects host access (fs, child_process, process.binding).");
+        println!("============================================================");
+        return;
+    }
+
+    if args.iter().any(|arg| arg == "--ui-shell-diagnostics") {
+        println!("============================================================");
+        println!("      TULPAR ENGINE UI SHELL, TAB STRIP & WINDOW MANAGER    ");
+        println!("============================================================");
+        let mut shell = UiShell::new();
+        let _tab1 = shell.open_new_tab("https://example.com", 100).unwrap();
+        let _tab2 = shell.open_new_tab("https://tulpar.org", 101).unwrap();
+        println!("1. Active Window State:");
+        if let Some(win) = shell.window_manager.active_window() {
+            println!("  - Window ID    : {}", win.id);
+            println!("  - Title        : {}", win.title);
+            println!("  - Geometry     : {}x{}", win.width, win.height);
+            println!("  - Window State : {:?}", win.state);
+            println!("  - Tab Count    : {}", win.tab_strip.tab_count());
+        }
+
+        println!("\n2. Tab Strip & Navigation Stacks:");
+        if let Some(win) = shell.window_manager.active_window() {
+            for tab in win.tab_strip.tabs() {
+                let is_active = Some(tab.id) == shell.active_tab_id();
+                println!("  - Tab #{:<2} [{:<20}] Active={:<5} Loading={:<5} History={}", tab.id, tab.url, is_active, tab.is_loading, tab.history.entries.len());
+            }
+        }
+
+        println!("\n3. Omnibox Resolution Sample:");
+        let action1 = shell.omnibox.parse_input("example.com");
+        let action2 = shell.omnibox.parse_input("how to build a browser engine");
+        println!("  - 'example.com'                -> {:?}", action1);
+        println!("  - 'how to build a browser'     -> {:?}", action2);
+        println!("============================================================");
+        return;
+    }
+
     if args.iter().any(|arg| arg == "--version" || arg == "-v") {
         println!("Tulpar Engine v0.1.0 (Independent Rust Web Browser Engine)");
         return;
     }
 
     println!("Tulpar Engine v0.1.0");
-    println!("Usage: tulpar-browser [--diagnose | -d] [--process-diagnostics] [--graphics-diagnostics] [--render-canvas] [--output \"<out.ppm>\"] [--security-status] [--permissions-dump [origin]] [--fetch \"<url>\"] [--navigate \"<url>\"] [--storage-dump \"<origin>\"] [--clear-data \"<origin>\"] [--parse-html \"<html...>\"] [--parse-css \"<css...>\"] [--layout \"<html...>\" [--css \"<css...>\"]] [--paint \"<html...>\" [--css \"<css...>\"]] [--eval \"<js...>\"] [--eval-dom \"<html...>\" \"<js...>\"] [--version | -v]");
+    println!("Usage: tulpar-browser [--diagnose | -d] [--cdp-diagnostics] [--ui-shell-diagnostics] [--process-diagnostics] [--graphics-diagnostics] [--render-canvas] [--output \"<out.ppm>\"] [--security-status] [--permissions-dump [origin]] [--fetch \"<url>\"] [--navigate \"<url>\"] [--storage-dump \"<origin>\"] [--clear-data \"<origin>\"] [--parse-html \"<html...>\"] [--parse-css \"<css...>\"] [--layout \"<html...>\" [--css \"<css...>\"]] [--paint \"<html...>\" [--css \"<css...>\"]] [--eval \"<js...>\"] [--eval-dom \"<html...>\" \"<js...>\"] [--version | -v]");
     println!("\nRun with '--diagnose' to view the subsystem capability and conformance matrix.");
 }
 
@@ -457,13 +516,14 @@ fn print_diagnostics() {
     println!("               TULPAR ENGINE DIAGNOSTICS                    ");
     println!("============================================================");
     println!("Engine Identity : Independent Rust Web Browser Engine");
-    println!("Milestone Phase : M010 (Multiprocess Architecture, IPC & Site Isolation)");
+    println!("Milestone Phase : M011 (Tab, Window, UI Shell, DevTools & CDP Subset)");
     println!("License         : Apache-2.0");
     println!("Target OS       : Windows, Linux, macOS\n");
 
     let psl = PublicSuffixList::default();
     let sample_site = get_schemeful_site(&psl, "https", "sub.example.co.uk");
     println!("Security R-005  : Active PSL (e.g. 'sub.example.co.uk' -> '{}')", sample_site);
+    println!("DevTools M011   : Chrome DevTools Protocol 1.3 Subset (9 Domains) & UI Shell / TabStrip");
     println!("Process M010    : Multiprocess Coordinator, IPC Channels, Site Isolation Pool & Scheduler");
     println!("OS Sandbox M008 : Broker & OS Isolation (Honest Platform Sandbox Reporting Active)");
     println!("Graphics M009   : Canvas 2D, BMP/PPM Decoders, Decompression Bomb Defense & Media Matrix");

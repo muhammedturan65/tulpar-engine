@@ -18,3 +18,4 @@ tulpar-js = { workspace = true }
 tulpar-net = { workspace = true }
 tulpar-storage = { workspace = true }
 tulpar-process = { workspace = true }
+tulpar-devtools = { workspace = true }

@@ -1,0 +1,18 @@
+[package]
+name = "tulpar-devtools"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+tulpar-core = { workspace = true }
+tulpar-dom = { workspace = true }
+tulpar-html = { workspace = true }
+tulpar-css = { workspace = true }
+tulpar-style = { workspace = true }
+tulpar-net = { workspace = true }
+tulpar-js = { workspace = true }
+tulpar-process = { workspace = true }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"

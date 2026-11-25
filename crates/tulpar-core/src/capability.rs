@@ -203,5 +203,23 @@ pub fn get_engine_capabilities() -> Vec<SubsystemCapability> {
             CapabilityStatus::ImplementedAndTested,
             "Preemptive prioritized scheduling (Input/Nav > Compositing > Default > Idle) with worker thread pool",
         ),
+        SubsystemCapability::new(
+            "UI & Shell",
+            "Tab Strip & Navigation History",
+            CapabilityStatus::ImplementedAndTested,
+            "Multi-window management, TabStrip, back/forward history stacks, Omnibox URL/search parsing",
+        ),
+        SubsystemCapability::new(
+            "DevTools",
+            "Chrome DevTools Protocol (CDP) 1.3 Transport",
+            CapabilityStatus::ImplementedAndTested,
+            "JSON-RPC 2.0 message schema, session lifecycle, unsupported method rejection (-32601)",
+        ),
+        SubsystemCapability::new(
+            "DevTools",
+            "CDP Domain Matrix (Browser, Target, Page, Runtime, DOM, CSS, Network, Log, Input)",
+            CapabilityStatus::ImplementedAndTested,
+            "9 domain implementations with sandbox evaluation boundary & DevTools target security",
+        ),
     ]
 }

@@ -1344,6 +1344,7 @@ version = "0.1.0"
 dependencies = [
  "tulpar-core",
  "tulpar-css",
+ "tulpar-devtools",
  "tulpar-dom",
  "tulpar-html",
  "tulpar-js",
@@ -1366,6 +1367,22 @@ version = "0.1.0"
 dependencies = [
  "tulpar-core",
  "tulpar-dom",
+]
+
+[[package]]
+name = "tulpar-devtools"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tulpar-core",
+ "tulpar-css",
+ "tulpar-dom",
+ "tulpar-html",
+ "tulpar-js",
+ "tulpar-net",
+ "tulpar-process",
+ "tulpar-style",
 ]
 
 [[package]]

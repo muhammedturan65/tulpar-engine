@@ -96,8 +96,8 @@ impl LocalTestServer {
             while !shutdown_clone.load(Ordering::Relaxed) {
                 match listener.accept() {
                     Ok((stream, _)) => {
-                        let _ = stream.set_read_timeout(Some(Duration::from_millis(500)));
-                        let _ = stream.set_write_timeout(Some(Duration::from_millis(500)));
+                        let _ = stream.set_read_timeout(Some(Duration::from_millis(3000)));
+                        let _ = stream.set_write_timeout(Some(Duration::from_millis(3000)));
                         handle_connection(stream, &routes_clone);
                     }
                     Err(ref e) if e.kind() == std::io::ErrorKind::WouldBlock => {
