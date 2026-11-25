@@ -94,8 +94,10 @@ impl StorageArea for SessionStorageArea {
             .unwrap_or(0)
     }
 
-    fn key(&self, _index: usize) -> Option<String> {
-        None
+    fn key(&self, index: usize) -> Option<String> {
+        self.engine
+            .get_session_storage_key_at(&self.session_id, &self.partition, index)
+            .unwrap_or(None)
     }
 
     fn get_item(&self, key: &str) -> Option<String> {
@@ -120,7 +122,9 @@ impl StorageArea for SessionStorageArea {
     }
 
     fn all_keys(&self) -> Vec<String> {
-        Vec::new()
+        self.engine
+            .get_all_session_storage_keys(&self.session_id, &self.partition)
+            .unwrap_or_default()
     }
 }
 

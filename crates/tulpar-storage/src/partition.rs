@@ -49,7 +49,15 @@ impl StoragePartitionKey {
 
 pub fn split_origin(origin: &str) -> (&str, &str) {
     let (scheme, rest) = origin.split_once("://").unwrap_or(("https", origin));
-    let host = rest.split(':').next().unwrap_or(rest);
+    let host = if rest.starts_with('[') {
+        if let Some(end_bracket) = rest.find(']') {
+            &rest[..=end_bracket]
+        } else {
+            rest
+        }
+    } else {
+        rest.split(':').next().unwrap_or(rest)
+    };
     (scheme, host)
 }
 
@@ -81,5 +89,9 @@ mod tests {
         let psl = PublicSuffixList::default();
         let pk = StoragePartitionKey::for_origin("https://shop.sub.example.co.uk:443");
         assert_eq!(pk.schemeful_site(&psl), "https://example.co.uk");
+
+        let (scheme, host) = split_origin("http://[::1]:8080");
+        assert_eq!(scheme, "http");
+        assert_eq!(host, "[::1]");
     }
 }

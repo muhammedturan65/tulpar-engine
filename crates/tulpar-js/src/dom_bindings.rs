@@ -102,6 +102,7 @@ pub struct DomBridge {
     fetch_engine: Arc<FetchEngine>,
     document_url: Rc<RefCell<TulparUrl>>,
     storage_engine: Arc<StorageEngine>,
+    session_id: String,
 }
 
 impl DomBridge {
@@ -111,6 +112,13 @@ impl DomBridge {
         timers: Rc<RefCell<TimerManager>>,
     ) -> Self {
         let queue_handle = event_loop.borrow().queue_handle();
+        let session_id = format!(
+            "session_{}",
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap_or_default()
+                .as_nanos()
+        );
         Self {
             tree,
             queue_handle,
@@ -120,6 +128,7 @@ impl DomBridge {
             fetch_engine: Arc::new(FetchEngine::new()),
             document_url: Rc::new(RefCell::new(TulparUrl::parse("https://tulpar.local/").unwrap())),
             storage_engine: Arc::new(StorageEngine::in_memory().unwrap()),
+            session_id,
         }
     }
 
@@ -130,6 +139,13 @@ impl DomBridge {
         fetch_engine: Arc<FetchEngine>,
     ) -> Self {
         let queue_handle = event_loop.borrow().queue_handle();
+        let session_id = format!(
+            "session_{}",
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap_or_default()
+                .as_nanos()
+        );
         Self {
             tree,
             queue_handle,
@@ -139,7 +155,17 @@ impl DomBridge {
             fetch_engine,
             document_url: Rc::new(RefCell::new(TulparUrl::parse("https://tulpar.local/").unwrap())),
             storage_engine: Arc::new(StorageEngine::in_memory().unwrap()),
+            session_id,
         }
+    }
+
+    pub fn with_session_id(mut self, session_id: impl Into<String>) -> Self {
+        self.session_id = session_id.into();
+        self
+    }
+
+    pub fn session_id(&self) -> &str {
+        &self.session_id
     }
 
     pub fn with_storage_engine(
@@ -800,6 +826,7 @@ impl DomBridge {
         // 8. Install Web Storage Host Functions (localStorage & sessionStorage)
         let storage_engine_get = self.storage_engine.clone();
         let doc_url_get = self.document_url.clone();
+        let session_id_get = self.session_id.clone();
         runtime.register_global_function(
             "__tulpar_storage_get_item",
             Box::new(move |args| {
@@ -812,7 +839,7 @@ impl DomBridge {
                 let partition = StoragePartitionKey::for_origin(origin);
 
                 let res = if is_session {
-                    storage_engine_get.get_session_storage("default_session", &partition, &key)
+                    storage_engine_get.get_session_storage(&session_id_get, &partition, &key)
                 } else {
                     storage_engine_get.get_local_storage(&partition, &key)
                 };
@@ -826,6 +853,7 @@ impl DomBridge {
 
         let storage_engine_set = self.storage_engine.clone();
         let doc_url_set = self.document_url.clone();
+        let session_id_set = self.session_id.clone();
         runtime.register_global_function(
             "__tulpar_storage_set_item",
             Box::new(move |args| {
@@ -842,7 +870,7 @@ impl DomBridge {
                 let partition = StoragePartitionKey::for_origin(origin);
 
                 let res = if is_session {
-                    storage_engine_set.set_session_storage("default_session", &partition, &key, &value)
+                    storage_engine_set.set_session_storage(&session_id_set, &partition, &key, &value)
                 } else {
                     storage_engine_set.set_local_storage(&partition, &key, &value)
                 };
@@ -856,6 +884,7 @@ impl DomBridge {
 
         let storage_engine_rem = self.storage_engine.clone();
         let doc_url_rem = self.document_url.clone();
+        let session_id_rem = self.session_id.clone();
         runtime.register_global_function(
             "__tulpar_storage_remove_item",
             Box::new(move |args| {
@@ -868,7 +897,7 @@ impl DomBridge {
                 let partition = StoragePartitionKey::for_origin(origin);
 
                 if is_session {
-                    let _ = storage_engine_rem.remove_session_storage("default_session", &partition, &key);
+                    let _ = storage_engine_rem.remove_session_storage(&session_id_rem, &partition, &key);
                 } else {
                     let _ = storage_engine_rem.remove_local_storage(&partition, &key);
                 }
@@ -878,6 +907,7 @@ impl DomBridge {
 
         let storage_engine_clear = self.storage_engine.clone();
         let doc_url_clear = self.document_url.clone();
+        let session_id_clear = self.session_id.clone();
         runtime.register_global_function(
             "__tulpar_storage_clear",
             Box::new(move |args| {
@@ -886,7 +916,7 @@ impl DomBridge {
                 let partition = StoragePartitionKey::for_origin(origin);
 
                 if is_session {
-                    let _ = storage_engine_clear.clear_session_storage("default_session", &partition);
+                    let _ = storage_engine_clear.clear_session_storage(&session_id_clear, &partition);
                 } else {
                     let _ = storage_engine_clear.clear_local_storage(&partition);
                 }
@@ -896,6 +926,7 @@ impl DomBridge {
 
         let storage_engine_key = self.storage_engine.clone();
         let doc_url_key = self.document_url.clone();
+        let session_id_key = self.session_id.clone();
         runtime.register_global_function(
             "__tulpar_storage_key",
             Box::new(move |args| {
@@ -904,17 +935,22 @@ impl DomBridge {
                 let origin = doc_url_key.borrow().origin().ascii_serialization();
                 let partition = StoragePartitionKey::for_origin(origin);
 
-                if !is_session {
-                    if let Ok(Some(k)) = storage_engine_key.get_local_storage_key_at(&partition, idx) {
-                        return Ok(JsValue::String(k));
-                    }
+                let res = if is_session {
+                    storage_engine_key.get_session_storage_key_at(&session_id_key, &partition, idx)
+                } else {
+                    storage_engine_key.get_local_storage_key_at(&partition, idx)
+                };
+
+                match res {
+                    Ok(Some(k)) => Ok(JsValue::String(k)),
+                    _ => Ok(JsValue::Null),
                 }
-                Ok(JsValue::Null)
             }),
         )?;
 
         let storage_engine_len = self.storage_engine.clone();
         let doc_url_len = self.document_url.clone();
+        let session_id_len = self.session_id.clone();
         runtime.register_global_function(
             "__tulpar_storage_length",
             Box::new(move |args| {
@@ -923,7 +959,9 @@ impl DomBridge {
                 let partition = StoragePartitionKey::for_origin(origin);
 
                 let len = if is_session {
-                    storage_engine_len.get_session_storage_len("default_session", &partition).unwrap_or(0)
+                    storage_engine_len
+                        .get_session_storage_len(&session_id_len, &partition)
+                        .unwrap_or(0)
                 } else {
                     storage_engine_len.get_local_storage_len(&partition).unwrap_or(0)
                 };

@@ -463,3 +463,94 @@ fn test_wpt_js_local_storage_origin_isolation() {
     let logs_b = bridge_b.console_logs();
     assert_eq!(logs_b, vec!["SITE_B_AUTH=null"]);
 }
+
+#[test]
+fn test_wpt_js_local_storage_quota_exceeded_exception() {
+    let quota = tulpar_storage::QuotaManager::with_quotas(100, 1000); // 100 bytes limit
+    let storage_engine = std::sync::Arc::new(
+        tulpar_storage::StorageEngine::in_memory()
+            .unwrap()
+            .with_quota_manager(quota),
+    );
+
+    let tree = Rc::new(RefCell::new(HtmlParser::parse("<html></html>")));
+    let ev = Rc::new(RefCell::new(EventLoop::new()));
+    let tm = Rc::new(RefCell::new(TimerManager::new()));
+    let bridge = DomBridge::new(tree, ev.clone(), tm)
+        .with_storage_engine(storage_engine);
+    let mut adapter = BoaRuntimeAdapter::new();
+    bridge.install(&mut adapter).unwrap();
+
+    let script = r#"
+        try {
+            // Write 80 bytes (fits in 100 bytes)
+            localStorage.setItem("key1", "x".repeat(80));
+            console.log("FIRST_SET_OK");
+
+            // Write another 80 bytes -> 160 > 100 -> Throws QuotaExceededError
+            localStorage.setItem("key2", "y".repeat(80));
+            console.log("SHOULD_NOT_REACH");
+        } catch (e) {
+            console.log("CAUGHT_NAME=" + e.name);
+        }
+    "#;
+
+    adapter.execute_script(script).unwrap();
+    ev.borrow_mut().run_until_idle(&mut adapter).unwrap();
+
+    let logs = bridge.console_logs();
+    assert_eq!(logs, vec!["FIRST_SET_OK", "CAUGHT_NAME=QuotaExceededError"]);
+}
+
+#[test]
+fn test_wpt_js_session_storage_keys_and_tab_isolation() {
+    let storage_engine = std::sync::Arc::new(tulpar_storage::StorageEngine::in_memory().unwrap());
+
+    // Tab 1
+    let tree1 = Rc::new(RefCell::new(HtmlParser::parse("<html></html>")));
+    let ev1 = Rc::new(RefCell::new(EventLoop::new()));
+    let tm1 = Rc::new(RefCell::new(TimerManager::new()));
+    let bridge1 = DomBridge::new(tree1, ev1.clone(), tm1)
+        .with_storage_engine(storage_engine.clone())
+        .with_session_id("tab_1");
+    let mut adapter1 = BoaRuntimeAdapter::new();
+    bridge1.install(&mut adapter1).unwrap();
+
+    // Tab 2 (same origin, distinct browsing context)
+    let tree2 = Rc::new(RefCell::new(HtmlParser::parse("<html></html>")));
+    let ev2 = Rc::new(RefCell::new(EventLoop::new()));
+    let tm2 = Rc::new(RefCell::new(TimerManager::new()));
+    let bridge2 = DomBridge::new(tree2, ev2.clone(), tm2)
+        .with_storage_engine(storage_engine.clone())
+        .with_session_id("tab_2");
+    let mut adapter2 = BoaRuntimeAdapter::new();
+    bridge2.install(&mut adapter2).unwrap();
+
+    // Tab 1 writes items and checks key(index)
+    let script1 = r#"
+        sessionStorage.setItem("tab_key_a", "val_a");
+        sessionStorage.setItem("tab_key_b", "val_b");
+        console.log("TAB1_KEY0=" + sessionStorage.key(0));
+        console.log("TAB1_KEY1=" + sessionStorage.key(1));
+    "#;
+    adapter1.execute_script(script1).unwrap();
+    ev1.borrow_mut().run_until_idle(&mut adapter1).unwrap();
+
+    // Tab 2 checks key and items (must be empty in tab 2)
+    let script2 = r#"
+        console.log("TAB2_LEN=" + sessionStorage.length);
+        console.log("TAB2_KEY0=" + sessionStorage.key(0));
+        console.log("TAB2_GET=" + sessionStorage.getItem("tab_key_a"));
+    "#;
+    adapter2.execute_script(script2).unwrap();
+    ev2.borrow_mut().run_until_idle(&mut adapter2).unwrap();
+
+    assert_eq!(
+        bridge1.console_logs(),
+        vec!["TAB1_KEY0=tab_key_a", "TAB1_KEY1=tab_key_b"]
+    );
+    assert_eq!(
+        bridge2.console_logs(),
+        vec!["TAB2_LEN=0", "TAB2_KEY0=null", "TAB2_GET=null"]
+    );
+}

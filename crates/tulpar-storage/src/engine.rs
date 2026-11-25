@@ -333,20 +333,53 @@ impl StorageEngine {
     ) -> Result<(), StorageError> {
         self.quota.validate_item_sizes(key, value)?;
 
-        let conn = self.conn.lock().unwrap();
+        let mut conn = self.conn.lock().unwrap();
         let part_key = partition.as_storage_key();
-        let byte_size = (key.len() + value.len()) as i64;
 
-        conn.execute(
+        let tx = conn.transaction()?;
+
+        let old_item_bytes: usize = tx
+            .query_row(
+                "SELECT byte_size FROM session_storage WHERE session_id = ?1 AND partition_key = ?2 AND key = ?3",
+                params![session_id, part_key, key],
+                |row| row.get::<_, i64>(0).map(|s| s as usize),
+            )
+            .optional()?
+            .unwrap_or(0);
+
+        let current_usage: usize = tx
+            .query_row(
+                "SELECT COALESCE(SUM(byte_size), 0) FROM session_storage WHERE session_id = ?1 AND partition_key = ?2",
+                params![session_id, part_key],
+                |row| row.get::<_, i64>(0).map(|s| s as usize),
+            )
+            .unwrap_or(0);
+
+        let new_item_bytes = key.len() + value.len();
+        self.quota
+            .validate_origin_quota(current_usage, old_item_bytes, new_item_bytes)?;
+
+        let top_site = partition.top_level_site.as_deref();
+        tx.execute(
             r#"
-            INSERT INTO session_storage (session_id, partition_key, origin, key, value, byte_size)
-            VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+            INSERT INTO session_storage (session_id, partition_key, origin, top_level_site, key, value, byte_size)
+            VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
             ON CONFLICT(session_id, partition_key, key) DO UPDATE SET
                 value = excluded.value,
                 byte_size = excluded.byte_size
             "#,
-            params![session_id, part_key, partition.origin, key, value, byte_size],
+            params![
+                session_id,
+                part_key,
+                partition.origin,
+                top_site,
+                key,
+                value,
+                new_item_bytes as i64
+            ],
         )?;
+
+        tx.commit()?;
         Ok(())
     }
 
@@ -392,6 +425,42 @@ impl StorageEngine {
             |row| row.get(0),
         )?;
         Ok(count as usize)
+    }
+
+    pub fn get_session_storage_key_at(
+        &self,
+        session_id: &str,
+        partition: &StoragePartitionKey,
+        index: usize,
+    ) -> Result<Option<String>, StorageError> {
+        let conn = self.conn.lock().unwrap();
+        let part_key = partition.as_storage_key();
+        let res: Option<String> = conn
+            .query_row(
+                "SELECT key FROM session_storage WHERE session_id = ?1 AND partition_key = ?2 ORDER BY key ASC LIMIT 1 OFFSET ?3",
+                params![session_id, part_key, index as i64],
+                |row| row.get(0),
+            )
+            .optional()?;
+        Ok(res)
+    }
+
+    pub fn get_all_session_storage_keys(
+        &self,
+        session_id: &str,
+        partition: &StoragePartitionKey,
+    ) -> Result<Vec<String>, StorageError> {
+        let conn = self.conn.lock().unwrap();
+        let part_key = partition.as_storage_key();
+        let mut stmt = conn.prepare(
+            "SELECT key FROM session_storage WHERE session_id = ?1 AND partition_key = ?2 ORDER BY key ASC",
+        )?;
+        let rows = stmt.query_map(params![session_id, part_key], |row| row.get(0))?;
+        let mut keys = Vec::new();
+        for k in rows {
+            keys.push(k?);
+        }
+        Ok(keys)
     }
 
     // ==========================================
@@ -653,38 +722,46 @@ impl StorageEngine {
         let mut conn = self.conn.lock().unwrap();
         let tx = conn.transaction()?;
 
-        // Helper to collect origins matching the target schemeful site
-        let collect_matching_origins = |table: &str| -> Result<Vec<String>, StorageError> {
-            let mut stmt = tx.prepare(&format!("SELECT DISTINCT origin FROM {}", table))?;
-            let rows = stmt.query_map([], |row| row.get::<_, String>(0))?;
-            let mut matching = Vec::new();
-            for orig in rows {
-                let o = orig?;
+        // Helper to purge records where either origin matches target_site OR top_level_site matches target_site
+        let purge_matching_site = |table: &str| -> Result<(), StorageError> {
+            let mut stmt = tx.prepare(&format!("SELECT rowid, origin, top_level_site FROM {}", table))?;
+            let rows = stmt.query_map([], |row| {
+                Ok((
+                    row.get::<_, i64>(0)?,
+                    row.get::<_, String>(1)?,
+                    row.get::<_, Option<String>>(2)?,
+                ))
+            })?;
+            let mut rowids_to_del = Vec::new();
+            for item in rows {
+                let (rowid, o, top_site) = item?;
                 let (scheme, host) = split_origin(&o);
-                if get_schemeful_site(psl, scheme, host) == target_site {
-                    matching.push(o);
+                let origin_site = get_schemeful_site(psl, scheme, host);
+                let top_matches = top_site.as_deref().map(|s| {
+                    let (s_scheme, s_host) = split_origin(s);
+                    get_schemeful_site(psl, s_scheme, s_host) == target_site
+                }).unwrap_or(false);
+
+                if origin_site == target_site || top_matches {
+                    rowids_to_del.push(rowid);
                 }
             }
-            Ok(matching)
+            drop(stmt);
+            for rid in rowids_to_del {
+                tx.execute(&format!("DELETE FROM {} WHERE rowid = ?1", table), params![rid])?;
+            }
+            Ok(())
         };
 
         if mask.contains(ClearDataMask::STORAGE) {
-            for orig in collect_matching_origins("local_storage")? {
-                tx.execute("DELETE FROM local_storage WHERE origin = ?1", params![orig])?;
-            }
-            for orig in collect_matching_origins("session_storage")? {
-                tx.execute("DELETE FROM session_storage WHERE origin = ?1", params![orig])?;
-            }
+            purge_matching_site("local_storage")?;
+            purge_matching_site("session_storage")?;
         }
         if mask.contains(ClearDataMask::COOKIES) {
-            for orig in collect_matching_origins("cookies")? {
-                tx.execute("DELETE FROM cookies WHERE origin = ?1", params![orig])?;
-            }
+            purge_matching_site("cookies")?;
         }
         if mask.contains(ClearDataMask::CACHE) {
-            for orig in collect_matching_origins("http_cache")? {
-                tx.execute("DELETE FROM http_cache WHERE origin = ?1", params![orig])?;
-            }
+            purge_matching_site("http_cache")?;
         }
 
         tx.commit()?;

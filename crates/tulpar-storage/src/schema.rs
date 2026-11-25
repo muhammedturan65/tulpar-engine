@@ -118,6 +118,7 @@ fn apply_v2(tx: &Transaction) -> Result<()> {
         r#"
         -- V2: Add top_level_site column for double-keyed partitioning (CHIPS / Partitioned Storage)
         ALTER TABLE local_storage ADD COLUMN top_level_site TEXT;
+        ALTER TABLE session_storage ADD COLUMN top_level_site TEXT;
         ALTER TABLE cookies ADD COLUMN top_level_site TEXT;
         ALTER TABLE http_cache ADD COLUMN top_level_site TEXT;
 

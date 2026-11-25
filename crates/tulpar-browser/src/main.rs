@@ -267,7 +267,15 @@ fn main() {
     if let Some(pos) = args.iter().position(|arg| arg == "--storage-dump") {
         if let Some(origin_str) = args.get(pos + 1) {
             println!("Tulpar SQLite Storage Dump for Origin: {}", origin_str);
-            let engine = StorageEngine::in_memory().unwrap();
+            let profile_db = std::env::var("TULPAR_STORAGE_DB").unwrap_or_else(|_| "tulpar_storage.db".to_string());
+            println!("Storage Database: {}", profile_db);
+            let engine = match StorageEngine::open(&profile_db) {
+                Ok(e) => e,
+                Err(err) => {
+                    eprintln!("Failed to open storage database '{}': {}", profile_db, err);
+                    return;
+                }
+            };
             let part = StoragePartitionKey::for_origin(origin_str);
             let count = engine.get_local_storage_len(&part).unwrap_or(0);
             println!("LocalStorage Keys (Count: {}):", count);
@@ -282,7 +290,14 @@ fn main() {
     if let Some(pos) = args.iter().position(|arg| arg == "--clear-data") {
         if let Some(origin_str) = args.get(pos + 1) {
             println!("Tulpar Clear Site Data for Origin: {}", origin_str);
-            let engine = StorageEngine::in_memory().unwrap();
+            let profile_db = std::env::var("TULPAR_STORAGE_DB").unwrap_or_else(|_| "tulpar_storage.db".to_string());
+            let engine = match StorageEngine::open(&profile_db) {
+                Ok(e) => e,
+                Err(err) => {
+                    eprintln!("Failed to open storage database '{}': {}", profile_db, err);
+                    return;
+                }
+            };
             engine.clear_origin_data(origin_str, ClearDataMask::ALL).unwrap();
             println!("All data (Cookies, LocalStorage, SessionStorage, Cache) cleared for {}", origin_str);
             return;
