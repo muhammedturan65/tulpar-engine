@@ -337,9 +337,24 @@ impl TulparUrl {
         out
     }
 
+    /// Returns the HTTP request target: path + optional query (e.g. "/path?key=val").
+    pub fn request_target(&self) -> String {
+        let mut target = if self.path.is_empty() {
+            "/".to_string()
+        } else {
+            self.path.clone()
+        };
+        if let Some(ref q) = self.query {
+            target.push('?');
+            target.push_str(q);
+        }
+        target
+    }
+
     /// Checks if this URL is same-origin with another URL.
+    /// Per WHATWG URL / HTML, opaque origins are never same-origin with any origin (including themselves).
     pub fn is_same_origin_with(&self, other: &TulparUrl) -> bool {
-        self.origin() == other.origin()
+        self.origin().is_same_origin_with(&other.origin())
     }
 
     /// Extracts the eTLD+1 (registrable domain) using the Public Suffix List.
@@ -431,6 +446,26 @@ mod tests {
 
         let rel3 = base.join("/root.html?a=b").unwrap();
         assert_eq!(rel3.serialize(), "https://example.com/root.html?a=b");
+    }
+
+    #[test]
+    fn test_url_request_target() {
+        let u1 = TulparUrl::parse("https://example.com/api/v1/users?page=2&limit=50").unwrap();
+        assert_eq!(u1.request_target(), "/api/v1/users?page=2&limit=50");
+
+        let u2 = TulparUrl::parse("https://example.com/status").unwrap();
+        assert_eq!(u2.request_target(), "/status");
+
+        let u3 = TulparUrl::parse("https://example.com").unwrap();
+        assert_eq!(u3.request_target(), "/");
+    }
+
+    #[test]
+    fn test_opaque_origins_are_never_same_origin() {
+        let d1 = TulparUrl::parse("data:text/plain;base64,AAA").unwrap();
+        let d2 = TulparUrl::parse("data:text/plain;base64,BBB").unwrap();
+        assert!(!d1.is_same_origin_with(&d2));
+        assert!(!d1.is_same_origin_with(&d1));
     }
 
     #[test]

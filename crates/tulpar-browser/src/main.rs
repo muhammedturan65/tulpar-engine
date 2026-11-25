@@ -11,7 +11,7 @@ use tulpar_layout::LayoutEngine;
 use tulpar_paint::{PaintEngine, SoftwareSurface};
 use tulpar_security::{get_schemeful_site, PublicSuffixList};
 use tulpar_style::{Color, StyleResolver};
-use tulpar_net::{FetchEngine, FetchRequest, Origin, TulparUrl};
+use tulpar_net::{FetchEngine, FetchRequest, NavigationController, RequestMode, TulparUrl};
 
 fn main() {
     let args: Vec<String> = env::args().collect();
@@ -190,8 +190,9 @@ fn main() {
                 }
             };
 
-            let client_origin = Origin::new("https", "tulpar.browser", 443);
-            let req = FetchRequest::new(target_url, client_origin);
+            let client_origin = target_url.origin();
+            let mut req = FetchRequest::new(target_url, client_origin);
+            req.mode = RequestMode::Navigate;
             let engine = FetchEngine::new();
 
             match engine.fetch(&req) {
@@ -224,8 +225,12 @@ fn main() {
                 }
             };
 
-            let client_origin = Origin::new("https", "tulpar.browser", 443);
-            let req = FetchRequest::new(target_url, client_origin);
+            let mut nav = NavigationController::new();
+            nav.navigate_to(target_url.clone(), "Tulpar Document");
+
+            let client_origin = target_url.origin();
+            let mut req = FetchRequest::new(target_url, client_origin);
+            req.mode = RequestMode::Navigate;
             let engine = FetchEngine::new();
 
             match engine.fetch(&req) {
@@ -242,12 +247,17 @@ fn main() {
                     let display_list = PaintEngine::build_display_list(&fragment_tree);
 
                     println!("--- NAVIGATION COMMITTED ---");
+                    println!("Current URL: {}", nav.current_url().map(|u| u.to_string()).unwrap_or_default());
+                    println!("Session History Stack Length: {}", nav.history_length());
                     println!("DOM Nodes: {}", tree.len());
                     println!("Computed Styles: {}", styles.len());
                     println!("Layout Fragments: {}", fragment_tree.len());
                     println!("Retained Display Items: {}", display_list.len());
                 }
-                Err(err) => eprintln!("Navigation failed: {}", err),
+                Err(err) => {
+                    nav.abort();
+                    eprintln!("Navigation failed: {}", err);
+                }
             }
             return;
         }

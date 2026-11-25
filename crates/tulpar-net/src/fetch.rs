@@ -6,7 +6,10 @@ use tulpar_security::PublicSuffixList;
 
 use crate::client::{HttpClient, HttpError, HttpRequest};
 use crate::cookie::CookieJar;
-use crate::cors::{requires_cors_preflight, validate_cors_response, validate_preflight_response, CorsError};
+use crate::cors::{
+    is_cors_safelisted_header, requires_cors_preflight, validate_cors_response,
+    validate_preflight_response, CorsError,
+};
 use crate::headers::HeaderMap;
 use crate::url::{Origin, TulparUrl};
 
@@ -215,7 +218,10 @@ impl FetchEngine {
             let custom_headers: Vec<String> = req
                 .headers
                 .iter()
-                .filter(|(k, _)| !k.as_str().starts_with(':'))
+                .filter(|(k, v)| {
+                    !k.as_str().starts_with(':')
+                        && !v.iter().all(|val| is_cors_safelisted_header(k, val))
+                })
                 .map(|(k, _)| k.to_string())
                 .collect();
 

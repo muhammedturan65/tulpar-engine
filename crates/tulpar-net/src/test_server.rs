@@ -20,6 +20,7 @@ pub struct LocalTestServer {
 pub struct TestServerRequest {
     pub method: String,
     pub path: String,
+    pub query: Option<String>,
     pub headers: HashMap<String, String>,
     pub body: Vec<u8>,
 }
@@ -159,6 +160,7 @@ fn handle_connection(
     let method = parts[0].to_string();
     let full_path = parts[1].to_string();
     let path = full_path.split('?').next().unwrap_or(&full_path).to_string();
+    let query = full_path.split_once('?').map(|(_, q)| q.to_string());
 
     let mut headers = HashMap::new();
     let mut content_length = 0;
@@ -186,6 +188,7 @@ fn handle_connection(
     let req = TestServerRequest {
         method,
         path: path.clone(),
+        query,
         headers,
         body,
     };

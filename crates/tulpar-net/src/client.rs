@@ -69,12 +69,16 @@ impl HttpResponse {
     }
 }
 
+pub const MAX_HEADER_SIZE: usize = 64 * 1024; // 64 KB
+pub const MAX_BODY_SIZE: usize = 64 * 1024 * 1024; // 64 MB resource limit
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum HttpError {
     ConnectionFailed(String),
     TlsError(String),
     TimedOut,
     HeaderLimitExceeded,
+    BodyLimitExceeded,
     MalformedResponse(String),
     RedirectLimitExceeded,
     RedirectLoopDetected(String),
@@ -89,6 +93,7 @@ impl fmt::Display for HttpError {
             Self::TlsError(msg) => write!(f, "TLS error: {}", msg),
             Self::TimedOut => write!(f, "Network request timed out"),
             Self::HeaderLimitExceeded => write!(f, "Response header size exceeded 64KB limit"),
+            Self::BodyLimitExceeded => write!(f, "Response body size exceeded 64MB limit"),
             Self::MalformedResponse(msg) => write!(f, "Malformed HTTP response: {}", msg),
             Self::RedirectLimitExceeded => write!(f, "Maximum redirect limit (20) exceeded"),
             Self::RedirectLoopDetected(url) => write!(f, "Redirect loop detected for URL: {}", url),
@@ -213,7 +218,7 @@ impl HttpClient {
 
     fn execute_http1(&self, mut stream: TcpStream, req: &HttpRequest) -> Result<HttpResponse, HttpError> {
         // Send request
-        let mut wire_req = format!("{} {} HTTP/1.1\r\n", req.method, req.url.path);
+        let mut wire_req = format!("{} {} HTTP/1.1\r\n", req.method, req.url.request_target());
         wire_req.push_str(&req.headers.to_http1_wire());
         wire_req.push_str("\r\n");
 
@@ -239,7 +244,7 @@ impl HttpClient {
         // Complete TLS handshake
         let mut tls_stream = rustls::Stream::new(&mut conn, &mut stream);
 
-        let mut wire_req = format!("{} {} HTTP/1.1\r\n", req.method, req.url.path);
+        let mut wire_req = format!("{} {} HTTP/1.1\r\n", req.method, req.url.request_target());
         wire_req.push_str(&req.headers.to_http1_wire());
         wire_req.push_str("\r\n");
 
@@ -326,16 +331,29 @@ fn read_http1_response<R: Read>(mut reader: BufReader<R>, url: &TulparUrl) -> Re
 fn read_sized_body<R: Read>(reader: &mut BufReader<R>, headers: &HeaderMap) -> Result<Vec<u8>, HttpError> {
     if let Some(cl_str) = headers.get("content-length") {
         if let Ok(cl) = cl_str.parse::<usize>() {
+            if cl > MAX_BODY_SIZE {
+                return Err(HttpError::BodyLimitExceeded);
+            }
             let mut buf = vec![0u8; cl];
             reader.read_exact(&mut buf).map_err(|e| HttpError::IoError(e.to_string()))?;
             return Ok(buf);
         }
     }
 
-    // Otherwise read until EOF
-    let mut buf = Vec::new();
-    reader.read_to_end(&mut buf).map_err(|e| HttpError::IoError(e.to_string()))?;
-    Ok(buf)
+    // Otherwise read until EOF bounded by MAX_BODY_SIZE
+    let mut body = Vec::new();
+    let mut chunk = [0u8; 8192];
+    loop {
+        let bytes_read = reader.read(&mut chunk).map_err(|e| HttpError::IoError(e.to_string()))?;
+        if bytes_read == 0 {
+            break;
+        }
+        if body.len() + bytes_read > MAX_BODY_SIZE {
+            return Err(HttpError::BodyLimitExceeded);
+        }
+        body.extend_from_slice(&chunk[..bytes_read]);
+    }
+    Ok(body)
 }
 
 fn read_chunked_body<R: Read>(reader: &mut BufReader<R>) -> Result<Vec<u8>, HttpError> {
@@ -359,6 +377,10 @@ fn read_chunked_body<R: Read>(reader: &mut BufReader<R>) -> Result<Vec<u8>, Http
             break;
         }
 
+        if body.len() + chunk_size > MAX_BODY_SIZE {
+            return Err(HttpError::BodyLimitExceeded);
+        }
+
         let mut chunk = vec![0u8; chunk_size];
         reader.read_exact(&mut chunk).map_err(|e| HttpError::IoError(e.to_string()))?;
         body.extend_from_slice(&chunk);
@@ -374,6 +396,16 @@ fn read_chunked_body<R: Read>(reader: &mut BufReader<R>) -> Result<Vec<u8>, Http
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn test_body_limit_exceeded() {
+        let mut headers = HeaderMap::new();
+        headers.set("content-length", "70000000"); // 70MB > 64MB limit
+        let dummy = b"";
+        let mut reader = BufReader::new(&dummy[..]);
+        let res = read_sized_body(&mut reader, &headers);
+        assert_eq!(res, Err(HttpError::BodyLimitExceeded));
+    }
 
     #[test]
     fn test_http_request_builder() {

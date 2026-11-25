@@ -27,6 +27,24 @@ fn test_wpt_fetch_basic_http_get_and_json() {
 }
 
 #[test]
+fn test_wpt_fetch_query_string_preserved_on_wire() {
+    let server = LocalTestServer::start();
+    server.add_route("/search", |req| {
+        let q = req.query.clone().unwrap_or_default();
+        TestServerResponse::ok(format!("query:{}", q))
+    });
+
+    let engine = FetchEngine::new();
+    let url = TulparUrl::parse(&server.url("/search?q=tulpar+engine&limit=10")).unwrap();
+    let origin = Origin::new("http", "127.0.0.1", url.port);
+    let req = FetchRequest::new(url, origin);
+
+    let resp = engine.fetch(&req).expect("Fetch must succeed");
+    assert_eq!(resp.status, 200);
+    assert_eq!(resp.text(), "query:q=tulpar+engine&limit=10");
+}
+
+#[test]
 fn test_wpt_fetch_cors_allowed_and_blocked() {
     let server = LocalTestServer::start();
 
@@ -192,7 +210,15 @@ fn test_tls_untrusted_certificate_rejection() {
     match res {
         Ok(resp) => panic!("Should not accept untrusted certificate! Status: {}", resp.status),
         Err(err) => {
-            println!("Got expected error: {:?}", err);
+            let msg = err.to_string();
+            assert!(
+                msg.contains("HandshakeFailure")
+                    || msg.contains("TLS")
+                    || msg.contains("Connection failed")
+                    || msg.contains("I/O error"),
+                "Unexpected error variant: {:?}",
+                err
+            );
         }
     }
 }

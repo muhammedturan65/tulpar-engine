@@ -8,7 +8,7 @@ use std::sync::Arc;
 
 use tulpar_core::NodeId;
 use tulpar_dom::{DocumentTree, Namespace, NodeData};
-use tulpar_net::{CredentialsMode, FetchEngine, FetchRequest, Origin, RequestMode, TulparUrl};
+use tulpar_net::{CredentialsMode, FetchEngine, FetchRequest, RequestMode, TulparUrl};
 
 use crate::event_loop::{EventLoop, TaskQueueHandle};
 use crate::runtime::{JsError, JsRuntime, JsValue};
@@ -99,6 +99,7 @@ pub struct DomBridge {
     console_logs: Rc<RefCell<Vec<String>>>,
     listeners: Rc<RefCell<HashMap<(u64, String), Vec<u64>>>>,
     fetch_engine: Arc<FetchEngine>,
+    document_url: Rc<RefCell<TulparUrl>>,
 }
 
 impl DomBridge {
@@ -115,6 +116,7 @@ impl DomBridge {
             console_logs: Rc::new(RefCell::new(Vec::new())),
             listeners: Rc::new(RefCell::new(HashMap::new())),
             fetch_engine: Arc::new(FetchEngine::new()),
+            document_url: Rc::new(RefCell::new(TulparUrl::parse("https://tulpar.local/").unwrap())),
         }
     }
 
@@ -132,7 +134,16 @@ impl DomBridge {
             console_logs: Rc::new(RefCell::new(Vec::new())),
             listeners: Rc::new(RefCell::new(HashMap::new())),
             fetch_engine,
+            document_url: Rc::new(RefCell::new(TulparUrl::parse("https://tulpar.local/").unwrap())),
         }
+    }
+
+    pub fn document_url(&self) -> TulparUrl {
+        self.document_url.borrow().clone()
+    }
+
+    pub fn set_document_url(&self, url: TulparUrl) {
+        *self.document_url.borrow_mut() = url;
     }
 
     pub fn tree(&self) -> Rc<RefCell<DocumentTree>> {
@@ -685,6 +696,7 @@ impl DomBridge {
 
         // 7. Install WHATWG Fetch Host Function
         let fetch_engine_clone = self.fetch_engine.clone();
+        let doc_url_clone = self.document_url.clone();
         runtime.register_global_function(
             "__tulpar_fetch",
             Box::new(move |args| {
@@ -713,17 +725,21 @@ impl DomBridge {
                     None => "same-origin".to_string(),
                 };
 
+                let base_url = doc_url_clone.borrow().clone();
                 let target_url = match TulparUrl::parse(&url_str) {
                     Ok(u) => u,
-                    Err(e) => {
-                        return Ok(JsValue::String(format!(
-                            r#"{{"error":"Invalid URL: {}"}}"#,
-                            escape_json(&e.to_string())
-                        )))
-                    }
+                    Err(_) => match base_url.join(&url_str) {
+                        Ok(joined) => joined,
+                        Err(e) => {
+                            return Ok(JsValue::String(format!(
+                                r#"{{"error":"Invalid URL: {}"}}"#,
+                                escape_json(&e.to_string())
+                            )))
+                        }
+                    },
                 };
 
-                let client_origin = Origin::new("https", "tulpar.local", 443);
+                let client_origin = base_url.origin();
                 let mut req = FetchRequest::new(target_url, client_origin);
                 req.method = method;
                 req.mode = RequestMode::parse(&mode_str);
@@ -1329,7 +1345,29 @@ fn parse_simple_json_map(json: &str) -> Vec<(String, String)> {
     if trimmed.is_empty() {
         return entries;
     }
-    for pair in trimmed.split(',') {
+
+    let mut in_quotes = false;
+    let mut current = String::new();
+    let mut pairs = Vec::new();
+
+    for ch in trimmed.chars() {
+        match ch {
+            '"' => {
+                in_quotes = !in_quotes;
+                current.push(ch);
+            }
+            ',' if !in_quotes => {
+                pairs.push(current.clone());
+                current.clear();
+            }
+            c => current.push(c),
+        }
+    }
+    if !current.trim().is_empty() {
+        pairs.push(current);
+    }
+
+    for pair in pairs {
         if let Some((k, v)) = pair.split_once(':') {
             let key = k.trim().trim_matches('"');
             let val = v.trim().trim_matches('"');
@@ -1344,6 +1382,15 @@ fn parse_simple_json_map(json: &str) -> Vec<(String, String)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn test_parse_simple_json_map_with_commas() {
+        let json = r#"{"Accept":"text/html,application/xhtml+xml","User-Agent":"Mozilla/5.0, TulparEngine"}"#;
+        let map = parse_simple_json_map(json);
+        assert_eq!(map.len(), 2);
+        assert_eq!(map[0], ("Accept".to_string(), "text/html,application/xhtml+xml".to_string()));
+        assert_eq!(map[1], ("User-Agent".to_string(), "Mozilla/5.0, TulparEngine".to_string()));
+    }
 
     #[test]
     fn test_webidl_type_conversions() {

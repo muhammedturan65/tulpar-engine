@@ -33,8 +33,8 @@ pub fn create_default_tls_config() -> Arc<ClientConfig> {
         .with_root_certificates(root_store)
         .with_no_client_auth();
 
-    // ALPN negotiation: prefer h2, fallback to http/1.1
-    config.alpn_protocols = vec![b"h2".to_vec(), b"http/1.1".to_vec()];
+    // ALPN negotiation: enforce http/1.1 until HTTP/2 framing is implemented
+    config.alpn_protocols = vec![b"http/1.1".to_vec()];
 
     Arc::new(config)
 }
@@ -46,8 +46,6 @@ mod tests {
     #[test]
     fn test_tls_default_config_has_roots_and_alpn() {
         let config = create_default_tls_config();
-        assert!(!config.alpn_protocols.is_empty());
-        assert_eq!(config.alpn_protocols[0], b"h2");
-        assert_eq!(config.alpn_protocols[1], b"http/1.1");
+        assert_eq!(config.alpn_protocols, vec![b"http/1.1".to_vec()]);
     }
 }

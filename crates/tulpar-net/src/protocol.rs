@@ -47,8 +47,8 @@ impl Default for ProtocolCapabilityMatrix {
     fn default() -> Self {
         Self {
             http1_enabled: true,
-            http2_enabled: true,
-            http3_enabled: true, // Capability abstraction via Quinn per ADR-0004
+            http2_enabled: false, // Planned for future HTTP/2 framing milestone
+            http3_enabled: false, // Planned via Quinn per ADR-0004
             tls_cert_verification_enforced: true, // Mandatory default per ADR-0004
         }
     }

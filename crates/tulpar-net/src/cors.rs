@@ -63,6 +63,15 @@ pub fn is_cors_safelisted_header(name: &HeaderName, value: &str) -> bool {
     }
 }
 
+/// Checks if a header name is a CORS-safelisted header name per WHATWG Fetch §2.2.2.
+pub fn is_cors_safelisted_header_name(name: &str) -> bool {
+    let n = name.trim().to_ascii_lowercase();
+    matches!(
+        n.as_str(),
+        "accept" | "accept-language" | "content-language" | "content-type"
+    )
+}
+
 /// Determines whether a CORS preflight OPTIONS request is required per WHATWG Fetch §4.4.
 pub fn requires_cors_preflight(method: &str, headers: &HeaderMap) -> bool {
     // 1. Non-simple method requires preflight
@@ -144,7 +153,7 @@ pub fn validate_preflight_response(
         }
     }
 
-    // 3. Validate allowed headers
+    // 3. Validate allowed headers (excluding CORS-safelisted headers per WHATWG Fetch §4.4)
     if !requested_headers.is_empty() {
         let allowed_headers = response_headers
             .get("access-control-allow-headers")
@@ -152,6 +161,9 @@ pub fn validate_preflight_response(
 
         for req_hdr in requested_headers {
             let hdr_clean = req_hdr.trim();
+            if is_cors_safelisted_header_name(hdr_clean) {
+                continue;
+            }
             let matches = allowed_headers.split(',').any(|h| {
                 let h_clean = h.trim();
                 h_clean == "*" || h_clean.eq_ignore_ascii_case(hdr_clean)

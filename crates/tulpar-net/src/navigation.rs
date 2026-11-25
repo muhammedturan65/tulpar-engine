@@ -9,6 +9,7 @@ pub enum NavigationState {
     Initial,
     Loading,
     Committed,
+    Aborted,
     Failed,
 }
 
@@ -57,6 +58,18 @@ impl NavigationController {
 
     pub fn current_entry(&self) -> Option<&HistoryEntry> {
         self.current_index.and_then(|idx| self.entries.get(idx))
+    }
+
+    pub fn current_url(&self) -> Option<&TulparUrl> {
+        self.current_entry().map(|e| &e.url)
+    }
+
+    pub fn history_length(&self) -> usize {
+        self.entries.len()
+    }
+
+    pub fn abort(&mut self) {
+        self.state = NavigationState::Aborted;
     }
 
     pub fn current_index(&self) -> Option<usize> {
