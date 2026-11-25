@@ -1,0 +1,12 @@
+Tulpar Engine
+Copyright 2026 The Tulpar Engine Authors
+
+This product includes software developed by The Tulpar Engine Project.
+
+Third-Party Components & Standards:
+- W3C and WHATWG web specifications (Living Standards)
+- Web Platform Tests (WPT) project fixtures
+- Boa JavaScript engine (Apache-2.0 / MIT)
+- wgpu WebGPU graphics library (Apache-2.0 / MIT)
+- Hyper, Rustls, Quinn networking libraries (Apache-2.0 / MIT)
+- Public Suffix List (MPL-2.0)

@@ -1,0 +1,129 @@
+//! Capability status tracking and diagnostic declarations.
+
+use std::fmt;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CapabilityStatus {
+    ImplementedAndTested,
+    ImplementedPartiallyTested,
+    Experimental,
+    BehindFeatureFlag,
+    Unsupported,
+    Unimplemented,
+    Blocked,
+}
+
+impl fmt::Display for CapabilityStatus {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::ImplementedAndTested => write!(f, "Implemented and tested"),
+            Self::ImplementedPartiallyTested => write!(f, "Implemented, partially tested"),
+            Self::Experimental => write!(f, "Experimental"),
+            Self::BehindFeatureFlag => write!(f, "Behind feature flag"),
+            Self::Unsupported => write!(f, "Unsupported"),
+            Self::Unimplemented => write!(f, "Unimplemented"),
+            Self::Blocked => write!(f, "Blocked"),
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SubsystemCapability {
+    pub subsystem: &'static str,
+    pub feature: &'static str,
+    pub status: CapabilityStatus,
+    pub notes: &'static str,
+}
+
+impl SubsystemCapability {
+    pub const fn new(
+        subsystem: &'static str,
+        feature: &'static str,
+        status: CapabilityStatus,
+        notes: &'static str,
+    ) -> Self {
+        Self {
+            subsystem,
+            feature,
+            status,
+            notes,
+        }
+    }
+}
+
+pub fn get_engine_capabilities() -> Vec<SubsystemCapability> {
+    vec![
+        SubsystemCapability::new(
+            "Architecture",
+            "M000 Base Architecture & ADRs",
+            CapabilityStatus::ImplementedAndTested,
+            "Documented in architecture/ and decisions/",
+        ),
+        SubsystemCapability::new(
+            "Security",
+            "Public Suffix List & Site Isolation (R-005)",
+            CapabilityStatus::ImplementedAndTested,
+            "ICANN and Private suffix matching with fail-closed fallback",
+        ),
+        SubsystemCapability::new(
+            "HTML",
+            "Tokenizer & State Machine",
+            CapabilityStatus::Unimplemented,
+            "Scheduled for M001",
+        ),
+        SubsystemCapability::new(
+            "HTML",
+            "Tree Construction",
+            CapabilityStatus::Unimplemented,
+            "Scheduled for M001",
+        ),
+        SubsystemCapability::new(
+            "DOM",
+            "Core DOM Nodes & Mutations",
+            CapabilityStatus::Unimplemented,
+            "Scheduled for M001",
+        ),
+        SubsystemCapability::new(
+            "CSS",
+            "Syntax Parser & Cascade",
+            CapabilityStatus::Unimplemented,
+            "Scheduled for M002",
+        ),
+        SubsystemCapability::new(
+            "Layout",
+            "Box Model & Formatting Contexts",
+            CapabilityStatus::Unimplemented,
+            "Scheduled for M003",
+        ),
+        SubsystemCapability::new(
+            "Paint",
+            "Display List & 2D Compositing",
+            CapabilityStatus::Unimplemented,
+            "Scheduled for M004",
+        ),
+        SubsystemCapability::new(
+            "JS",
+            "Boa Runtime Adapter & WebIDL",
+            CapabilityStatus::Unimplemented,
+            "Scheduled for M005",
+        ),
+        SubsystemCapability::new(
+            "Network",
+            "Hyper/Rustls/Quinn & Fetch",
+            CapabilityStatus::Unimplemented,
+            "Scheduled for M006",
+        ),
+        SubsystemCapability::new(
+            "Storage",
+            "SQLite Origin-Partitioned Storage",
+            CapabilityStatus::Unimplemented,
+            "Scheduled for M007",
+        ),
+        SubsystemCapability::new(
+            "Security",
+            "OS Sandbox & IPC Isolation",
+            CapabilityStatus::Unimplemented,
+            "Scheduled for M008 & M010",
+        ),
+    ]
+}

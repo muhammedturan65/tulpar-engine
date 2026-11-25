@@ -1,0 +1,10 @@
+[package]
+name = "tulpar-browser"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+tulpar-core = { workspace = true }
+tulpar-security = { workspace = true }

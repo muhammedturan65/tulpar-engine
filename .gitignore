@@ -1,0 +1,25 @@
+# Rust build artifacts
+target/
+**/*.rs.bk
+*.pdb
+
+# IDE & Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Temporary & Archive zips
+*.zip
+*.tar.gz
+
+# Test & coverage artifacts
+coverage/
+*.profraw
+*.profdata
+lcov.info
