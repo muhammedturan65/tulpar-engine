@@ -38,6 +38,8 @@ impl BenchmarkSuite {
             Self::bench_css_parser_and_cascade(),
             Self::bench_layout_engine(),
             Self::bench_paint_rasterizer(),
+            Self::bench_gpu_compositor(),
+            Self::bench_hit_testing(),
             Self::bench_ipc_channel_throughput(),
             Self::bench_cdp_dispatcher(),
         ]
@@ -244,6 +246,83 @@ impl BenchmarkSuite {
             iterations,
             times,
             "JSON-RPC 2.0 protocol dispatch".to_string(),
+        )
+    }
+
+    /// Benchmarks GPU command buffer quad batching and WGSL vertex generation (200 iterations).
+    pub fn bench_gpu_compositor() -> BenchmarkResult {
+        let dev =
+            tulpar_paint::GpuDeviceManager::new_hardware(tulpar_paint::GpuBackendType::Vulkan);
+        let compositor = tulpar_paint::GpuCompositor::new(800, 600, dev);
+        let mut list = tulpar_paint::DisplayList::new();
+        for i in 0..50 {
+            let offset = (i * 5) as f32;
+            list.push(tulpar_paint::DisplayItem::FillRect {
+                rect: tulpar_core::Rect::new(
+                    tulpar_core::Point::new(offset, offset),
+                    tulpar_core::Size::new(100.0, 50.0),
+                ),
+                color: tulpar_style::Color::rgb((i * 5) as u8, (i * 3) as u8, (i * 2) as u8),
+            });
+        }
+
+        let iterations = 200;
+        let mut times = Vec::with_capacity(iterations);
+        for _ in 0..iterations {
+            let start = Instant::now();
+            let cmd = compositor.build_command_buffer(&list);
+            std::hint::black_box(cmd);
+            times.push(start.elapsed());
+        }
+
+        Self::calculate_stats(
+            "GPU Compositor Command Buffer Generation",
+            iterations,
+            times,
+            "50 quads, 200 vertices, 300 indices".to_string(),
+        )
+    }
+
+    /// Benchmarks hit-testing point resolution through fragment hierarchy (500 iterations).
+    pub fn bench_hit_testing() -> BenchmarkResult {
+        let mut tree = tulpar_dom::DocumentTree::new();
+        let doc_id = tree.document_id();
+        let html = tree.create_element("html", tulpar_dom::Namespace::Html);
+        let body = tree.create_element("body", tulpar_dom::Namespace::Html);
+        tree.append_child(doc_id, html).unwrap();
+        tree.append_child(html, body).unwrap();
+
+        for _ in 0..20 {
+            let div = tree.create_element("div", tulpar_dom::Namespace::Html);
+            tree.append_child(body, div).unwrap();
+        }
+
+        let css = "body { margin: 0; } div { width: 100px; height: 30px; margin-bottom: 5px; }";
+        let sheet = tulpar_css::CssParser::parse_stylesheet(css, tulpar_css::OriginKind::Author);
+        let styles = tulpar_style::StyleResolver::resolve_document(&tree, &[sheet]);
+        let fragment_tree = tulpar_layout::LayoutEngine::layout_document(
+            &tree,
+            &styles,
+            tulpar_core::Size::new(800.0, 600.0),
+        );
+
+        let options = tulpar_paint::HitTestOptions::default();
+        let target_pt = tulpar_core::Point::new(50.0, 150.0);
+
+        let iterations = 500;
+        let mut times = Vec::with_capacity(iterations);
+        for _ in 0..iterations {
+            let start = Instant::now();
+            let res = tulpar_paint::HitTester::hit_test(&fragment_tree, target_pt, &options);
+            std::hint::black_box(res);
+            times.push(start.elapsed());
+        }
+
+        Self::calculate_stats(
+            "Hit-Testing Geometry Traversal",
+            iterations,
+            times,
+            "20 box fragments reverse z-index".to_string(),
         )
     }
 

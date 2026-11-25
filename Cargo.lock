@@ -1443,6 +1443,7 @@ version = "0.1.0"
 dependencies = [
  "tulpar-core",
  "tulpar-css",
+ "tulpar-devtools",
  "tulpar-dom",
  "tulpar-html",
  "tulpar-layout",

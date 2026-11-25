@@ -5,8 +5,12 @@ pub mod accessibility;
 pub mod canvas;
 pub mod color;
 pub mod compositor;
+pub mod damage;
 pub mod display_list;
+pub mod frame_scheduler;
 pub mod gpu;
+pub mod gpu_compositor;
+pub mod hit_test;
 pub mod image;
 pub mod media;
 pub mod painter;
@@ -18,8 +22,15 @@ pub use accessibility::{AccessibleImageDescriptor, AccessibleMediaControlDescrip
 pub use canvas::{CanvasRenderingContext2D, CanvasState, ImageData, Matrix2D, PathCommand};
 pub use color::{linear_to_srgb, srgb_to_linear, ColorSpace, HighDpiManager};
 pub use compositor::{CompositorBackend, CompositorError, GpuCompositorState, SoftwareCompositor};
+pub use damage::{intersect_rect, DamageTracker};
 pub use display_list::{DisplayItem, DisplayList};
+pub use frame_scheduler::{FramePacingMetrics, FrameScheduler, PresentMode};
 pub use gpu::{DeviceLostReason, GpuBackendType, GpuDeviceManager};
+pub use gpu_compositor::{
+    GpuCommandBuffer, GpuCompositor, GpuDrawBatch, GpuSubmitMetrics, GpuVertex,
+    WGSL_COMPOSITOR_SHADER,
+};
+pub use hit_test::{HitTestOptions, HitTestResult, HitTester};
 pub use image::{
     decode_image, sniff_image_format, ImageDecodeError, ImageFormat, ImageFormatEntry,
     ImageFormatMatrix, ImageSecurityLimits,
