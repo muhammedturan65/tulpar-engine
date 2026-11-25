@@ -1239,6 +1239,18 @@ impl DomBridge {
                 CanvasRenderingContext2D.prototype.restore = function() {
                     this._ops.push({ op: "restore" });
                 };
+                CanvasRenderingContext2D.prototype.translate = function(tx, ty) {
+                    this._ops.push({ op: "translate", tx: Number(tx), ty: Number(ty) });
+                };
+                CanvasRenderingContext2D.prototype.scale = function(sx, sy) {
+                    this._ops.push({ op: "scale", sx: Number(sx), sy: Number(sy) });
+                };
+                CanvasRenderingContext2D.prototype.rotate = function(angle) {
+                    this._ops.push({ op: "rotate", angle: Number(angle) });
+                };
+                CanvasRenderingContext2D.prototype.resetTransform = function() {
+                    this._ops.push({ op: "resetTransform" });
+                };
                 CanvasRenderingContext2D.prototype.beginPath = function() {
                     this._ops.push({ op: "beginPath" });
                 };

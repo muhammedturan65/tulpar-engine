@@ -144,12 +144,28 @@ impl SvgDocument {
         let mut width: f32 = 300.0;
         let mut height: f32 = 150.0;
         let mut children = Vec::new();
+        let mut current_depth: usize = 0;
 
         // Lightweight safe XML subset parser for common SVG tags
         for line in svg_xml.split(['>', ';', '\n']) {
             let trimmed = line.trim();
             if trimmed.is_empty() || trimmed.starts_with("<?xml") || trimmed.starts_with("<!doctype") {
                 continue;
+            }
+
+            if trimmed.starts_with("</") {
+                current_depth = current_depth.saturating_sub(1);
+                continue;
+            }
+
+            if trimmed.starts_with('<') && !trimmed.ends_with('/') {
+                current_depth += 1;
+                if current_depth > policy.max_nesting_depth {
+                    return Err(SvgSecurityViolation::NestingDepthLimitExceeded {
+                        depth: current_depth,
+                        max: policy.max_nesting_depth,
+                    });
+                }
             }
 
             if trimmed.starts_with("<svg") {

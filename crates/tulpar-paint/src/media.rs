@@ -112,6 +112,14 @@ impl MediaCodecMatrix {
                 patent_pool_notes: "Unencumbered public standard",
             },
             MediaCodecEntry {
+                name: "FLAC",
+                media_type: "Audio",
+                licensing_tier: CodecLicensingTier::OpenAndRoyaltyFree,
+                container: "Ogg / FLAC",
+                status: "Lossless open audio codec",
+                patent_pool_notes: "Xiph.Org Foundation royalty-free standard",
+            },
+            MediaCodecEntry {
                 name: "MP3",
                 media_type: "Audio",
                 licensing_tier: CodecLicensingTier::PatentsExpired,

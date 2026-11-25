@@ -283,6 +283,21 @@ fn test_svg_vector_rendering_and_security_policy() {
         SvgSecurityViolation::ExternalResourceBlocked(_) => {}
         other => panic!("Expected ExternalResourceBlocked, got {:?}", other),
     }
+
+    // 4. Nesting depth limit exceeded
+    let shallow_policy = SvgSecurityPolicy {
+        max_nesting_depth: 3,
+        ..Default::default()
+    };
+    let deep_svg = "<svg><g><g><g><g><rect width=\"10\" height=\"10\" /></g></g></g></g></svg>";
+    let res_depth = SvgDocument::parse(deep_svg, &shallow_policy);
+    assert!(res_depth.is_err());
+    match res_depth.unwrap_err() {
+        SvgSecurityViolation::NestingDepthLimitExceeded { depth, max } => {
+            assert!(depth > max);
+        }
+        other => panic!("Expected NestingDepthLimitExceeded, got {:?}", other),
+    }
 }
 
 #[test]
