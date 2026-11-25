@@ -86,8 +86,8 @@ pub fn get_engine_capabilities() -> Vec<SubsystemCapability> {
         SubsystemCapability::new(
             "CSS",
             "Syntax Parser & Cascade",
-            CapabilityStatus::Unimplemented,
-            "Scheduled for M002",
+            CapabilityStatus::ImplementedAndTested,
+            "CSS Syntax Level 3, Selectors Level 4, Cascade Level 4, variables",
         ),
         SubsystemCapability::new(
             "Layout",

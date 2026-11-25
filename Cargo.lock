@@ -7,14 +7,24 @@ name = "tulpar-browser"
 version = "0.1.0"
 dependencies = [
  "tulpar-core",
+ "tulpar-css",
  "tulpar-dom",
  "tulpar-html",
  "tulpar-security",
+ "tulpar-style",
 ]
 
 [[package]]
 name = "tulpar-core"
 version = "0.1.0"
+
+[[package]]
+name = "tulpar-css"
+version = "0.1.0"
+dependencies = [
+ "tulpar-core",
+ "tulpar-dom",
+]
 
 [[package]]
 name = "tulpar-dom"
@@ -34,3 +44,12 @@ dependencies = [
 [[package]]
 name = "tulpar-security"
 version = "0.1.0"
+
+[[package]]
+name = "tulpar-style"
+version = "0.1.0"
+dependencies = [
+ "tulpar-core",
+ "tulpar-css",
+ "tulpar-dom",
+]

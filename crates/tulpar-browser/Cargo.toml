@@ -10,3 +10,5 @@ tulpar-core = { workspace = true }
 tulpar-security = { workspace = true }
 tulpar-dom = { workspace = true }
 tulpar-html = { workspace = true }
+tulpar-css = { workspace = true }
+tulpar-style = { workspace = true }

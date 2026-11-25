@@ -1,0 +1,11 @@
+[package]
+name = "tulpar-style"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+tulpar-core = { workspace = true }
+tulpar-dom = { workspace = true }
+tulpar-css = { workspace = true }
