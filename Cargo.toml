@@ -9,6 +9,7 @@ members = [
     "crates/tulpar-layout",
     "crates/tulpar-paint",
     "crates/tulpar-browser", "crates/tulpar-js",
+    "crates/tulpar-net",
 ]
 resolver = "2"
 
@@ -29,3 +30,4 @@ tulpar-style = { path = "crates/tulpar-style" }
 tulpar-layout = { path = "crates/tulpar-layout" }
 tulpar-paint = { path = "crates/tulpar-paint" }
 tulpar-js = { path = "crates/tulpar-js" }
+tulpar-net = { path = "crates/tulpar-net" }

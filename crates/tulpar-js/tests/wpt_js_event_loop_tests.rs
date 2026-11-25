@@ -346,3 +346,41 @@ fn test_wpt_timer_scheduler() {
     let logs = bridge.console_logs();
     assert_eq!(logs, vec!["scheduled=true"]);
 }
+
+#[test]
+fn test_wpt_js_fetch_api_execution() {
+    let server = tulpar_net::LocalTestServer::start();
+    server.add_route("/api/greeting", |_req| {
+        tulpar_net::TestServerResponse::json(r#"{"message":"Hello from Tulpar Network!"}"#)
+            .with_header("Access-Control-Allow-Origin", "*")
+    });
+
+    let html = "<html><body></body></html>";
+    let tree = Rc::new(RefCell::new(HtmlParser::parse(html)));
+    let event_loop = Rc::new(RefCell::new(EventLoop::new()));
+    let timers = Rc::new(RefCell::new(TimerManager::new()));
+
+    let bridge = DomBridge::new(tree.clone(), event_loop.clone(), timers.clone());
+    let mut adapter = BoaRuntimeAdapter::new();
+    bridge.install(&mut adapter).unwrap();
+
+    let script = format!(
+        r#"
+        fetch("{}")
+            .then(res => res.json())
+            .then(data => {{
+                console.log("FETCH_MSG=" + data.message);
+            }})
+            .catch(err => {{
+                console.log("FETCH_ERR=" + err);
+            }});
+        "#,
+        server.url("/api/greeting")
+    );
+
+    adapter.execute_script(&script).unwrap();
+    event_loop.borrow_mut().run_until_idle(&mut adapter).unwrap();
+
+    let logs = bridge.console_logs();
+    assert_eq!(logs, vec!["FETCH_MSG=Hello from Tulpar Network!"]);
+}

@@ -1,0 +1,17 @@
+[package]
+name = "tulpar-net"
+version = "0.1.0"
+edition = "2021"
+authors = ["The Tulpar Engine Authors"]
+license = "Apache-2.0"
+description = "Tulpar Engine Networking, URL, WHATWG Fetch, CORS, and Navigation Stack"
+
+[dependencies]
+tulpar-security = { workspace = true }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
+webpki-roots = "0.26"
+
+
+[dev-dependencies]
+tulpar-html = { workspace = true }
+tulpar-dom = { workspace = true }

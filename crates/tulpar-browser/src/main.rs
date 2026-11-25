@@ -11,6 +11,7 @@ use tulpar_layout::LayoutEngine;
 use tulpar_paint::{PaintEngine, SoftwareSurface};
 use tulpar_security::{get_schemeful_site, PublicSuffixList};
 use tulpar_style::{Color, StyleResolver};
+use tulpar_net::{FetchEngine, FetchRequest, Origin, TulparUrl};
 
 fn main() {
     let args: Vec<String> = env::args().collect();
@@ -178,13 +179,87 @@ fn main() {
         }
     }
 
+    if let Some(pos) = args.iter().position(|arg| arg == "--fetch") {
+        if let Some(url_str) = args.get(pos + 1) {
+            println!("Tulpar Network Fetch: {}", url_str);
+            let target_url = match TulparUrl::parse(url_str) {
+                Ok(u) => u,
+                Err(e) => {
+                    eprintln!("Invalid URL '{}': {}", url_str, e);
+                    return;
+                }
+            };
+
+            let client_origin = Origin::new("https", "tulpar.browser", 443);
+            let req = FetchRequest::new(target_url, client_origin);
+            let engine = FetchEngine::new();
+
+            match engine.fetch(&req) {
+                Ok(resp) => {
+                    println!("=> Status: {} {}", resp.status, resp.status_text);
+                    println!("=> Redirected: {}", resp.redirected);
+                    println!("--- HEADERS ---");
+                    for (k, v) in resp.headers.iter() {
+                        println!("{}: {}", k, v.join(", "));
+                    }
+                    println!("--- BODY ({} bytes) ---", resp.body.len());
+                    println!("{}", resp.text());
+                }
+                Err(err) => eprintln!("Fetch failed: {}", err),
+            }
+            return;
+        }
+    }
+
+    if let Some(pos) = args.iter().position(|arg| arg == "--navigate") {
+        if let Some(url_str) = args.get(pos + 1) {
+            println!("Tulpar Full Navigation Pipeline: Fetch -> Parse HTML -> Style -> Layout -> Paint");
+            println!("Navigating to: {}", url_str);
+
+            let target_url = match TulparUrl::parse(url_str) {
+                Ok(u) => u,
+                Err(e) => {
+                    eprintln!("Invalid URL '{}': {}", url_str, e);
+                    return;
+                }
+            };
+
+            let client_origin = Origin::new("https", "tulpar.browser", 443);
+            let req = FetchRequest::new(target_url, client_origin);
+            let engine = FetchEngine::new();
+
+            match engine.fetch(&req) {
+                Ok(resp) => {
+                    println!("=> Fetched {} ({} bytes)", resp.status, resp.body.len());
+                    let html_source = resp.text();
+
+                    // Parse HTML
+                    let tree = HtmlParser::parse(&html_source);
+                    let empty_sheets = vec![];
+                    let styles = StyleResolver::resolve_document(&tree, &empty_sheets);
+                    let viewport = Size::new(800.0, 600.0);
+                    let fragment_tree = LayoutEngine::layout_document(&tree, &styles, viewport);
+                    let display_list = PaintEngine::build_display_list(&fragment_tree);
+
+                    println!("--- NAVIGATION COMMITTED ---");
+                    println!("DOM Nodes: {}", tree.len());
+                    println!("Computed Styles: {}", styles.len());
+                    println!("Layout Fragments: {}", fragment_tree.len());
+                    println!("Retained Display Items: {}", display_list.len());
+                }
+                Err(err) => eprintln!("Navigation failed: {}", err),
+            }
+            return;
+        }
+    }
+
     if args.iter().any(|arg| arg == "--version" || arg == "-v") {
         println!("Tulpar Engine v0.1.0 (Independent Rust Web Browser Engine)");
         return;
     }
 
     println!("Tulpar Engine v0.1.0");
-    println!("Usage: tulpar-browser [--diagnose | -d] [--parse-html \"<html...>\"] [--parse-css \"<css...>\"] [--layout \"<html...>\" [--css \"<css...>\"]] [--paint \"<html...>\" [--css \"<css...>\"] [--output \"<out.ppm>\"]] [--eval \"<js...>\"] [--eval-dom \"<html...>\" \"<js...>\"] [--version | -v]");
+    println!("Usage: tulpar-browser [--diagnose | -d] [--fetch \"<url>\"] [--navigate \"<url>\"] [--parse-html \"<html...>\"] [--parse-css \"<css...>\"] [--layout \"<html...>\" [--css \"<css...>\"]] [--paint \"<html...>\" [--css \"<css...>\"] [--output \"<out.ppm>\"]] [--eval \"<js...>\"] [--eval-dom \"<html...>\" \"<js...>\"] [--version | -v]");
     println!("\nRun with '--diagnose' to view the subsystem capability and conformance matrix.");
 }
 
@@ -193,7 +268,7 @@ fn print_diagnostics() {
     println!("               TULPAR ENGINE DIAGNOSTICS                    ");
     println!("============================================================");
     println!("Engine Identity : Independent Rust Web Browser Engine");
-    println!("Milestone Phase : M005 (JavaScript Runtime Adapter, Event Loop & DOM Bindings)");
+    println!("Milestone Phase : M006 (Networking, URL, Fetch & Navigation Pipeline)");
     println!("License         : Apache-2.0");
     println!("Target OS       : Windows, Linux, macOS\n");
 
@@ -205,6 +280,7 @@ fn print_diagnostics() {
     println!("Layout Engine   : Active BFC + IFC Box Model & Fragment Tree Engine");
     println!("Paint Engine    : Active Retained Display List, Stacking Contexts & 2D Rasterizer");
     println!("JS & DOM Runtime: Active Boa Adapter (ADR-0002), HTML Event Loop & WebIDL Bindings");
+    println!("Network Stack   : Active WHATWG URL, HTTP/1.1, Rustls TLS 1.3, CookieJar & Fetch API");
     println!();
 
     println!("{:<14} | {:<32} | {:<30} | Notes", "Subsystem", "Feature", "Status");

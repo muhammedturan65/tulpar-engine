@@ -76,6 +76,14 @@ impl DocumentTree {
         self.document_id.expect("DocumentTree must have a document node")
     }
 
+    pub fn len(&self) -> usize {
+        self.nodes.iter().filter(|n| n.is_some()).count()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
+
     fn alloc_node(&mut self, data: NodeData) -> NodeId {
         let id = NodeId::new(self.nodes.len() as u64);
         self.nodes.push(Some(Node::new(id, data)));

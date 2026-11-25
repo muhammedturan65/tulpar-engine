@@ -110,8 +110,8 @@ pub fn get_engine_capabilities() -> Vec<SubsystemCapability> {
         SubsystemCapability::new(
             "Network",
             "Hyper/Rustls/Quinn & Fetch",
-            CapabilityStatus::Unimplemented,
-            "Scheduled for M006",
+            CapabilityStatus::ImplementedAndTested,
+            "WHATWG URL, HTTP/1.1 client, Rustls TLS 1.3 cert verification, CookieJar, CORS, Fetch API",
         ),
         SubsystemCapability::new(
             "Storage",

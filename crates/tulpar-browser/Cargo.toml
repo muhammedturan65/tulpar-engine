@@ -15,3 +15,4 @@ tulpar-style = { workspace = true }
 tulpar-layout = { workspace = true }
 tulpar-paint = { workspace = true }
 tulpar-js = { workspace = true }
+tulpar-net = { workspace = true }

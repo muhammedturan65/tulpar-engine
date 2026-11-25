@@ -4,9 +4,11 @@
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
+use std::sync::Arc;
 
 use tulpar_core::NodeId;
 use tulpar_dom::{DocumentTree, Namespace, NodeData};
+use tulpar_net::{CredentialsMode, FetchEngine, FetchRequest, Origin, RequestMode, TulparUrl};
 
 use crate::event_loop::{EventLoop, TaskQueueHandle};
 use crate::runtime::{JsError, JsRuntime, JsValue};
@@ -96,6 +98,7 @@ pub struct DomBridge {
     timers: Rc<RefCell<TimerManager>>,
     console_logs: Rc<RefCell<Vec<String>>>,
     listeners: Rc<RefCell<HashMap<(u64, String), Vec<u64>>>>,
+    fetch_engine: Arc<FetchEngine>,
 }
 
 impl DomBridge {
@@ -111,6 +114,24 @@ impl DomBridge {
             timers,
             console_logs: Rc::new(RefCell::new(Vec::new())),
             listeners: Rc::new(RefCell::new(HashMap::new())),
+            fetch_engine: Arc::new(FetchEngine::new()),
+        }
+    }
+
+    pub fn with_fetch_engine(
+        tree: Rc<RefCell<DocumentTree>>,
+        event_loop: Rc<RefCell<EventLoop>>,
+        timers: Rc<RefCell<TimerManager>>,
+        fetch_engine: Arc<FetchEngine>,
+    ) -> Self {
+        let queue_handle = event_loop.borrow().queue_handle();
+        Self {
+            tree,
+            queue_handle,
+            timers,
+            console_logs: Rc::new(RefCell::new(Vec::new())),
+            listeners: Rc::new(RefCell::new(HashMap::new())),
+            fetch_engine,
         }
     }
 
@@ -662,7 +683,89 @@ impl DomBridge {
             }),
         )?;
 
-        // 7. Execute the ECMAScript DOM Environment Bootstrap Script
+        // 7. Install WHATWG Fetch Host Function
+        let fetch_engine_clone = self.fetch_engine.clone();
+        runtime.register_global_function(
+            "__tulpar_fetch",
+            Box::new(move |args| {
+                let url_str = match args.get(0) {
+                    Some(v) => WebIdl::to_string(v),
+                    None => return Ok(JsValue::String(r#"{"error":"Missing URL"}"#.to_string())),
+                };
+                let method = match args.get(1) {
+                    Some(v) => WebIdl::to_string(v),
+                    None => "GET".to_string(),
+                };
+                let headers_json = match args.get(2) {
+                    Some(v) => WebIdl::to_string(v),
+                    None => "{}".to_string(),
+                };
+                let body_str = match args.get(3) {
+                    Some(JsValue::String(s)) => Some(s.clone().into_bytes()),
+                    _ => None,
+                };
+                let mode_str = match args.get(4) {
+                    Some(v) => WebIdl::to_string(v),
+                    None => "cors".to_string(),
+                };
+                let cred_str = match args.get(5) {
+                    Some(v) => WebIdl::to_string(v),
+                    None => "same-origin".to_string(),
+                };
+
+                let target_url = match TulparUrl::parse(&url_str) {
+                    Ok(u) => u,
+                    Err(e) => {
+                        return Ok(JsValue::String(format!(
+                            r#"{{"error":"Invalid URL: {}"}}"#,
+                            escape_json(&e.to_string())
+                        )))
+                    }
+                };
+
+                let client_origin = Origin::new("https", "tulpar.local", 443);
+                let mut req = FetchRequest::new(target_url, client_origin);
+                req.method = method;
+                req.mode = RequestMode::parse(&mode_str);
+                req.credentials = CredentialsMode::parse(&cred_str);
+                req.body = body_str;
+
+                for (k, v) in parse_simple_json_map(&headers_json) {
+                    req.headers.set(k, v);
+                }
+
+                match fetch_engine_clone.fetch(&req) {
+                    Ok(resp) => {
+                        let mut header_entries = Vec::new();
+                        for (k, v) in resp.headers.iter() {
+                            for val in v {
+                                header_entries.push(format!(
+                                    "\"{}\":\"{}\"",
+                                    escape_json(k.as_str()),
+                                    escape_json(val)
+                                ));
+                            }
+                        }
+                        let headers_json_str = format!("{{{}}}", header_entries.join(","));
+                        let json_result = format!(
+                            r#"{{"status":{},"statusText":"{}","ok":{},"bodyText":"{}","headers":{}}}"#,
+                            resp.status,
+                            escape_json(&resp.status_text),
+                            resp.ok,
+                            escape_json(&resp.text()),
+                            headers_json_str
+                        );
+                        Ok(JsValue::String(json_result))
+                    }
+                    Err(err) => Ok(JsValue::String(format!(
+                        r#"{{"error":"{}"}}"#,
+                        escape_json(&err.to_string())
+                    ))),
+                }
+            }),
+        )?;
+
+        // 8. Execute the ECMAScript DOM Environment Bootstrap Script
         // This installs Event, CustomEvent, Node, Element, Element.prototype, wrapperCache, and document
         let bootstrap_script = r#"
             (function() {
@@ -931,6 +1034,60 @@ impl DomBridge {
                 doc.removeEventListener = Element.prototype.removeEventListener;
                 doc.dispatchEvent = Element.prototype.dispatchEvent;
 
+                // 7. WHATWG Fetch API
+                globalThis.fetch = function(input, init) {
+                    return new Promise(function(resolve, reject) {
+                        try {
+                            var urlStr = typeof input === 'string' ? input : (input && input.url ? input.url : String(input));
+                            var options = init || {};
+                            var method = options.method ? String(options.method) : "GET";
+                            var headersObj = {};
+                            if (options.headers) {
+                                for (var k in options.headers) {
+                                    headersObj[k] = String(options.headers[k]);
+                                }
+                            }
+                            var body = options.body !== undefined && options.body !== null ? String(options.body) : null;
+                            var mode = options.mode ? String(options.mode) : "cors";
+                            var credentials = options.credentials ? String(options.credentials) : "same-origin";
+
+                            var rawJson = __tulpar_fetch(urlStr, method, JSON.stringify(headersObj), body, mode, credentials);
+                            var rawResp = JSON.parse(rawJson);
+
+                            if (rawResp.error) {
+                                reject(new TypeError("Failed to fetch: " + rawResp.error));
+                                return;
+                            }
+
+                            var resp = {
+                                status: rawResp.status,
+                                statusText: rawResp.statusText,
+                                ok: Boolean(rawResp.ok),
+                                headers: {
+                                    get: function(name) {
+                                        return rawResp.headers[String(name).toLowerCase()] || null;
+                                    }
+                                },
+                                text: function() {
+                                    return Promise.resolve(rawResp.bodyText);
+                                },
+                                json: function() {
+                                    return new Promise(function(res, rej) {
+                                        try {
+                                            res(JSON.parse(rawResp.bodyText));
+                                        } catch (e) {
+                                            rej(e);
+                                        }
+                                    });
+                                }
+                            };
+                            resolve(resp);
+                        } catch (err) {
+                            reject(new TypeError("Fetch execution error: " + err));
+                        }
+                    });
+                };
+
                 globalThis.Node = Node;
                 globalThis.Element = Element;
                 globalThis.document = doc;
@@ -1148,6 +1305,40 @@ fn deep_copy_node(source_tree: &DocumentTree, source_id: NodeId, target_tree: &m
     }
 
     target_id
+}
+
+fn escape_json(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for c in s.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if (c as u32) < 0x20 => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    out
+}
+
+fn parse_simple_json_map(json: &str) -> Vec<(String, String)> {
+    let mut entries = Vec::new();
+    let trimmed = json.trim().trim_start_matches('{').trim_end_matches('}').trim();
+    if trimmed.is_empty() {
+        return entries;
+    }
+    for pair in trimmed.split(',') {
+        if let Some((k, v)) = pair.split_once(':') {
+            let key = k.trim().trim_matches('"');
+            let val = v.trim().trim_matches('"');
+            if !key.is_empty() {
+                entries.push((key.to_string(), val.to_string()));
+            }
+        }
+    }
+    entries
 }
 
 #[cfg(test)]
