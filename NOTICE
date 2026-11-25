@@ -2,11 +2,15 @@ Tulpar Engine
 Copyright 2026 The Tulpar Engine Authors
 
 This product includes software developed by The Tulpar Engine Project.
+Licensed under the Apache License, Version 2.0 (the "License").
 
-Third-Party Components & Standards:
-- W3C and WHATWG web specifications (Living Standards)
-- Web Platform Tests (WPT) project fixtures
-- Boa JavaScript engine (Apache-2.0 / MIT)
-- wgpu WebGPU graphics library (Apache-2.0 / MIT)
-- Hyper, Rustls, Quinn networking libraries (Apache-2.0 / MIT)
-- Public Suffix List (MPL-2.0)
+Third-Party Components & Standards Acknowledgements:
+- W3C and WHATWG Web Standards (HTML5, DOM Level 4, CSS Syntax & Cascade, Fetch, URL, Permissions, CSP Level 3)
+- Web Platform Tests (WPT) Project Fixtures & Test Cases
+- Boa JavaScript Engine (Apache-2.0 / MIT) — Copyright (c) Boa Authors
+- Rustls TLS Library (Apache-2.0 / ISC / MIT) — Copyright (c) Rustls Authors
+- Ring Cryptography Library (OpenSSL / ISC / MIT) — Copyright (c) Brian Smith
+- Rusqlite SQLite Bindings (MIT / Public Domain SQLite Blessing)
+- Mozilla Root CA Store via webpki-roots (CDLA-Permissive-2.0)
+- Public Suffix List (PSL) (Mozilla Public License 2.0)
+- Unicode Internationalization Components via icu4x (Unicode-3.0)
