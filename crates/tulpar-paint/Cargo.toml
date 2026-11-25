@@ -1,0 +1,17 @@
+[package]
+name = "tulpar-paint"
+description = "Tulpar Engine Display List, Stacking Contexts, Paint Engine, and 2D Compositing"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+tulpar-core = { workspace = true }
+tulpar-dom = { workspace = true }
+tulpar-style = { workspace = true }
+tulpar-layout = { workspace = true }
+
+[dev-dependencies]
+tulpar-css = { workspace = true }
+tulpar-html = { workspace = true }

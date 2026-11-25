@@ -5,8 +5,9 @@ use tulpar_core::{get_engine_capabilities, Size};
 use tulpar_css::{CssParser, OriginKind};
 use tulpar_html::HtmlParser;
 use tulpar_layout::LayoutEngine;
+use tulpar_paint::{PaintEngine, SoftwareSurface};
 use tulpar_security::{get_schemeful_site, PublicSuffixList};
-use tulpar_style::StyleResolver;
+use tulpar_style::{Color, StyleResolver};
 
 fn main() {
     let args: Vec<String> = env::args().collect();
@@ -72,13 +73,57 @@ fn main() {
         }
     }
 
+    if let Some(pos) = args.iter().position(|arg| arg == "--paint") {
+        if let Some(html_input) = args.get(pos + 1) {
+            println!("Tulpar Engine Rendering Pipeline (HTML -> Styles -> Layout -> Paint):");
+            let tree = HtmlParser::parse(html_input);
+
+            let css_input = if let Some(css_pos) = args.iter().position(|arg| arg == "--css") {
+                args.get(css_pos + 1).map(|s| s.as_str()).unwrap_or("")
+            } else {
+                ""
+            };
+
+            let sheets = if !css_input.is_empty() {
+                vec![CssParser::parse_stylesheet(css_input, OriginKind::Author)]
+            } else {
+                vec![]
+            };
+
+            let styles = StyleResolver::resolve_document(&tree, &sheets);
+            let viewport = Size::new(800.0, 600.0);
+            let fragment_tree = LayoutEngine::layout_document(&tree, &styles, viewport);
+            let display_list = PaintEngine::build_display_list(&fragment_tree);
+
+            println!("--- RETAINED DISPLAY LIST (Items: {}) ---", display_list.len());
+            print!("{}", display_list.to_debug_string());
+
+            let mut surface = SoftwareSurface::new(800, 600);
+            surface.clear(Color::WHITE);
+            surface.rasterize(&display_list);
+            println!("Software 2D rasterization complete (800x600 RGBA).");
+
+            if let Some(out_pos) = args.iter().position(|arg| arg == "--output") {
+                if let Some(out_path) = args.get(out_pos + 1) {
+                    if let Err(e) = surface.save_ppm(out_path) {
+                        eprintln!("Failed to save output PPM image: {}", e);
+                    } else {
+                        println!("Rasterized golden PPM image saved to: {}", out_path);
+                    }
+                }
+            }
+
+            return;
+        }
+    }
+
     if args.iter().any(|arg| arg == "--version" || arg == "-v") {
         println!("Tulpar Engine v0.1.0 (Independent Rust Web Browser Engine)");
         return;
     }
 
     println!("Tulpar Engine v0.1.0");
-    println!("Usage: tulpar-browser [--diagnose | -d] [--parse-html \"<html...>\"] [--parse-css \"<css...>\"] [--layout \"<html...>\" [--css \"<css...>\"]] [--version | -v]");
+    println!("Usage: tulpar-browser [--diagnose | -d] [--parse-html \"<html...>\"] [--parse-css \"<css...>\"] [--layout \"<html...>\" [--css \"<css...>\"]] [--paint \"<html...>\" [--css \"<css...>\"] [--output \"<out.ppm>\"]] [--version | -v]");
     println!("\nRun with '--diagnose' to view the subsystem capability and conformance matrix.");
 }
 
@@ -87,7 +132,7 @@ fn print_diagnostics() {
     println!("               TULPAR ENGINE DIAGNOSTICS                    ");
     println!("============================================================");
     println!("Engine Identity : Independent Rust Web Browser Engine");
-    println!("Milestone Phase : M003 (Layout, Box Model & Fragment Tree Foundation)");
+    println!("Milestone Phase : M004 (Display List, Paint & 2D Compositing Foundation)");
     println!("License         : Apache-2.0");
     println!("Target OS       : Windows, Linux, macOS\n");
 
@@ -97,6 +142,7 @@ fn print_diagnostics() {
     println!("HTML Parser     : Active WHATWG Tokenizer + Tree Construction Engine");
     println!("CSS & Cascade   : Active CSS3 Syntax, Selectors L4 & Cascade L4 Engine");
     println!("Layout Engine   : Active BFC + IFC Box Model & Fragment Tree Engine");
+    println!("Paint Engine    : Active Retained Display List, Stacking Contexts & 2D Rasterizer");
     println!();
 
     println!("{:<14} | {:<32} | {:<30} | Notes", "Subsystem", "Feature", "Status");

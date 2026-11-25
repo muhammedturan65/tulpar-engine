@@ -98,8 +98,8 @@ pub fn get_engine_capabilities() -> Vec<SubsystemCapability> {
         SubsystemCapability::new(
             "Paint",
             "Display List & 2D Compositing",
-            CapabilityStatus::Unimplemented,
-            "Scheduled for M004",
+            CapabilityStatus::ImplementedAndTested,
+            "Retained display list, CSS 2.1 Appendix E stacking contexts, 2D software rasterizer & PPM export",
         ),
         SubsystemCapability::new(
             "JS",

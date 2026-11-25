@@ -13,3 +13,4 @@ tulpar-html = { workspace = true }
 tulpar-css = { workspace = true }
 tulpar-style = { workspace = true }
 tulpar-layout = { workspace = true }
+tulpar-paint = { workspace = true }
