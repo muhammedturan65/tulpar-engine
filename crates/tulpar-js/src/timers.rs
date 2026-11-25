@@ -3,8 +3,8 @@
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use crate::event_loop::{EventLoop, TaskSource};
-use crate::runtime::{JsError, JsRuntime};
+use crate::event_loop::{EventLoop, TaskQueueHandle, TaskSource};
+use crate::runtime::{JsError, JsRuntime, JsValue};
 
 pub struct TimerEntry {
     pub id: u64,
@@ -27,7 +27,7 @@ impl TimerManager {
         }
     }
 
-    /// Registers a new timeout and returns its unique ID.
+    /// Registers a new timeout with a Rust closure and returns its unique ID.
     pub fn set_timeout<F>(&mut self, delay_ms: u64, action: F) -> u64
     where
         F: FnOnce(&mut dyn JsRuntime) -> Result<(), JsError> + 'static,
@@ -43,6 +43,14 @@ impl TimerManager {
             },
         );
         id
+    }
+
+    /// Registers a new timeout invoking a JavaScript function handle with optional arguments.
+    pub fn set_timeout_fn(&mut self, delay_ms: u64, func_handle: u64, args: Vec<JsValue>) -> u64 {
+        self.set_timeout(delay_ms, move |runtime: &mut dyn JsRuntime| {
+            runtime.call_function(func_handle, None, &args)?;
+            Ok(())
+        })
     }
 
     /// Cancels a pending timeout. Returns true if the timer was found and cancelled.
@@ -65,6 +73,25 @@ impl TimerManager {
         for id in expired_ids {
             if let Some(timer) = self.timers.remove(&id) {
                 event_loop.queue_task(TaskSource::Timer, timer.action);
+            }
+        }
+    }
+
+    /// Advances simulated time using a TaskQueueHandle directly.
+    pub fn tick_queue(&mut self, elapsed_ms: u64, queue: &TaskQueueHandle) {
+        let mut expired_ids = Vec::new();
+
+        for (id, timer) in self.timers.iter_mut() {
+            if timer.remaining_ms <= elapsed_ms {
+                expired_ids.push(*id);
+            } else {
+                timer.remaining_ms -= elapsed_ms;
+            }
+        }
+
+        for id in expired_ids {
+            if let Some(timer) = self.timers.remove(&id) {
+                queue.queue_task(TaskSource::Timer, timer.action);
             }
         }
     }
@@ -99,22 +126,38 @@ mod tests {
             Ok(())
         });
 
-        let t2 = timers.set_timeout(100, move |_rt| Ok(()));
-        assert_eq!(timers.active_timers_count(), 2);
-
-        // Cancel t2
-        assert!(timers.clear_timeout(t2));
         assert_eq!(timers.active_timers_count(), 1);
 
-        // Tick 20ms - t1 has 30ms remaining, should not expire
+        // Tick only 20ms - should not fire
         timers.tick(20, &mut event_loop);
-        assert_eq!(event_loop.pending_tasks_count(), 0);
+        assert_eq!(*fired.lock().unwrap(), false);
+        assert_eq!(timers.active_timers_count(), 1);
 
-        // Tick 40ms - t1 expires, should queue task
-        timers.tick(40, &mut event_loop);
-        assert_eq!(event_loop.pending_tasks_count(), 1);
+        // Tick remaining 30ms - expired and queued to event loop
+        timers.tick(30, &mut event_loop);
+        assert_eq!(timers.active_timers_count(), 0);
 
+        // Run event loop to execute the timer task
         event_loop.run_until_idle(&mut runtime).unwrap();
         assert_eq!(*fired.lock().unwrap(), true);
+    }
+
+    #[test]
+    fn test_timer_clear() {
+        let mut timers = TimerManager::new();
+        let mut event_loop = EventLoop::new();
+        let mut runtime = BoaRuntimeAdapter::new();
+        let fired = Arc::new(Mutex::new(false));
+
+        let fired_clone = fired.clone();
+        let t1 = timers.set_timeout(50, move |_rt| {
+            *fired_clone.lock().unwrap() = true;
+            Ok(())
+        });
+
+        assert!(timers.clear_timeout(t1));
+        timers.tick(100, &mut event_loop);
+        event_loop.run_until_idle(&mut runtime).unwrap();
+        assert_eq!(*fired.lock().unwrap(), false);
     }
 }

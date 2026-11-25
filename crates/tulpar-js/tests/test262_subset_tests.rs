@@ -132,3 +132,12 @@ fn test262_instruction_limit_guard() {
     assert_eq!(err.name, "RangeError");
     assert!(err.message.contains("limit exceeded"));
 }
+
+#[test]
+fn test262_infinite_loop_protection() {
+    let mut adapter = BoaRuntimeAdapter::new();
+    adapter.set_instruction_limit(Some(100));
+    let err = adapter.execute_script("while (true) {}").unwrap_err();
+    assert_eq!(err.name, "RangeError");
+    assert!(err.message.contains("Runtime limit exceeded") || err.message.contains("Loop iteration"));
+}

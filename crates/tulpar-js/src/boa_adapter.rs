@@ -1,32 +1,110 @@
 //! Boa engine adapter implementing the runtime-independent JsRuntime trait (ADR-0002).
 
-use std::sync::Arc;
+use std::cell::RefCell;
+use std::collections::HashMap;
+use std::rc::Rc;
 
 use boa_engine::{
-    js_string, Context, NativeFunction, Source,
+    js_string, object::FunctionObjectBuilder, object::JsObject, property::PropertyDescriptor,
+    Context, JsValue as BoaJsValue, NativeFunction, Source,
 };
 
 use crate::runtime::{JsError, JsRuntime, JsValue};
 
+/// Helper to convert BoaJsValue to tulpar JsValue with automatic object handle registration.
+fn boa_to_tulpar(
+    val: &BoaJsValue,
+    registry: &Rc<RefCell<HashMap<u64, JsObject>>>,
+    next_handle: &Rc<RefCell<u64>>,
+) -> JsValue {
+    if val.is_undefined() {
+        JsValue::Undefined
+    } else if val.is_null() {
+        JsValue::Null
+    } else if let Some(b) = val.as_boolean() {
+        JsValue::Boolean(b)
+    } else if let Some(n) = val.as_number() {
+        JsValue::Number(n)
+    } else if let Some(s) = val.as_string() {
+        JsValue::String(s.to_std_string_escaped())
+    } else if let Some(bi) = val.as_bigint() {
+        JsValue::BigInt(bi.to_string())
+    } else if let Some(obj) = val.as_object() {
+        // Check if object is already in registry
+        let mut reg = registry.borrow_mut();
+        for (id, existing) in reg.iter() {
+            if JsObject::equals(existing, &obj) {
+                return JsValue::Object(*id);
+            }
+        }
+        let handle = {
+            let mut nh = next_handle.borrow_mut();
+            let h = *nh;
+            *nh += 1;
+            h
+        };
+        reg.insert(handle, obj.clone());
+        JsValue::Object(handle)
+    } else {
+        JsValue::Undefined
+    }
+}
+
+/// Helper to convert tulpar JsValue to BoaJsValue.
+fn tulpar_to_boa(val: &JsValue, registry: &Rc<RefCell<HashMap<u64, JsObject>>>) -> BoaJsValue {
+    match val {
+        JsValue::Undefined => BoaJsValue::undefined(),
+        JsValue::Null => BoaJsValue::null(),
+        JsValue::Boolean(b) => BoaJsValue::from(*b),
+        JsValue::Number(n) => BoaJsValue::from(*n),
+        JsValue::String(s) => BoaJsValue::from(js_string!(s.as_str())),
+        JsValue::BigInt(_) => BoaJsValue::null(),
+        JsValue::Object(handle) => {
+            if let Some(obj) = registry.borrow().get(handle) {
+                BoaJsValue::from(obj.clone())
+            } else {
+                BoaJsValue::null()
+            }
+        }
+    }
+}
+
+/// Helper to convert Boa errors to Tulpar JsError.
+fn convert_boa_error(err: boa_engine::JsError) -> JsError {
+    let full = err.to_string();
+    let lower = full.to_lowercase();
+    if lower.contains("runtimelimit") || lower.contains("runtime limit") || lower.contains("loop iteration") || lower.contains("recursion") {
+        JsError::range_error(format!("Runtime limit exceeded: {}", full))
+    } else if let Some((name, msg)) = full.split_once(':') {
+        JsError::new(name.trim(), msg.trim())
+    } else {
+        JsError::new("Error", full)
+    }
+}
+
 /// Boa implementation of the JsRuntime adapter.
+/// Completely encapsulates all Boa-specific types behind the JsRuntime trait.
 pub struct BoaRuntimeAdapter {
     context: Context,
     instruction_count: u64,
     instruction_limit: Option<u64>,
+    object_registry: Rc<RefCell<HashMap<u64, JsObject>>>,
+    next_handle: Rc<RefCell<u64>>,
 }
-
-// Boa Context is !Send by default due to Gc pointers, but within Tulpar's single-threaded
-// event loop or isolated worker thread model, it is safely owned and operated.
-unsafe impl Send for BoaRuntimeAdapter {}
 
 impl BoaRuntimeAdapter {
     /// Creates a new Boa ECMAScript runtime instance with global realm.
     pub fn new() -> Self {
-        let context = Context::default();
+        let mut context = Context::default();
+        // Default safe recursion limit
+        context.runtime_limits_mut().set_recursion_limit(512);
+
         Self {
             context,
             instruction_count: 0,
             instruction_limit: None,
+            object_registry: Rc::new(RefCell::new(HashMap::new())),
+            next_handle: Rc::new(RefCell::new(1)),
         }
     }
 
@@ -40,46 +118,23 @@ impl BoaRuntimeAdapter {
         &self.context
     }
 
-    fn boa_to_tulpar_val(val: &boa_engine::JsValue) -> JsValue {
-        if val.is_undefined() {
-            JsValue::Undefined
-        } else if val.is_null() {
-            JsValue::Null
-        } else if let Some(b) = val.as_boolean() {
-            JsValue::Boolean(b)
-        } else if let Some(n) = val.as_number() {
-            JsValue::Number(n)
-        } else if let Some(s) = val.as_string() {
-            JsValue::String(s.to_std_string_escaped())
-        } else if let Some(bi) = val.as_bigint() {
-            JsValue::BigInt(bi.to_string())
-        } else if let Some(obj) = val.as_object() {
-            let addr = obj.as_ref() as *const _ as usize as u64;
-            JsValue::Object(addr)
-        } else {
-            JsValue::Undefined
-        }
+    fn register_object(&mut self, obj: JsObject) -> u64 {
+        let handle = {
+            let mut nh = self.next_handle.borrow_mut();
+            let h = *nh;
+            *nh += 1;
+            h
+        };
+        self.object_registry.borrow_mut().insert(handle, obj);
+        handle
     }
 
-    fn tulpar_to_boa_val(val: &JsValue) -> boa_engine::JsValue {
-        match val {
-            JsValue::Undefined => boa_engine::JsValue::undefined(),
-            JsValue::Null => boa_engine::JsValue::null(),
-            JsValue::Boolean(b) => boa_engine::JsValue::from(*b),
-            JsValue::Number(n) => boa_engine::JsValue::from(*n),
-            JsValue::String(s) => boa_engine::JsValue::from(js_string!(s.as_str())),
-            JsValue::BigInt(_) => boa_engine::JsValue::null(), // fallback
-            JsValue::Object(_) => boa_engine::JsValue::null(),
-        }
-    }
-
-    fn convert_boa_error(err: boa_engine::JsError) -> JsError {
-        let full = err.to_string();
-        if let Some((name, msg)) = full.split_once(':') {
-            JsError::new(name.trim(), msg.trim())
-        } else {
-            JsError::new("Error", full)
-        }
+    fn get_object(&self, handle: u64) -> Result<JsObject, JsError> {
+        self.object_registry
+            .borrow()
+            .get(&handle)
+            .cloned()
+            .ok_or_else(|| JsError::reference_error(format!("Invalid object handle: {}", handle)))
     }
 }
 
@@ -94,18 +149,20 @@ impl JsRuntime for BoaRuntimeAdapter {
         self.instruction_count += 1;
         if let Some(limit) = self.instruction_limit {
             if self.instruction_count > limit {
-                return Err(JsError::range_error("Maximum instruction limit exceeded"));
+                return Err(JsError::range_error(format!(
+                    "Instruction execution limit exceeded: {} > {}",
+                    self.instruction_count, limit
+                )));
             }
         }
-
         let source = Source::from_bytes(script);
         match self.context.eval(source) {
             Ok(res) => {
                 // HTML Living Standard: Perform microtask checkpoint at end of script execution
                 let _ = self.context.run_jobs();
-                Ok(Self::boa_to_tulpar_val(&res))
+                Ok(boa_to_tulpar(&res, &self.object_registry, &self.next_handle))
             }
-            Err(err) => Err(Self::convert_boa_error(err)),
+            Err(err) => Err(convert_boa_error(err)),
         }
     }
 
@@ -114,17 +171,23 @@ impl JsRuntime for BoaRuntimeAdapter {
         name: &str,
         func: Box<dyn Fn(&[JsValue]) -> Result<JsValue, JsError> + 'static>,
     ) -> Result<(), JsError> {
-        let func_arc = Arc::new(func);
+        let func_rc = Rc::new(func);
+        let registry_clone = self.object_registry.clone();
+        let next_handle_clone = self.next_handle.clone();
 
-        // SAFETY: Closure captures Rust Arc and does not contain Boa GC-managed types.
+        // SAFETY: Closure captures Rust Rcs and contains no Boa GC-managed pointers directly.
         let native_fn = unsafe {
             NativeFunction::from_closure(move |_this, args, _context| {
-                let tulpar_args: Vec<JsValue> = args.iter().map(BoaRuntimeAdapter::boa_to_tulpar_val).collect();
-                match func_arc(&tulpar_args) {
-                    Ok(ret) => Ok(BoaRuntimeAdapter::tulpar_to_boa_val(&ret)),
+                let tulpar_args: Vec<JsValue> = args
+                    .iter()
+                    .map(|v| boa_to_tulpar(v, &registry_clone, &next_handle_clone))
+                    .collect();
+
+                match func_rc(&tulpar_args) {
+                    Ok(ret) => Ok(tulpar_to_boa(&ret, &registry_clone)),
                     Err(err) => {
                         let js_err = boa_engine::JsError::from_opaque(
-                            boa_engine::JsValue::from(js_string!(err.message.as_str()))
+                            BoaJsValue::from(js_string!(err.message.as_str()))
                         );
                         Err(js_err)
                     }
@@ -135,7 +198,7 @@ impl JsRuntime for BoaRuntimeAdapter {
         let js_name = js_string!(name);
         self.context
             .register_global_callable(js_name, 0, native_fn)
-            .map_err(Self::convert_boa_error)?;
+            .map_err(convert_boa_error)?;
 
         Ok(())
     }
@@ -143,11 +206,11 @@ impl JsRuntime for BoaRuntimeAdapter {
     fn register_global_property(&mut self, name: &str, value: JsValue) -> Result<(), JsError> {
         let global = self.context.global_object();
         let js_name = js_string!(name);
-        let boa_val = Self::tulpar_to_boa_val(&value);
+        let boa_val = tulpar_to_boa(&value, &self.object_registry);
 
         global
             .set(js_name, boa_val, false, &mut self.context)
-            .map_err(Self::convert_boa_error)?;
+            .map_err(convert_boa_error)?;
 
         Ok(())
     }
@@ -158,13 +221,147 @@ impl JsRuntime for BoaRuntimeAdapter {
 
         let val = global
             .get(js_name, &mut self.context)
-            .map_err(Self::convert_boa_error)?;
+            .map_err(convert_boa_error)?;
 
-        Ok(Self::boa_to_tulpar_val(&val))
+        Ok(boa_to_tulpar(&val, &self.object_registry, &self.next_handle))
+    }
+
+    fn create_object(&mut self) -> Result<u64, JsError> {
+        let obj = JsObject::with_null_proto();
+        Ok(self.register_object(obj))
+    }
+
+    fn set_object_property(&mut self, handle: u64, name: &str, value: JsValue) -> Result<(), JsError> {
+        let obj = self.get_object(handle)?;
+        let js_name = js_string!(name);
+        let boa_val = tulpar_to_boa(&value, &self.object_registry);
+
+        obj.set(js_name, boa_val, false, &mut self.context)
+            .map_err(convert_boa_error)?;
+
+        Ok(())
+    }
+
+    fn get_object_property(&mut self, handle: u64, name: &str) -> Result<JsValue, JsError> {
+        let obj = self.get_object(handle)?;
+        let js_name = js_string!(name);
+
+        let val = obj
+            .get(js_name, &mut self.context)
+            .map_err(convert_boa_error)?;
+
+        Ok(boa_to_tulpar(&val, &self.object_registry, &self.next_handle))
+    }
+
+    fn define_object_accessor(
+        &mut self,
+        handle: u64,
+        name: &str,
+        getter: Box<dyn Fn() -> Result<JsValue, JsError> + 'static>,
+        setter: Option<Box<dyn Fn(JsValue) -> Result<(), JsError> + 'static>>,
+    ) -> Result<(), JsError> {
+        let obj = self.get_object(handle)?;
+        let getter_rc = Rc::new(getter);
+        let reg_getter = self.object_registry.clone();
+
+        // SAFETY: Closure captures Rust Rc and does not contain Boa GC-managed types.
+        let getter_fn = unsafe {
+            NativeFunction::from_closure(move |_this, _args, _context| {
+                match getter_rc() {
+                    Ok(val) => Ok(tulpar_to_boa(&val, &reg_getter)),
+                    Err(e) => Err(boa_engine::JsError::from_opaque(BoaJsValue::from(js_string!(e.message.as_str())))),
+                }
+            })
+        };
+
+        let mut desc_builder = PropertyDescriptor::builder()
+            .get(FunctionObjectBuilder::new(self.context.realm(), getter_fn).build())
+            .configurable(true)
+            .enumerable(true);
+
+        if let Some(s) = setter {
+            let setter_rc = Rc::new(s);
+            let reg_setter = self.object_registry.clone();
+            let next_setter = self.next_handle.clone();
+
+            let setter_fn = unsafe {
+                NativeFunction::from_closure(move |_this, args, _context| {
+                    let val = match args.get(0) {
+                        Some(v) => boa_to_tulpar(v, &reg_setter, &next_setter),
+                        None => JsValue::Undefined,
+                    };
+                    setter_rc(val).map_err(|e| {
+                        boa_engine::JsError::from_opaque(BoaJsValue::from(js_string!(e.message.as_str())))
+                    })?;
+                    Ok(BoaJsValue::undefined())
+                })
+            };
+            desc_builder = desc_builder.set(FunctionObjectBuilder::new(self.context.realm(), setter_fn).build());
+        }
+
+        let desc = desc_builder.build();
+        let js_name = js_string!(name);
+        obj.define_property_or_throw(js_name, desc, &mut self.context)
+            .map_err(convert_boa_error)?;
+
+        Ok(())
+    }
+
+    fn define_object_method(
+        &mut self,
+        handle: u64,
+        name: &str,
+        method: Box<dyn Fn(&[JsValue]) -> Result<JsValue, JsError> + 'static>,
+    ) -> Result<(), JsError> {
+        let obj = self.get_object(handle)?;
+        let method_rc = Rc::new(method);
+        let reg_method = self.object_registry.clone();
+        let next_method = self.next_handle.clone();
+
+        // SAFETY: Closure captures Rust Rc and does not contain Boa GC-managed types.
+        let method_fn = unsafe {
+            NativeFunction::from_closure(move |_this, args, _context| {
+                let tulpar_args: Vec<JsValue> = args
+                    .iter()
+                    .map(|v| boa_to_tulpar(v, &reg_method, &next_method))
+                    .collect();
+
+                match method_rc(&tulpar_args) {
+                    Ok(ret) => Ok(tulpar_to_boa(&ret, &reg_method)),
+                    Err(e) => Err(boa_engine::JsError::from_opaque(BoaJsValue::from(js_string!(e.message.as_str())))),
+                }
+            })
+        };
+
+        let js_name = js_string!(name);
+        let fn_obj = FunctionObjectBuilder::new(self.context.realm(), method_fn).build();
+        obj.set(js_name, BoaJsValue::from(fn_obj), false, &mut self.context)
+            .map_err(convert_boa_error)?;
+
+        Ok(())
+    }
+
+    fn call_function(
+        &mut self,
+        func_handle: u64,
+        this_handle: Option<u64>,
+        args: &[JsValue],
+    ) -> Result<JsValue, JsError> {
+        let func_obj = self.get_object(func_handle)?;
+        let this_val = match this_handle {
+            Some(h) => BoaJsValue::from(self.get_object(h)?),
+            None => BoaJsValue::undefined(),
+        };
+
+        let boa_args: Vec<BoaJsValue> = args.iter().map(|a| tulpar_to_boa(a, &self.object_registry)).collect();
+        match func_obj.call(&this_val, &boa_args, &mut self.context) {
+            Ok(ret) => Ok(boa_to_tulpar(&ret, &self.object_registry, &self.next_handle)),
+            Err(e) => Err(convert_boa_error(e)),
+        }
     }
 
     fn run_jobs(&mut self) -> Result<usize, JsError> {
-        self.context.run_jobs().map_err(Self::convert_boa_error)?;
+        self.context.run_jobs().map_err(convert_boa_error)?;
         Ok(1)
     }
 
@@ -178,53 +375,12 @@ impl JsRuntime for BoaRuntimeAdapter {
 
     fn set_instruction_limit(&mut self, limit: Option<u64>) {
         self.instruction_limit = limit;
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_boa_adapter_eval_and_variables() {
-        let mut adapter = BoaRuntimeAdapter::new();
-        let val = adapter.execute_script("const a = 15; const b = 27; a + b").unwrap();
-        assert_eq!(val.as_number(), Some(42.0));
-    }
-
-    #[test]
-    fn test_boa_adapter_register_global_function() {
-        let mut adapter = BoaRuntimeAdapter::new();
-        adapter
-            .register_global_function(
-                "multiply",
-                Box::new(|args| {
-                    let a = args.get(0).and_then(|v| v.as_number()).unwrap_or(0.0);
-                    let b = args.get(1).and_then(|v| v.as_number()).unwrap_or(0.0);
-                    Ok(JsValue::from(a * b))
-                }),
-            )
-            .unwrap();
-
-        let val = adapter.execute_script("multiply(6, 7)").unwrap();
-        assert_eq!(val.as_number(), Some(42.0));
-    }
-
-    #[test]
-    fn test_boa_adapter_global_properties() {
-        let mut adapter = BoaRuntimeAdapter::new();
-        adapter.register_global_property("engineName", JsValue::from("Tulpar")).unwrap();
-        let val = adapter.get_global_property("engineName").unwrap();
-        assert_eq!(val.as_string(), Some("Tulpar"));
-    }
-
-    #[test]
-    fn test_instruction_limit_guard() {
-        let mut adapter = BoaRuntimeAdapter::new();
-        adapter.set_instruction_limit(Some(2));
-        assert!(adapter.execute_script("1 + 1").is_ok());
-        assert!(adapter.execute_script("2 + 2").is_ok());
-        let err = adapter.execute_script("3 + 3").unwrap_err();
-        assert_eq!(err.name, "RangeError");
+        if let Some(l) = limit {
+            self.context.runtime_limits_mut().set_loop_iteration_limit(l);
+            self.context.runtime_limits_mut().set_recursion_limit(l.min(512) as usize);
+        } else {
+            self.context.runtime_limits_mut().set_loop_iteration_limit(u64::MAX);
+            self.context.runtime_limits_mut().set_recursion_limit(512);
+        }
     }
 }

@@ -1,6 +1,8 @@
 //! HTML Living Standard §8.1.7 Event Loop and Microtask Processing.
 
+use std::cell::RefCell;
 use std::collections::VecDeque;
+use std::rc::Rc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use crate::runtime::{JsError, JsRuntime};
@@ -28,6 +30,67 @@ pub struct Microtask {
     pub action: Box<dyn FnOnce(&mut dyn JsRuntime) -> Result<(), JsError>>,
 }
 
+/// Shared handle for queueing tasks and microtasks without reentrancy borrow conflicts.
+#[derive(Clone)]
+pub struct TaskQueueHandle {
+    tasks: Rc<RefCell<VecDeque<Task>>>,
+    microtasks: Rc<RefCell<VecDeque<Microtask>>>,
+    next_task_id: Rc<AtomicU64>,
+    next_microtask_id: Rc<AtomicU64>,
+}
+
+impl TaskQueueHandle {
+    pub fn new() -> Self {
+        Self {
+            tasks: Rc::new(RefCell::new(VecDeque::new())),
+            microtasks: Rc::new(RefCell::new(VecDeque::new())),
+            next_task_id: Rc::new(AtomicU64::new(1)),
+            next_microtask_id: Rc::new(AtomicU64::new(1)),
+        }
+    }
+
+    /// Queues a new task to the macro-task queue.
+    pub fn queue_task<F>(&self, source: TaskSource, action: F) -> u64
+    where
+        F: FnOnce(&mut dyn JsRuntime) -> Result<(), JsError> + 'static,
+    {
+        let id = self.next_task_id.fetch_add(1, Ordering::Relaxed);
+        self.tasks.borrow_mut().push_back(Task {
+            id,
+            source,
+            action: Box::new(action),
+        });
+        id
+    }
+
+    /// Queues a microtask (e.g. queueMicrotask, MutationObserver, Promise reactions).
+    pub fn queue_microtask<F>(&self, action: F) -> u64
+    where
+        F: FnOnce(&mut dyn JsRuntime) -> Result<(), JsError> + 'static,
+    {
+        let id = self.next_microtask_id.fetch_add(1, Ordering::Relaxed);
+        self.microtasks.borrow_mut().push_back(Microtask {
+            id,
+            action: Box::new(action),
+        });
+        id
+    }
+
+    pub fn pending_tasks_count(&self) -> usize {
+        self.tasks.borrow().len()
+    }
+
+    pub fn pending_microtasks_count(&self) -> usize {
+        self.microtasks.borrow().len()
+    }
+}
+
+impl Default for TaskQueueHandle {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 /// Lifecycle state of the browser event loop.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EventLoopState {
@@ -39,10 +102,7 @@ pub enum EventLoopState {
 /// HTML Living Standard event loop coordinating macro-tasks, microtasks, and rendering.
 pub struct EventLoop {
     state: EventLoopState,
-    task_queue: VecDeque<Task>,
-    microtask_queue: VecDeque<Microtask>,
-    next_task_id: AtomicU64,
-    next_microtask_id: AtomicU64,
+    queue: TaskQueueHandle,
     performing_microtask_checkpoint: bool,
     executed_tasks_count: u64,
     executed_microtasks_count: u64,
@@ -52,14 +112,25 @@ impl EventLoop {
     pub fn new() -> Self {
         Self {
             state: EventLoopState::Running,
-            task_queue: VecDeque::new(),
-            microtask_queue: VecDeque::new(),
-            next_task_id: AtomicU64::new(1),
-            next_microtask_id: AtomicU64::new(1),
+            queue: TaskQueueHandle::new(),
             performing_microtask_checkpoint: false,
             executed_tasks_count: 0,
             executed_microtasks_count: 0,
         }
+    }
+
+    pub fn with_queue(queue: TaskQueueHandle) -> Self {
+        Self {
+            state: EventLoopState::Running,
+            queue,
+            performing_microtask_checkpoint: false,
+            executed_tasks_count: 0,
+            executed_microtasks_count: 0,
+        }
+    }
+
+    pub fn queue_handle(&self) -> TaskQueueHandle {
+        self.queue.clone()
     }
 
     pub fn state(&self) -> EventLoopState {
@@ -71,30 +142,19 @@ impl EventLoop {
     }
 
     /// Queues a new task to the macro-task queue.
-    pub fn queue_task<F>(&mut self, source: TaskSource, action: F) -> u64
+    pub fn queue_task<F>(&self, source: TaskSource, action: F) -> u64
     where
         F: FnOnce(&mut dyn JsRuntime) -> Result<(), JsError> + 'static,
     {
-        let id = self.next_task_id.fetch_add(1, Ordering::Relaxed);
-        self.task_queue.push_back(Task {
-            id,
-            source,
-            action: Box::new(action),
-        });
-        id
+        self.queue.queue_task(source, action)
     }
 
     /// Queues a microtask (e.g. queueMicrotask, MutationObserver, Promise reactions).
-    pub fn queue_microtask<F>(&mut self, action: F) -> u64
+    pub fn queue_microtask<F>(&self, action: F) -> u64
     where
         F: FnOnce(&mut dyn JsRuntime) -> Result<(), JsError> + 'static,
     {
-        let id = self.next_microtask_id.fetch_add(1, Ordering::Relaxed);
-        self.microtask_queue.push_back(Microtask {
-            id,
-            action: Box::new(action),
-        });
-        id
+        self.queue.queue_microtask(action)
     }
 
     /// HTML Event Loop: Performs a microtask checkpoint (§8.1.7.3).
@@ -107,13 +167,19 @@ impl EventLoop {
         self.performing_microtask_checkpoint = true;
         let mut processed = 0;
 
-        while let Some(microtask) = self.microtask_queue.pop_front() {
-            processed += 1;
-            self.executed_microtasks_count += 1;
-            (microtask.action)(runtime)?;
+        loop {
+            let next_microtask = self.queue.microtasks.borrow_mut().pop_front();
+            match next_microtask {
+                Some(microtask) => {
+                    processed += 1;
+                    self.executed_microtasks_count += 1;
+                    (microtask.action)(runtime)?;
 
-            // Also run any ECMAScript jobs created by this microtask
-            let _ = runtime.run_jobs();
+                    // Also run any ECMAScript jobs created by this microtask
+                    let _ = runtime.run_jobs();
+                }
+                None => break,
+            }
         }
 
         // Final drain of engine promise jobs
@@ -134,15 +200,16 @@ impl EventLoop {
 
         let mut did_work = false;
 
-        // 1. Dequeue and run oldest macro-task
-        if let Some(task) = self.task_queue.pop_front() {
+        // 1. Dequeue and run oldest macro-task (borrow is released immediately upon pop)
+        let maybe_task = self.queue.tasks.borrow_mut().pop_front();
+        if let Some(task) = maybe_task {
             did_work = true;
             self.executed_tasks_count += 1;
             (task.action)(runtime)?;
 
             // 2. Perform microtask checkpoint immediately following task
             self.perform_microtask_checkpoint(runtime)?;
-        } else if !self.microtask_queue.is_empty() {
+        } else if !self.queue.microtasks.borrow().is_empty() {
             // Standalone microtask checkpoint if microtasks are pending
             did_work = true;
             self.perform_microtask_checkpoint(runtime)?;
@@ -172,11 +239,11 @@ impl EventLoop {
     }
 
     pub fn pending_tasks_count(&self) -> usize {
-        self.task_queue.len()
+        self.queue.pending_tasks_count()
     }
 
     pub fn pending_microtasks_count(&self) -> usize {
-        self.microtask_queue.len()
+        self.queue.pending_microtasks_count()
     }
 }
 
@@ -223,5 +290,30 @@ mod tests {
         let final_order = execution_order.lock().unwrap().clone();
         // First macro-task runs, followed immediately by microtask checkpoint, before second macro-task!
         assert_eq!(final_order, vec!["macro1", "micro1", "macro2"]);
+    }
+
+    #[test]
+    fn test_event_loop_reentrancy_no_panic() {
+        let mut event_loop = EventLoop::new();
+        let mut runtime = BoaRuntimeAdapter::new();
+        let q_handle = event_loop.queue_handle();
+        let records = Arc::new(Mutex::new(Vec::new()));
+
+        let records_clone = records.clone();
+        let q1 = q_handle.clone();
+        event_loop.queue_task(TaskSource::ScriptExecution, move |_rt| {
+            records_clone.lock().unwrap().push("task1");
+            // Reentrant queuing during task execution
+            let records_clone2 = records_clone.clone();
+            q1.queue_microtask(move |_rt2| {
+                records_clone2.lock().unwrap().push("micro_nested");
+                Ok(())
+            });
+            Ok(())
+        });
+
+        let steps = event_loop.run_until_idle(&mut runtime).unwrap();
+        assert!(steps >= 1);
+        assert_eq!(*records.lock().unwrap(), vec!["task1", "micro_nested"]);
     }
 }

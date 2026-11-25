@@ -1,5 +1,5 @@
 //! Runtime-independent JavaScript engine interface and value representations.
-//! Aligned with ADR-0002 to ensure engine isolation (e.g. Boa vs future engines).
+//! Aligned with ADR-0002 to ensure complete engine isolation (e.g. Boa vs future engines).
 
 use std::fmt;
 
@@ -12,7 +12,7 @@ pub enum JsValue {
     Number(f64),
     String(String),
     BigInt(String),
-    Object(u64), // Opaque handle or object identifier
+    Object(u64), // Opaque handle to a runtime object or element wrapper
 }
 
 impl JsValue {
@@ -45,6 +45,13 @@ impl JsValue {
     pub fn as_string(&self) -> Option<&str> {
         match self {
             Self::String(s) => Some(s),
+            _ => None,
+        }
+    }
+
+    pub fn as_object_handle(&self) -> Option<u64> {
+        match self {
+            Self::Object(id) => Some(*id),
             _ => None,
         }
     }
@@ -173,7 +180,8 @@ impl fmt::Display for JsError {
 impl std::error::Error for JsError {}
 
 /// Abstract interface for JavaScript runtime engines per ADR-0002.
-pub trait JsRuntime: Send {
+/// The DOM binding layer interacts ONLY through this interface.
+pub trait JsRuntime {
     /// Evaluates a JavaScript source code string in the global realm.
     fn execute_script(&mut self, script: &str) -> Result<JsValue, JsError>;
 
@@ -190,6 +198,40 @@ pub trait JsRuntime: Send {
     /// Reads a global property value.
     fn get_global_property(&mut self, name: &str) -> Result<JsValue, JsError>;
 
+    /// Creates a new host object in the runtime realm and returns its unique handle.
+    fn create_object(&mut self) -> Result<u64, JsError>;
+
+    /// Sets a property on an object identified by handle.
+    fn set_object_property(&mut self, handle: u64, name: &str, value: JsValue) -> Result<(), JsError>;
+
+    /// Reads a property from an object identified by handle.
+    fn get_object_property(&mut self, handle: u64, name: &str) -> Result<JsValue, JsError>;
+
+    /// Defines a getter/setter accessor property on an object identified by handle.
+    fn define_object_accessor(
+        &mut self,
+        handle: u64,
+        name: &str,
+        getter: Box<dyn Fn() -> Result<JsValue, JsError> + 'static>,
+        setter: Option<Box<dyn Fn(JsValue) -> Result<(), JsError> + 'static>>,
+    ) -> Result<(), JsError>;
+
+    /// Defines a method on an object identified by handle.
+    fn define_object_method(
+        &mut self,
+        handle: u64,
+        name: &str,
+        method: Box<dyn Fn(&[JsValue]) -> Result<JsValue, JsError> + 'static>,
+    ) -> Result<(), JsError>;
+
+    /// Invokes a JavaScript function object (e.g. callback passed to setTimeout, event listener, or microtask).
+    fn call_function(
+        &mut self,
+        func_handle: u64,
+        this_handle: Option<u64>,
+        args: &[JsValue],
+    ) -> Result<JsValue, JsError>;
+
     /// Executes any queued ECMAScript promise jobs / microtasks until idle.
     fn run_jobs(&mut self) -> Result<usize, JsError>;
 
@@ -199,7 +241,7 @@ pub trait JsRuntime: Send {
     /// Total number of instructions or evaluated operations.
     fn instruction_count(&self) -> u64;
 
-    /// Sets an instruction execution limit to prevent infinite loops (DoS protection).
+    /// Sets an instruction execution / loop iteration limit to prevent infinite loops (DoS protection).
     fn set_instruction_limit(&mut self, limit: Option<u64>);
 }
 
@@ -223,6 +265,7 @@ mod tests {
         assert_eq!(JsValue::from(true).as_boolean(), Some(true));
         assert_eq!(JsValue::from(123).as_number(), Some(123.0));
         assert_eq!(JsValue::from("tulpar").as_string(), Some("tulpar"));
+        assert_eq!(JsValue::Object(99).as_object_handle(), Some(99));
     }
 
     #[test]

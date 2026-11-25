@@ -1,23 +1,18 @@
 //! WebIDL DOM bindings and Host Object bridge for Tulpar Engine.
-//! Runtime-independent interface binding DocumentTree to JavaScript.
+//! Runtime-independent interface binding DocumentTree to JavaScript per ADR-0002.
 
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use boa_engine::{
-    js_string, object::FunctionObjectBuilder, object::JsObject, property::PropertyDescriptor,
-    Context, JsResult, JsValue as BoaJsValue, NativeFunction,
-};
 use tulpar_core::NodeId;
 use tulpar_dom::{DocumentTree, Namespace, NodeData};
 
-use crate::boa_adapter::BoaRuntimeAdapter;
-use crate::event_loop::EventLoop;
-use crate::runtime::{JsError, JsValue};
+use crate::event_loop::{EventLoop, TaskQueueHandle};
+use crate::runtime::{JsError, JsRuntime, JsValue};
 use crate::timers::TimerManager;
 
-/// WebIDL type conversion policies.
+/// WebIDL type conversion policies conforming to WebIDL / ECMAScript specs.
 pub struct WebIdl;
 
 impl WebIdl {
@@ -27,6 +22,7 @@ impl WebIdl {
     }
 
     /// WebIDL ToNumber conversion algorithm.
+    /// Non-numeric string parsing returns NaN, NEVER throwing a TypeError.
     pub fn to_number(val: &JsValue) -> Result<f64, JsError> {
         match val {
             JsValue::Number(n) => Ok(*n),
@@ -34,10 +30,16 @@ impl WebIdl {
             JsValue::Null => Ok(0.0),
             JsValue::Boolean(true) => Ok(1.0),
             JsValue::Boolean(false) => Ok(0.0),
-            JsValue::String(s) => s.trim().parse::<f64>().map_err(|_| {
-                JsError::type_error(format!("Cannot convert string '{}' to number", s))
-            }),
-            _ => Err(JsError::type_error("Cannot convert value to number")),
+            JsValue::String(s) => {
+                let trimmed = s.trim();
+                if trimmed.is_empty() {
+                    Ok(0.0)
+                } else {
+                    Ok(trimmed.parse::<f64>().unwrap_or(f64::NAN))
+                }
+            }
+            JsValue::BigInt(bi) => Ok(bi.parse::<f64>().unwrap_or(f64::NAN)),
+            JsValue::Object(_) => Ok(f64::NAN),
         }
     }
 
@@ -79,7 +81,7 @@ impl DomEvent {
         Self {
             event_type: event_type.into(),
             bubbles: false,
-            cancelable: false,
+            cancelable: true,
             default_prevented: false,
             target: None,
         }
@@ -87,12 +89,13 @@ impl DomEvent {
 }
 
 /// Shared DOM host environment binding DocumentTree, EventLoop, and Timers into JS.
+/// Completely decoupled from concrete JS engines (ADR-0002).
 pub struct DomBridge {
     tree: Rc<RefCell<DocumentTree>>,
-    event_loop: Rc<RefCell<EventLoop>>,
+    queue_handle: TaskQueueHandle,
     timers: Rc<RefCell<TimerManager>>,
     console_logs: Rc<RefCell<Vec<String>>>,
-    listeners: Rc<RefCell<HashMap<(u64, String), Vec<BoaJsValue>>>>,
+    listeners: Rc<RefCell<HashMap<(u64, String), Vec<u64>>>>,
 }
 
 impl DomBridge {
@@ -101,9 +104,10 @@ impl DomBridge {
         event_loop: Rc<RefCell<EventLoop>>,
         timers: Rc<RefCell<TimerManager>>,
     ) -> Self {
+        let queue_handle = event_loop.borrow().queue_handle();
         Self {
             tree,
-            event_loop,
+            queue_handle,
             timers,
             console_logs: Rc::new(RefCell::new(Vec::new())),
             listeners: Rc::new(RefCell::new(HashMap::new())),
@@ -118,588 +122,410 @@ impl DomBridge {
         self.console_logs.borrow().clone()
     }
 
-    /// Installs standard browser global APIs and DOM objects into the Boa runtime realm.
-    pub fn install(&self, adapter: &mut BoaRuntimeAdapter) -> Result<(), JsError> {
-        let context = adapter.context_mut();
-        let global = context.global_object();
-
-        // 1. Install window alias: window === globalThis
-        global
-            .set(js_string!("window"), BoaJsValue::from(global.clone()), false, context)
-            .map_err(|e| JsError::new("BindingError", e.to_string()))?;
-
-        // 2. Install console.log
+    /// Installs standard browser global APIs and DOM objects into the runtime realm.
+    /// Strictly operates on `&mut dyn JsRuntime` per ADR-0002 engine isolation.
+    pub fn install(&self, runtime: &mut dyn JsRuntime) -> Result<(), JsError> {
+        // 1. Install console.log host function
         let logs_clone = self.console_logs.clone();
-        // SAFETY: Closure captures Rust Rc and contains no Boa GC traceable types.
-        let console_log_fn = unsafe {
-            NativeFunction::from_closure(move |_this, args, _context| {
-                let parts: Vec<String> = args
-                    .iter()
-                    .map(|v| {
-                        if let Some(s) = v.as_string() {
-                            s.to_std_string_escaped()
-                        } else if let Some(n) = v.as_number() {
-                            n.to_string()
-                        } else if let Some(b) = v.as_boolean() {
-                            b.to_string()
-                        } else if v.is_null() {
-                            "null".to_string()
-                        } else if v.is_undefined() {
-                            "undefined".to_string()
-                        } else {
-                            "[object Object]".to_string()
-                        }
-                    })
-                    .collect();
+        runtime.register_global_function(
+            "__tulpar_console_log",
+            Box::new(move |args| {
+                let parts: Vec<String> = args.iter().map(|v| v.to_js_string()).collect();
                 let line = parts.join(" ");
                 logs_clone.borrow_mut().push(line);
-                Ok(BoaJsValue::undefined())
-            })
-        };
+                Ok(JsValue::Undefined)
+            }),
+        )?;
 
-        let console_obj = JsObject::with_null_proto();
-        console_obj
-            .set(
-                js_string!("log"),
-                BoaJsValue::from(FunctionObjectBuilder::new(context.realm(), console_log_fn).build()),
-                false,
-                context,
-            )
-            .map_err(|e| JsError::new("BindingError", e.to_string()))?;
-
-        global
-            .set(js_string!("console"), BoaJsValue::from(console_obj), false, context)
-            .map_err(|e| JsError::new("BindingError", e.to_string()))?;
-
-        // 3. Install queueMicrotask(fn)
-        let el_clone = self.event_loop.clone();
-        // SAFETY: Closure captures Rust Rc and contains no Boa GC traceable types.
-        let queue_microtask_fn = unsafe {
-            NativeFunction::from_closure(move |_this, args, _context| {
-                if let Some(arg) = args.get(0) {
-                    if let Some(_callable) = arg.as_object() {
-                        el_clone.borrow_mut().queue_microtask(move |_runtime| {
-                            Ok(())
-                        });
-                    }
+        // 2. Install queueMicrotask host function using decoupled TaskQueueHandle (no reentrancy panic)
+        let q_clone = self.queue_handle.clone();
+        runtime.register_global_function(
+            "__tulpar_queue_microtask",
+            Box::new(move |args| {
+                if let Some(JsValue::Object(func_handle)) = args.get(0) {
+                    let handle = *func_handle;
+                    q_clone.queue_microtask(move |rt| {
+                        rt.call_function(handle, None, &[])?;
+                        Ok(())
+                    });
                 }
-                Ok(BoaJsValue::undefined())
-            })
-        };
-        global
-            .set(
-                js_string!("queueMicrotask"),
-                BoaJsValue::from(FunctionObjectBuilder::new(context.realm(), queue_microtask_fn).build()),
-                false,
-                context,
-            )
-            .map_err(|e| JsError::new("BindingError", e.to_string()))?;
+                Ok(JsValue::Undefined)
+            }),
+        )?;
 
-        // 4. Install setTimeout(fn, delay) & clearTimeout(id)
-        let timers_clone = self.timers.clone();
-        // SAFETY: Closure captures Rust Rc and contains no Boa GC traceable types.
-        let set_timeout_fn = unsafe {
-            NativeFunction::from_closure(move |_this, args, _context| {
-                let delay_ms = args
-                    .get(1)
-                    .and_then(|v| v.as_number())
-                    .unwrap_or(0.0)
-                    .max(0.0) as u64;
+        // 3. Install setTimeout & clearTimeout host functions
+        let timers_timeout = self.timers.clone();
+        runtime.register_global_function(
+            "__tulpar_set_timeout",
+            Box::new(move |args| {
+                let func_handle = match args.get(0) {
+                    Some(JsValue::Object(h)) => *h,
+                    _ => return Ok(JsValue::Number(0.0)),
+                };
 
-                let timer_id = timers_clone.borrow_mut().set_timeout(delay_ms, move |_runtime| {
+                let delay_ms = match args.get(1) {
+                    Some(v) => WebIdl::to_number(v).unwrap_or(0.0).max(0.0) as u64,
+                    None => 0,
+                };
+
+                let timer_id = timers_timeout.borrow_mut().set_timeout(delay_ms, move |rt| {
+                    rt.call_function(func_handle, None, &[])?;
                     Ok(())
                 });
 
-                Ok(BoaJsValue::from(timer_id as f64))
-            })
-        };
-        global
-            .set(
-                js_string!("setTimeout"),
-                BoaJsValue::from(FunctionObjectBuilder::new(context.realm(), set_timeout_fn).build()),
-                false,
-                context,
-            )
-            .map_err(|e| JsError::new("BindingError", e.to_string()))?;
+                Ok(JsValue::Number(timer_id as f64))
+            }),
+        )?;
 
-        let timers_for_clear = self.timers.clone();
-        // SAFETY: Closure captures Rust Rc and contains no Boa GC traceable types.
-        let clear_timeout_fn = unsafe {
-            NativeFunction::from_closure(move |_this, args, _context| {
-                let id = args.get(0).and_then(|v| v.as_number()).unwrap_or(0.0) as u64;
-                let cleared = timers_for_clear.borrow_mut().clear_timeout(id);
-                Ok(BoaJsValue::from(cleared))
-            })
-        };
-        global
-            .set(
-                js_string!("clearTimeout"),
-                BoaJsValue::from(FunctionObjectBuilder::new(context.realm(), clear_timeout_fn).build()),
-                false,
-                context,
-            )
-            .map_err(|e| JsError::new("BindingError", e.to_string()))?;
+        let timers_clear = self.timers.clone();
+        runtime.register_global_function(
+            "__tulpar_clear_timeout",
+            Box::new(move |args| {
+                let id = match args.get(0) {
+                    Some(v) => WebIdl::to_number(v).unwrap_or(0.0) as u64,
+                    None => 0,
+                };
+                let cleared = timers_clear.borrow_mut().clear_timeout(id);
+                Ok(JsValue::Boolean(cleared))
+            }),
+        )?;
 
-        // 5. Install document Host Object
-        let document_obj = self.create_document_object(context)?;
-        global
-            .set(js_string!("document"), BoaJsValue::from(document_obj), false, context)
-            .map_err(|e| JsError::new("BindingError", e.to_string()))?;
-
-        // 6. Install Event & CustomEvent constructors
-        self.install_event_constructors(context)?;
-
-        Ok(())
-    }
-
-    fn create_document_object(&self, context: &mut Context) -> Result<JsObject, JsError> {
-        let doc_obj = JsObject::with_null_proto();
-
-        // document.title getter & setter
-        let tree_for_title_get = self.tree.clone();
-        let title_getter = unsafe {
-            NativeFunction::from_closure(move |_this, _args, _context| {
-                let tree = tree_for_title_get.borrow();
+        // 4. Install document host functions
+        let tree_title_get = self.tree.clone();
+        runtime.register_global_function(
+            "__tulpar_doc_get_title",
+            Box::new(move |_args| {
+                let tree = tree_title_get.borrow();
                 let title = find_title_in_tree(&tree).unwrap_or_default();
-                Ok(BoaJsValue::from(js_string!(title.as_str())))
-            })
-        };
+                Ok(JsValue::String(title))
+            }),
+        )?;
 
-        let tree_for_title_set = self.tree.clone();
-        let title_setter = unsafe {
-            NativeFunction::from_closure(move |_this, args, _context| {
-                let new_title = args
-                    .get(0)
-                    .and_then(|v| v.as_string())
-                    .map(|s| s.to_std_string_escaped())
-                    .unwrap_or_default();
-                set_title_in_tree(&mut tree_for_title_set.borrow_mut(), &new_title);
-                Ok(BoaJsValue::undefined())
-            })
-        };
-
-        let title_desc = PropertyDescriptor::builder()
-            .get(FunctionObjectBuilder::new(context.realm(), title_getter).build())
-            .set(FunctionObjectBuilder::new(context.realm(), title_setter).build())
-            .configurable(true)
-            .enumerable(true)
-            .build();
-
-        doc_obj
-            .define_property_or_throw(js_string!("title"), title_desc, context)
-            .map_err(|e| JsError::new("BindingError", e.to_string()))?;
-
-        // document.getElementById(id)
-        let tree_for_get_elem = self.tree.clone();
-        let bridge_self = self.clone_bridge();
-        let get_elem_by_id_fn = unsafe {
-            NativeFunction::from_closure(move |_this, args, context| {
-                let target_id = match args.get(0).and_then(|v| v.as_string()) {
-                    Some(s) => s.to_std_string_escaped(),
-                    None => return Ok(BoaJsValue::null()),
+        let tree_title_set = self.tree.clone();
+        runtime.register_global_function(
+            "__tulpar_doc_set_title",
+            Box::new(move |args| {
+                let new_title = match args.get(0) {
+                    Some(v) => WebIdl::to_string(v),
+                    None => String::new(),
                 };
+                set_title_in_tree(&mut tree_title_set.borrow_mut(), &new_title);
+                Ok(JsValue::Undefined)
+            }),
+        )?;
 
-                let found_id = {
-                    let tree = tree_for_get_elem.borrow();
-                    find_element_by_id(&tree, &target_id)
+        let tree_get_elem = self.tree.clone();
+        runtime.register_global_function(
+            "__tulpar_doc_get_element_by_id",
+            Box::new(move |args| {
+                let id = match args.get(0) {
+                    Some(v) => WebIdl::to_string(v),
+                    None => return Ok(JsValue::Null),
                 };
-
-                match found_id {
-                    Some(node_id) => {
-                        let elem_obj = bridge_self.wrap_element(node_id, context)?;
-                        Ok(BoaJsValue::from(elem_obj))
-                    }
-                    None => Ok(BoaJsValue::null()),
+                let tree = tree_get_elem.borrow();
+                match find_element_by_id(&tree, &id) {
+                    Some(nid) => Ok(JsValue::Number(nid.as_u64() as f64)),
+                    None => Ok(JsValue::Null),
                 }
-            })
-        };
+            }),
+        )?;
 
-        doc_obj
-            .set(
-                js_string!("getElementById"),
-                BoaJsValue::from(FunctionObjectBuilder::new(context.realm(), get_elem_by_id_fn).build()),
-                false,
-                context,
-            )
-            .map_err(|e| JsError::new("BindingError", e.to_string()))?;
-
-        // document.createElement(tagName)
-        let tree_for_create = self.tree.clone();
-        let bridge_for_create = self.clone_bridge();
-        let create_element_fn = unsafe {
-            NativeFunction::from_closure(move |_this, args, context| {
-                let tag = match args.get(0).and_then(|v| v.as_string()) {
-                    Some(s) => s.to_std_string_escaped(),
-                    None => return Ok(BoaJsValue::null()),
+        let tree_create_elem = self.tree.clone();
+        runtime.register_global_function(
+            "__tulpar_doc_create_element",
+            Box::new(move |args| {
+                let tag = match args.get(0) {
+                    Some(v) => WebIdl::to_string(v).to_lowercase(),
+                    None => "div".to_string(),
                 };
-
-                let node_id = tree_for_create
+                let nid = tree_create_elem
                     .borrow_mut()
-                    .create_element(tag.to_lowercase(), Namespace::Html);
+                    .create_element(tag, Namespace::Html);
+                Ok(JsValue::Number(nid.as_u64() as f64))
+            }),
+        )?;
 
-                let elem_obj = bridge_for_create.wrap_element(node_id, context)?;
-                Ok(BoaJsValue::from(elem_obj))
-            })
-        };
+        let tree_create_text = self.tree.clone();
+        runtime.register_global_function(
+            "__tulpar_doc_create_text_node",
+            Box::new(move |args| {
+                let text = match args.get(0) {
+                    Some(v) => WebIdl::to_string(v),
+                    None => String::new(),
+                };
+                let nid = tree_create_text.borrow_mut().create_text(text);
+                Ok(JsValue::Number(nid.as_u64() as f64))
+            }),
+        )?;
 
-        doc_obj
-            .set(
-                js_string!("createElement"),
-                BoaJsValue::from(FunctionObjectBuilder::new(context.realm(), create_element_fn).build()),
-                false,
-                context,
-            )
-            .map_err(|e| JsError::new("BindingError", e.to_string()))?;
-
-        // document.createTextNode(text)
-        let tree_for_create_text = self.tree.clone();
-        let bridge_for_text = self.clone_bridge();
-        let create_text_fn = unsafe {
-            NativeFunction::from_closure(move |_this, args, context| {
-                let text = args
-                    .get(0)
-                    .and_then(|v| v.as_string())
-                    .map(|s| s.to_std_string_escaped())
-                    .unwrap_or_default();
-
-                let node_id = tree_for_create_text.borrow_mut().create_text(text);
-                let text_obj = bridge_for_text.wrap_element(node_id, context)?;
-                Ok(BoaJsValue::from(text_obj))
-            })
-        };
-
-        doc_obj
-            .set(
-                js_string!("createTextNode"),
-                BoaJsValue::from(FunctionObjectBuilder::new(context.realm(), create_text_fn).build()),
-                false,
-                context,
-            )
-            .map_err(|e| JsError::new("BindingError", e.to_string()))?;
-
-        // document.body getter
-        let tree_for_body = self.tree.clone();
-        let bridge_for_body = self.clone_bridge();
-        let body_getter = unsafe {
-            NativeFunction::from_closure(move |_this, _args, context| {
-                let tree = tree_for_body.borrow();
-                let body_id = find_element_by_tag(&tree, "body");
-                match body_id {
-                    Some(id) => {
-                        let obj = bridge_for_body.wrap_element(id, context)?;
-                        Ok(BoaJsValue::from(obj))
-                    }
-                    None => Ok(BoaJsValue::null()),
+        let tree_body = self.tree.clone();
+        runtime.register_global_function(
+            "__tulpar_doc_get_body",
+            Box::new(move |_args| {
+                let tree = tree_body.borrow();
+                match find_element_by_tag(&tree, "body") {
+                    Some(nid) => Ok(JsValue::Number(nid.as_u64() as f64)),
+                    None => Ok(JsValue::Null),
                 }
-            })
-        };
+            }),
+        )?;
 
-        let body_desc = PropertyDescriptor::builder()
-            .get(FunctionObjectBuilder::new(context.realm(), body_getter).build())
-            .configurable(true)
-            .enumerable(true)
-            .build();
+        let tree_head = self.tree.clone();
+        runtime.register_global_function(
+            "__tulpar_doc_get_head",
+            Box::new(move |_args| {
+                let tree = tree_head.borrow();
+                match find_element_by_tag(&tree, "head") {
+                    Some(nid) => Ok(JsValue::Number(nid.as_u64() as f64)),
+                    None => Ok(JsValue::Null),
+                }
+            }),
+        )?;
 
-        doc_obj
-            .define_property_or_throw(js_string!("body"), body_desc, context)
-            .map_err(|e| JsError::new("BindingError", e.to_string()))?;
+        let tree_doc_elem = self.tree.clone();
+        runtime.register_global_function(
+            "__tulpar_doc_get_document_element",
+            Box::new(move |_args| {
+                let tree = tree_doc_elem.borrow();
+                match find_element_by_tag(&tree, "html") {
+                    Some(nid) => Ok(JsValue::Number(nid.as_u64() as f64)),
+                    None => Ok(JsValue::Null),
+                }
+            }),
+        )?;
 
-        Ok(doc_obj)
-    }
+        let tree_qs = self.tree.clone();
+        runtime.register_global_function(
+            "__tulpar_doc_query_selector",
+            Box::new(move |args| {
+                let sel = match args.get(0) {
+                    Some(v) => WebIdl::to_string(v),
+                    None => return Ok(JsValue::Null),
+                };
+                let tree = tree_qs.borrow();
+                match query_selector_single(&tree, tree.document_id(), &sel) {
+                    Some(nid) => Ok(JsValue::Number(nid.as_u64() as f64)),
+                    None => Ok(JsValue::Null),
+                }
+            }),
+        )?;
 
-    /// Wraps a DocumentTree node into a JavaScript Element Host Object with standard DOM properties/methods.
-    pub fn wrap_element(&self, node_id: NodeId, context: &mut Context) -> JsResult<JsObject> {
-        let elem_obj = JsObject::with_null_proto();
-        let raw_id = node_id.as_u64();
-
-        // 1. Internal node_id property
-        elem_obj
-            .set(js_string!("__nodeId"), BoaJsValue::from(raw_id as f64), false, context)?;
-
-        // 2. tagName getter
-        let tree_for_tag = self.tree.clone();
-        let tag_getter = unsafe {
-            NativeFunction::from_closure(move |_this, _args, _context| {
-                let tree = tree_for_tag.borrow();
+        // 5. Install element host functions
+        let tree_tag = self.tree.clone();
+        runtime.register_global_function(
+            "__tulpar_elem_get_tag",
+            Box::new(move |args| {
+                let raw_id = args.get(0).and_then(|v| v.as_number()).unwrap_or(0.0) as u64;
+                let tree = tree_tag.borrow();
                 let tag = tree
                     .get(NodeId::new(raw_id))
                     .and_then(|n| n.data.as_element())
                     .map(|e| e.tag_name.to_uppercase())
                     .unwrap_or_default();
-                Ok(BoaJsValue::from(js_string!(tag.as_str())))
-            })
-        };
-        elem_obj
-            .define_property_or_throw(
-                js_string!("tagName"),
-                PropertyDescriptor::builder()
-                    .get(FunctionObjectBuilder::new(context.realm(), tag_getter).build())
-                    .configurable(true)
-                    .enumerable(true)
-                    .build(),
-                context,
-            )?;
+                Ok(JsValue::String(tag))
+            }),
+        )?;
 
-        // 3. id getter & setter
-        let tree_for_id_get = self.tree.clone();
-        let id_getter = unsafe {
-            NativeFunction::from_closure(move |_this, _args, _context| {
-                let tree = tree_for_id_get.borrow();
+        let tree_id_get = self.tree.clone();
+        runtime.register_global_function(
+            "__tulpar_elem_get_id",
+            Box::new(move |args| {
+                let raw_id = args.get(0).and_then(|v| v.as_number()).unwrap_or(0.0) as u64;
+                let tree = tree_id_get.borrow();
                 let id_val = tree
                     .get(NodeId::new(raw_id))
                     .and_then(|n| n.data.as_element())
                     .and_then(|e| e.get_attribute("id"))
                     .unwrap_or_default();
-                Ok(BoaJsValue::from(js_string!(id_val)))
-            })
-        };
+                Ok(JsValue::String(id_val.to_string()))
+            }),
+        )?;
 
-        let tree_for_id_set = self.tree.clone();
-        let id_setter = unsafe {
-            NativeFunction::from_closure(move |_this, args, _context| {
-                let new_id = args
-                    .get(0)
-                    .and_then(|v| v.as_string())
-                    .map(|s| s.to_std_string_escaped())
-                    .unwrap_or_default();
-                let mut tree = tree_for_id_set.borrow_mut();
+        let tree_id_set = self.tree.clone();
+        runtime.register_global_function(
+            "__tulpar_elem_set_id",
+            Box::new(move |args| {
+                let raw_id = args.get(0).and_then(|v| v.as_number()).unwrap_or(0.0) as u64;
+                let new_id = args.get(1).map(WebIdl::to_string).unwrap_or_default();
+                let mut tree = tree_id_set.borrow_mut();
                 if let Some(elem) = tree.get_mut(NodeId::new(raw_id)).and_then(|n| n.data.as_element_mut()) {
                     elem.set_attribute("id", new_id);
                 }
-                Ok(BoaJsValue::undefined())
-            })
-        };
+                Ok(JsValue::Undefined)
+            }),
+        )?;
 
-        elem_obj
-            .define_property_or_throw(
-                js_string!("id"),
-                PropertyDescriptor::builder()
-                    .get(FunctionObjectBuilder::new(context.realm(), id_getter).build())
-                    .set(FunctionObjectBuilder::new(context.realm(), id_setter).build())
-                    .configurable(true)
-                    .enumerable(true)
-                    .build(),
-                context,
-            )?;
-
-        // 4. className getter & setter
-        let tree_for_cls_get = self.tree.clone();
-        let cls_getter = unsafe {
-            NativeFunction::from_closure(move |_this, _args, _context| {
-                let tree = tree_for_cls_get.borrow();
+        let tree_cls_get = self.tree.clone();
+        runtime.register_global_function(
+            "__tulpar_elem_get_class",
+            Box::new(move |args| {
+                let raw_id = args.get(0).and_then(|v| v.as_number()).unwrap_or(0.0) as u64;
+                let tree = tree_cls_get.borrow();
                 let cls_val = tree
                     .get(NodeId::new(raw_id))
                     .and_then(|n| n.data.as_element())
                     .and_then(|e| e.get_attribute("class"))
                     .unwrap_or_default();
-                Ok(BoaJsValue::from(js_string!(cls_val)))
-            })
-        };
+                Ok(JsValue::String(cls_val.to_string()))
+            }),
+        )?;
 
-        let tree_for_cls_set = self.tree.clone();
-        let cls_setter = unsafe {
-            NativeFunction::from_closure(move |_this, args, _context| {
-                let new_cls = args
-                    .get(0)
-                    .and_then(|v| v.as_string())
-                    .map(|s| s.to_std_string_escaped())
-                    .unwrap_or_default();
-                let mut tree = tree_for_cls_set.borrow_mut();
+        let tree_cls_set = self.tree.clone();
+        runtime.register_global_function(
+            "__tulpar_elem_set_class",
+            Box::new(move |args| {
+                let raw_id = args.get(0).and_then(|v| v.as_number()).unwrap_or(0.0) as u64;
+                let new_cls = args.get(1).map(WebIdl::to_string).unwrap_or_default();
+                let mut tree = tree_cls_set.borrow_mut();
                 if let Some(elem) = tree.get_mut(NodeId::new(raw_id)).and_then(|n| n.data.as_element_mut()) {
                     elem.set_attribute("class", new_cls);
                 }
-                Ok(BoaJsValue::undefined())
-            })
-        };
+                Ok(JsValue::Undefined)
+            }),
+        )?;
 
-        elem_obj
-            .define_property_or_throw(
-                js_string!("className"),
-                PropertyDescriptor::builder()
-                    .get(FunctionObjectBuilder::new(context.realm(), cls_getter).build())
-                    .set(FunctionObjectBuilder::new(context.realm(), cls_setter).build())
-                    .configurable(true)
-                    .enumerable(true)
-                    .build(),
-                context,
-            )?;
-
-        // 5. getAttribute(name)
-        let tree_for_getattr = self.tree.clone();
-        let get_attr_fn = unsafe {
-            NativeFunction::from_closure(move |_this, args, _context| {
-                let name = match args.get(0).and_then(|v| v.as_string()) {
-                    Some(s) => s.to_std_string_escaped(),
-                    None => return Ok(BoaJsValue::null()),
+        let tree_getattr = self.tree.clone();
+        runtime.register_global_function(
+            "__tulpar_elem_get_attr",
+            Box::new(move |args| {
+                let raw_id = args.get(0).and_then(|v| v.as_number()).unwrap_or(0.0) as u64;
+                let name = match args.get(1) {
+                    Some(v) => WebIdl::to_string(v),
+                    None => return Ok(JsValue::Null),
                 };
-                let tree = tree_for_getattr.borrow();
+                let tree = tree_getattr.borrow();
                 let val = tree
                     .get(NodeId::new(raw_id))
                     .and_then(|n| n.data.as_element())
                     .and_then(|e| e.get_attribute(&name));
                 match val {
-                    Some(s) => Ok(BoaJsValue::from(js_string!(s))),
-                    None => Ok(BoaJsValue::null()),
+                    Some(s) => Ok(JsValue::String(s.to_string())),
+                    None => Ok(JsValue::Null),
                 }
-            })
-        };
-        elem_obj
-            .set(
-                js_string!("getAttribute"),
-                BoaJsValue::from(FunctionObjectBuilder::new(context.realm(), get_attr_fn).build()),
-                false,
-                context,
-            )?;
+            }),
+        )?;
 
-        // 6. setAttribute(name, value)
-        let tree_for_setattr = self.tree.clone();
-        let set_attr_fn = unsafe {
-            NativeFunction::from_closure(move |_this, args, _context| {
-                let name = match args.get(0).and_then(|v| v.as_string()) {
-                    Some(s) => s.to_std_string_escaped(),
-                    None => return Ok(BoaJsValue::undefined()),
+        let tree_setattr = self.tree.clone();
+        runtime.register_global_function(
+            "__tulpar_elem_set_attr",
+            Box::new(move |args| {
+                let raw_id = args.get(0).and_then(|v| v.as_number()).unwrap_or(0.0) as u64;
+                let name = match args.get(1) {
+                    Some(v) => WebIdl::to_string(v),
+                    None => return Ok(JsValue::Undefined),
                 };
-                let val = args
-                    .get(1)
-                    .and_then(|v| v.as_string())
-                    .map(|s| s.to_std_string_escaped())
-                    .unwrap_or_default();
-                let mut tree = tree_for_setattr.borrow_mut();
+                let val = match args.get(2) {
+                    Some(v) => WebIdl::to_string(v),
+                    None => String::new(),
+                };
+                let mut tree = tree_setattr.borrow_mut();
                 if let Some(elem) = tree.get_mut(NodeId::new(raw_id)).and_then(|n| n.data.as_element_mut()) {
                     elem.set_attribute(name, val);
                 }
-                Ok(BoaJsValue::undefined())
-            })
-        };
-        elem_obj
-            .set(
-                js_string!("setAttribute"),
-                BoaJsValue::from(FunctionObjectBuilder::new(context.realm(), set_attr_fn).build()),
-                false,
-                context,
-            )?;
+                Ok(JsValue::Undefined)
+            }),
+        )?;
 
-        // 7. removeAttribute(name)
-        let tree_for_remattr = self.tree.clone();
-        let rem_attr_fn = unsafe {
-            NativeFunction::from_closure(move |_this, args, _context| {
-                let name = match args.get(0).and_then(|v| v.as_string()) {
-                    Some(s) => s.to_std_string_escaped(),
-                    None => return Ok(BoaJsValue::undefined()),
+        let tree_remattr = self.tree.clone();
+        runtime.register_global_function(
+            "__tulpar_elem_rem_attr",
+            Box::new(move |args| {
+                let raw_id = args.get(0).and_then(|v| v.as_number()).unwrap_or(0.0) as u64;
+                let name = match args.get(1) {
+                    Some(v) => WebIdl::to_string(v),
+                    None => return Ok(JsValue::Undefined),
                 };
-                let mut tree = tree_for_remattr.borrow_mut();
+                let mut tree = tree_remattr.borrow_mut();
                 if let Some(elem) = tree.get_mut(NodeId::new(raw_id)).and_then(|n| n.data.as_element_mut()) {
                     elem.remove_attribute(&name);
                 }
-                Ok(BoaJsValue::undefined())
-            })
-        };
-        elem_obj
-            .set(
-                js_string!("removeAttribute"),
-                BoaJsValue::from(FunctionObjectBuilder::new(context.realm(), rem_attr_fn).build()),
-                false,
-                context,
-            )?;
+                Ok(JsValue::Undefined)
+            }),
+        )?;
 
-        // 8. appendChild(child)
-        let tree_for_append = self.tree.clone();
-        let append_child_fn = unsafe {
-            NativeFunction::from_closure(move |_this, args, context| {
-                let child_obj = match args.get(0).and_then(|v| v.as_object()) {
-                    Some(o) => o,
-                    None => return Err(boa_engine::JsError::from_opaque(BoaJsValue::from(js_string!("TypeError: appendChild parameter 1 is not an object")))),
+        let tree_hasattr = self.tree.clone();
+        runtime.register_global_function(
+            "__tulpar_elem_has_attr",
+            Box::new(move |args| {
+                let raw_id = args.get(0).and_then(|v| v.as_number()).unwrap_or(0.0) as u64;
+                let name = match args.get(1) {
+                    Some(v) => WebIdl::to_string(v),
+                    None => return Ok(JsValue::Boolean(false)),
                 };
+                let tree = tree_hasattr.borrow();
+                let has = tree
+                    .get(NodeId::new(raw_id))
+                    .and_then(|n| n.data.as_element())
+                    .map(|e| e.get_attribute(&name).is_some())
+                    .unwrap_or(false);
+                Ok(JsValue::Boolean(has))
+            }),
+        )?;
 
-                let child_id_num = child_obj
-                    .get(js_string!("__nodeId"), context)
-                    .ok()
-                    .and_then(|v| v.as_number())
-                    .unwrap_or(f64::NAN);
+        let tree_append = self.tree.clone();
+        runtime.register_global_function(
+            "__tulpar_elem_append_child",
+            Box::new(move |args| {
+                let raw_parent = args.get(0).and_then(|v| v.as_number()).unwrap_or(0.0) as u64;
+                let raw_child = args.get(1).and_then(|v| v.as_number()).unwrap_or(0.0) as u64;
+                let parent_id = NodeId::new(raw_parent);
+                let child_id = NodeId::new(raw_child);
 
-                if child_id_num.is_nan() {
-                    return Err(boa_engine::JsError::from_opaque(BoaJsValue::from(js_string!("TypeError: Node to be appended is not a valid DOM Node"))));
-                }
-
-                let child_id = NodeId::new(child_id_num as u64);
-                let parent_id = NodeId::new(raw_id);
-
-                tree_for_append
+                tree_append
                     .borrow_mut()
                     .append_child(parent_id, child_id)
-                    .map_err(|e| boa_engine::JsError::from_opaque(BoaJsValue::from(js_string!(e.to_string()))))?;
+                    .map_err(|e| JsError::new("HierarchyRequestError", e.to_string()))?;
 
-                Ok(BoaJsValue::from(child_obj.clone()))
-            })
-        };
-        elem_obj
-            .set(
-                js_string!("appendChild"),
-                BoaJsValue::from(FunctionObjectBuilder::new(context.realm(), append_child_fn).build()),
-                false,
-                context,
-            )?;
+                Ok(JsValue::Undefined)
+            }),
+        )?;
 
-        // 9. removeChild(child)
-        let tree_for_remove = self.tree.clone();
-        let remove_child_fn = unsafe {
-            NativeFunction::from_closure(move |_this, args, context| {
-                let child_obj = match args.get(0).and_then(|v| v.as_object()) {
-                    Some(o) => o,
-                    None => return Err(boa_engine::JsError::from_opaque(BoaJsValue::from(js_string!("TypeError: removeChild parameter 1 is not an object")))),
-                };
+        // removeChild returning status message for clean WebIDL exception mapping
+        let tree_remove = self.tree.clone();
+        runtime.register_global_function(
+            "__tulpar_elem_remove_child",
+            Box::new(move |args| {
+                let raw_parent = args.get(0).and_then(|v| v.as_number()).unwrap_or(0.0) as u64;
+                let raw_child = args.get(1).and_then(|v| v.as_number()).unwrap_or(0.0) as u64;
+                let parent_id = NodeId::new(raw_parent);
+                let child_id = NodeId::new(raw_child);
 
-                let child_id_num = child_obj
-                    .get(js_string!("__nodeId"), context)
-                    .ok()
-                    .and_then(|v| v.as_number())
-                    .unwrap_or(f64::NAN);
-
-                if child_id_num.is_nan() {
-                    return Err(boa_engine::JsError::from_opaque(BoaJsValue::from(js_string!("TypeError: Node to be removed is not a valid DOM Node"))));
+                let current_parent = tree_remove.borrow().get(child_id).and_then(|n| n.parent);
+                if current_parent != Some(parent_id) {
+                    return Ok(JsValue::String(
+                        "NotFoundError: The node to be removed is not a child of this node.".to_string(),
+                    ));
                 }
 
-                let child_id = NodeId::new(child_id_num as u64);
-                tree_for_remove
-                    .borrow_mut()
-                    .detach(child_id)
-                    .map_err(|e| boa_engine::JsError::from_opaque(BoaJsValue::from(js_string!(e.to_string()))))?;
+                if let Err(e) = tree_remove.borrow_mut().detach(child_id) {
+                    return Ok(JsValue::String(format!("DOMException: {}", e)));
+                }
 
-                Ok(BoaJsValue::from(child_obj.clone()))
-            })
-        };
-        elem_obj
-            .set(
-                js_string!("removeChild"),
-                BoaJsValue::from(FunctionObjectBuilder::new(context.realm(), remove_child_fn).build()),
-                false,
-                context,
-            )?;
+                Ok(JsValue::Null)
+            }),
+        )?;
 
-        // 10. textContent getter & setter
-        let tree_for_tc_get = self.tree.clone();
-        let tc_getter = unsafe {
-            NativeFunction::from_closure(move |_this, _args, _context| {
-                let tree = tree_for_tc_get.borrow();
+        let tree_tc_get = self.tree.clone();
+        runtime.register_global_function(
+            "__tulpar_elem_get_tc",
+            Box::new(move |args| {
+                let raw_id = args.get(0).and_then(|v| v.as_number()).unwrap_or(0.0) as u64;
+                let tree = tree_tc_get.borrow();
                 let mut out = String::new();
                 collect_text_content(&tree, NodeId::new(raw_id), &mut out);
-                Ok(BoaJsValue::from(js_string!(out.as_str())))
-            })
-        };
+                Ok(JsValue::String(out))
+            }),
+        )?;
 
-        let tree_for_tc_set = self.tree.clone();
-        let tc_setter = unsafe {
-            NativeFunction::from_closure(move |_this, args, _context| {
-                let new_text = args
-                    .get(0)
-                    .and_then(|v| v.as_string())
-                    .map(|s| s.to_std_string_escaped())
-                    .unwrap_or_default();
-
-                let mut tree = tree_for_tc_set.borrow_mut();
+        let tree_tc_set = self.tree.clone();
+        runtime.register_global_function(
+            "__tulpar_elem_set_tc",
+            Box::new(move |args| {
+                let raw_id = args.get(0).and_then(|v| v.as_number()).unwrap_or(0.0) as u64;
+                let new_text = args.get(1).map(WebIdl::to_string).unwrap_or_default();
+                let mut tree = tree_tc_set.borrow_mut();
                 let parent_id = NodeId::new(raw_id);
 
-                // Detach all existing children
                 let mut child_ids = Vec::new();
                 let mut curr = tree.get(parent_id).and_then(|n| n.first_child);
                 while let Some(cid) = curr {
@@ -710,51 +536,35 @@ impl DomBridge {
                     let _ = tree.detach(cid);
                 }
 
-                // Append new text node if not empty
                 if !new_text.is_empty() {
                     let txt_id = tree.create_text(new_text);
                     let _ = tree.append_child(parent_id, txt_id);
                 }
 
-                Ok(BoaJsValue::undefined())
-            })
-        };
+                Ok(JsValue::Undefined)
+            }),
+        )?;
 
-        elem_obj
-            .define_property_or_throw(
-                js_string!("textContent"),
-                PropertyDescriptor::builder()
-                    .get(FunctionObjectBuilder::new(context.realm(), tc_getter).build())
-                    .set(FunctionObjectBuilder::new(context.realm(), tc_setter).build())
-                    .configurable(true)
-                    .enumerable(true)
-                    .build(),
-                context,
-            )?;
-
-        // 11. innerHTML getter & setter
-        let tree_for_ih_get = self.tree.clone();
-        let ih_getter = unsafe {
-            NativeFunction::from_closure(move |_this, _args, _context| {
-                let tree = tree_for_ih_get.borrow();
+        let tree_ih_get = self.tree.clone();
+        runtime.register_global_function(
+            "__tulpar_elem_get_ih",
+            Box::new(move |args| {
+                let raw_id = args.get(0).and_then(|v| v.as_number()).unwrap_or(0.0) as u64;
+                let tree = tree_ih_get.borrow();
                 let html = serialize_children_to_html(&tree, NodeId::new(raw_id));
-                Ok(BoaJsValue::from(js_string!(html.as_str())))
-            })
-        };
+                Ok(JsValue::String(html))
+            }),
+        )?;
 
-        let tree_for_ih_set = self.tree.clone();
-        let ih_setter = unsafe {
-            NativeFunction::from_closure(move |_this, args, _context| {
-                let html_str = args
-                    .get(0)
-                    .and_then(|v| v.as_string())
-                    .map(|s| s.to_std_string_escaped())
-                    .unwrap_or_default();
-
-                let mut tree = tree_for_ih_set.borrow_mut();
+        let tree_ih_set = self.tree.clone();
+        runtime.register_global_function(
+            "__tulpar_elem_set_ih",
+            Box::new(move |args| {
+                let raw_id = args.get(0).and_then(|v| v.as_number()).unwrap_or(0.0) as u64;
+                let html_str = args.get(1).map(WebIdl::to_string).unwrap_or_default();
+                let mut tree = tree_ih_set.borrow_mut();
                 let parent_id = NodeId::new(raw_id);
 
-                // Detach all existing children
                 let mut child_ids = Vec::new();
                 let mut curr = tree.get(parent_id).and_then(|n| n.first_child);
                 while let Some(cid) = curr {
@@ -765,184 +575,375 @@ impl DomBridge {
                     let _ = tree.detach(cid);
                 }
 
-                // Parse markup using tulpar_html parser and append parsed nodes
                 if !html_str.is_empty() {
                     let parsed_tree = tulpar_html::parser::HtmlParser::parse(&html_str);
                     copy_parsed_children(&parsed_tree, &mut tree, parent_id);
                 }
 
-                Ok(BoaJsValue::undefined())
-            })
-        };
+                Ok(JsValue::Undefined)
+            }),
+        )?;
 
-        elem_obj
-            .define_property_or_throw(
-                js_string!("innerHTML"),
-                PropertyDescriptor::builder()
-                    .get(FunctionObjectBuilder::new(context.realm(), ih_getter).build())
-                    .set(FunctionObjectBuilder::new(context.realm(), ih_setter).build())
-                    .configurable(true)
-                    .enumerable(true)
-                    .build(),
-                context,
-            )?;
+        let tree_parent = self.tree.clone();
+        runtime.register_global_function(
+            "__tulpar_elem_get_parent",
+            Box::new(move |args| {
+                let raw_id = args.get(0).and_then(|v| v.as_number()).unwrap_or(0.0) as u64;
+                let tree = tree_parent.borrow();
+                match tree.get(NodeId::new(raw_id)).and_then(|n| n.parent) {
+                    Some(pid) if pid != tree.document_id() => Ok(JsValue::Number(pid.as_u64() as f64)),
+                    _ => Ok(JsValue::Null),
+                }
+            }),
+        )?;
 
-        // 12. EventTarget: addEventListener(type, listener) & dispatchEvent(event)
-        let listeners_for_add = self.listeners.clone();
-        let add_event_listener_fn = unsafe {
-            NativeFunction::from_closure(move |_this, args, _context| {
-                let ev_type = match args.get(0).and_then(|v| v.as_string()) {
-                    Some(s) => s.to_std_string_escaped(),
-                    None => return Ok(BoaJsValue::undefined()),
-                };
-                if let Some(listener) = args.get(1) {
-                    if listener.is_callable() {
-                        let mut list = listeners_for_add.borrow_mut();
-                        list.entry((raw_id, ev_type)).or_default().push(listener.clone());
+        let tree_fec = self.tree.clone();
+        runtime.register_global_function(
+            "__tulpar_elem_get_fec",
+            Box::new(move |args| {
+                let raw_id = args.get(0).and_then(|v| v.as_number()).unwrap_or(0.0) as u64;
+                let tree = tree_fec.borrow();
+                let mut curr = tree.get(NodeId::new(raw_id)).and_then(|n| n.first_child);
+                let mut found = None;
+                while let Some(cid) = curr {
+                    if let Some(n) = tree.get(cid) {
+                        if n.data.is_element() {
+                            found = Some(cid);
+                            break;
+                        }
+                        curr = n.next_sibling;
+                    } else {
+                        break;
                     }
                 }
-                Ok(BoaJsValue::undefined())
-            })
-        };
-        elem_obj
-            .set(
-                js_string!("addEventListener"),
-                BoaJsValue::from(FunctionObjectBuilder::new(context.realm(), add_event_listener_fn).build()),
-                false,
-                context,
-            )?;
+                match found {
+                    Some(cid) => Ok(JsValue::Number(cid.as_u64() as f64)),
+                    None => Ok(JsValue::Null),
+                }
+            }),
+        )?;
 
-        let listeners_for_dispatch = self.listeners.clone();
-        let dispatch_event_fn = unsafe {
-            NativeFunction::from_closure(move |this, args, context| {
-                let ev_obj = match args.get(0).and_then(|v| v.as_object()) {
-                    Some(o) => o,
-                    None => return Ok(BoaJsValue::from(false)),
+        // 6. Install EventTarget listener registration host functions
+        let listeners_add = self.listeners.clone();
+        runtime.register_global_function(
+            "__tulpar_add_event_listener",
+            Box::new(move |args| {
+                let raw_id = args.get(0).and_then(|v| v.as_number()).unwrap_or(0.0) as u64;
+                let ev_type = match args.get(1) {
+                    Some(v) => WebIdl::to_string(v),
+                    None => return Ok(JsValue::Undefined),
                 };
+                if let Some(JsValue::Object(cb_handle)) = args.get(2) {
+                    listeners_add
+                        .borrow_mut()
+                        .entry((raw_id, ev_type))
+                        .or_default()
+                        .push(*cb_handle);
+                }
+                Ok(JsValue::Undefined)
+            }),
+        )?;
 
-                let ev_type = ev_obj
-                    .get(js_string!("type"), context)
-                    .ok()
-                    .and_then(|v| v.as_string())
-                    .map(|s| s.to_std_string_escaped())
-                    .unwrap_or_default();
-
-                // Set target on event object
-                let _ = ev_obj.set(js_string!("target"), this.clone(), false, context);
-
-                let matching_listeners = {
-                    let list = listeners_for_dispatch.borrow();
-                    list.get(&(raw_id, ev_type)).cloned().unwrap_or_default()
+        let listeners_rem = self.listeners.clone();
+        runtime.register_global_function(
+            "__tulpar_remove_event_listener",
+            Box::new(move |args| {
+                let raw_id = args.get(0).and_then(|v| v.as_number()).unwrap_or(0.0) as u64;
+                let ev_type = match args.get(1) {
+                    Some(v) => WebIdl::to_string(v),
+                    None => return Ok(JsValue::Undefined),
                 };
-
-                for listener in matching_listeners {
-                    if let Some(callable) = listener.as_object() {
-                        let _ = callable.call(this, &[BoaJsValue::from(ev_obj.clone())], context);
+                if let Some(JsValue::Object(cb_handle)) = args.get(2) {
+                    if let Some(list) = listeners_rem.borrow_mut().get_mut(&(raw_id, ev_type)) {
+                        list.retain(|h| h != cb_handle);
                     }
                 }
+                Ok(JsValue::Undefined)
+            }),
+        )?;
 
-                let default_prevented = ev_obj
-                    .get(js_string!("defaultPrevented"), context)
-                    .ok()
-                    .and_then(|v| v.as_boolean())
-                    .unwrap_or(false);
+        // 7. Execute the ECMAScript DOM Environment Bootstrap Script
+        // This installs Event, CustomEvent, Node, Element, Element.prototype, wrapperCache, and document
+        let bootstrap_script = r#"
+            (function() {
+                // 1. Window alias
+                globalThis.window = globalThis;
 
-                Ok(BoaJsValue::from(!default_prevented))
-            })
-        };
-        elem_obj
-            .set(
-                js_string!("dispatchEvent"),
-                BoaJsValue::from(FunctionObjectBuilder::new(context.realm(), dispatch_event_fn).build()),
-                false,
-                context,
-            )?;
+                // 2. Console API
+                globalThis.console = {
+                    log: function() {
+                        var parts = [];
+                        for (var i = 0; i < arguments.length; i++) {
+                            parts.push(String(arguments[i]));
+                        }
+                        __tulpar_console_log.apply(null, parts);
+                    }
+                };
 
-        Ok(elem_obj)
-    }
+                // 3. Microtasks & Timers
+                globalThis.queueMicrotask = function(fn) {
+                    if (typeof fn !== 'function') {
+                        throw new TypeError("queueMicrotask: argument 1 is not a function");
+                    }
+                    __tulpar_queue_microtask(fn);
+                };
 
-    fn install_event_constructors(&self, context: &mut Context) -> Result<(), JsError> {
-        let global = context.global_object();
+                globalThis.setTimeout = function(fn, delay) {
+                    return __tulpar_set_timeout(fn, delay !== undefined ? Number(delay) : 0);
+                };
 
-        // CustomEvent / Event constructor
-        let custom_event_fn = NativeFunction::from_copy_closure(|this, args, context| {
-            let ev_type = args
-                .get(0)
-                .and_then(|v| v.as_string())
-                .map(|s| s.to_std_string_escaped())
-                .unwrap_or_default();
+                globalThis.clearTimeout = function(id) {
+                    return __tulpar_clear_timeout(Number(id));
+                };
 
-            let ev_obj = if let Some(obj) = this.as_object() {
-                obj.clone()
-            } else {
-                JsObject::with_null_proto()
-            };
+                // 4. Event & CustomEvent Constructors
+                globalThis.Event = function Event(type, options) {
+                    if (!(this instanceof Event)) {
+                        return new Event(type, options);
+                    }
+                    this.type = String(type);
+                    this.bubbles = Boolean(options && options.bubbles);
+                    this.cancelable = options && options.cancelable !== undefined ? Boolean(options.cancelable) : true;
+                    this.defaultPrevented = false;
+                    this.target = null;
+                    this.preventDefault = function() {
+                        if (this.cancelable) {
+                            this.defaultPrevented = true;
+                        }
+                    };
+                };
 
-            ev_obj.set(js_string!("type"), BoaJsValue::from(js_string!(ev_type.as_str())), false, context)?;
-            ev_obj.set(js_string!("defaultPrevented"), BoaJsValue::from(false), false, context)?;
-            ev_obj.set(js_string!("cancelable"), BoaJsValue::from(true), false, context)?;
+                globalThis.CustomEvent = function CustomEvent(type, options) {
+                    if (!(this instanceof CustomEvent)) {
+                        return new CustomEvent(type, options);
+                    }
+                    Event.call(this, type, options);
+                    this.detail = options && options.detail !== undefined ? options.detail : null;
+                };
+                Object.setPrototypeOf(CustomEvent.prototype, Event.prototype);
 
-            let prevent_default_fn = NativeFunction::from_copy_closure(|this, _args, context| {
-                if let Some(obj) = this.as_object() {
-                    let _ = obj.set(js_string!("defaultPrevented"), BoaJsValue::from(true), false, context);
+                // 5. DOM Prototypes & Wrapper Cache
+                function Node() {}
+                function Element() {}
+                Element.prototype = Object.create(Node.prototype);
+                Element.prototype.constructor = Element;
+
+                var wrapperCache = new Map();
+
+                function getOrMakeWrapper(nodeId) {
+                    if (nodeId === null || nodeId === undefined) return null;
+                    if (wrapperCache.has(nodeId)) {
+                        return wrapperCache.get(nodeId);
+                    }
+                    var w = Object.create(Element.prototype);
+                    w.__nodeId = nodeId;
+                    wrapperCache.set(nodeId, w);
+                    return w;
                 }
-                Ok(BoaJsValue::undefined())
-            });
-            ev_obj.set(
-                js_string!("preventDefault"),
-                BoaJsValue::from(FunctionObjectBuilder::new(context.realm(), prevent_default_fn).build()),
-                false,
-                context,
-            )?;
 
-            Ok(BoaJsValue::from(ev_obj))
-        });
+                Object.defineProperty(Element.prototype, "tagName", {
+                    get: function() { return __tulpar_elem_get_tag(this.__nodeId); },
+                    configurable: true,
+                    enumerable: true
+                });
 
-        global
-            .set(
-                js_string!("CustomEvent"),
-                BoaJsValue::from(
-                    FunctionObjectBuilder::new(context.realm(), custom_event_fn.clone())
-                        .constructor(true)
-                        .name(js_string!("CustomEvent"))
-                        .length(1)
-                        .build()
-                ),
-                false,
-                context,
-            )
-            .map_err(|e| JsError::new("BindingError", e.to_string()))?;
+                Object.defineProperty(Element.prototype, "id", {
+                    get: function() { return __tulpar_elem_get_id(this.__nodeId); },
+                    set: function(v) { __tulpar_elem_set_id(this.__nodeId, String(v)); },
+                    configurable: true,
+                    enumerable: true
+                });
 
-        global
-            .set(
-                js_string!("Event"),
-                BoaJsValue::from(
-                    FunctionObjectBuilder::new(context.realm(), custom_event_fn)
-                        .constructor(true)
-                        .name(js_string!("Event"))
-                        .length(1)
-                        .build()
-                ),
-                false,
-                context,
-            )
-            .map_err(|e| JsError::new("BindingError", e.to_string()))?;
+                Object.defineProperty(Element.prototype, "className", {
+                    get: function() { return __tulpar_elem_get_class(this.__nodeId); },
+                    set: function(v) { __tulpar_elem_set_class(this.__nodeId, String(v)); },
+                    configurable: true,
+                    enumerable: true
+                });
+
+                Element.prototype.getAttribute = function(name) {
+                    return __tulpar_elem_get_attr(this.__nodeId, String(name));
+                };
+
+                Element.prototype.setAttribute = function(name, val) {
+                    __tulpar_elem_set_attr(this.__nodeId, String(name), String(val));
+                };
+
+                Element.prototype.removeAttribute = function(name) {
+                    __tulpar_elem_rem_attr(this.__nodeId, String(name));
+                };
+
+                Element.prototype.hasAttribute = function(name) {
+                    return __tulpar_elem_has_attr(this.__nodeId, String(name));
+                };
+
+                Element.prototype.appendChild = function(child) {
+                    if (!child || typeof child !== 'object' || child.__nodeId === undefined) {
+                        throw new TypeError("appendChild: parameter 1 is not a Node");
+                    }
+                    __tulpar_elem_append_child(this.__nodeId, child.__nodeId);
+                    return child;
+                };
+
+                Element.prototype.removeChild = function(child) {
+                    if (!child || typeof child !== 'object' || child.__nodeId === undefined) {
+                        throw new TypeError("removeChild: parameter 1 is not a Node");
+                    }
+                    var err = __tulpar_elem_remove_child(this.__nodeId, child.__nodeId);
+                    if (err) {
+                        var parts = err.split(':');
+                        var errName = parts[0].trim();
+                        var errMsg = (parts[1] || "").trim();
+                        var e = new Error(errMsg);
+                        e.name = errName;
+                        throw e;
+                    }
+                    return child;
+                };
+
+                Object.defineProperty(Element.prototype, "textContent", {
+                    get: function() { return __tulpar_elem_get_tc(this.__nodeId); },
+                    set: function(v) { __tulpar_elem_set_tc(this.__nodeId, String(v)); },
+                    configurable: true,
+                    enumerable: true
+                });
+
+                Object.defineProperty(Element.prototype, "innerHTML", {
+                    get: function() { return __tulpar_elem_get_ih(this.__nodeId); },
+                    set: function(v) { __tulpar_elem_set_ih(this.__nodeId, String(v)); },
+                    configurable: true,
+                    enumerable: true
+                });
+
+                Object.defineProperty(Element.prototype, "parentNode", {
+                    get: function() {
+                        var pid = __tulpar_elem_get_parent(this.__nodeId);
+                        return getOrMakeWrapper(pid);
+                    },
+                    configurable: true,
+                    enumerable: true
+                });
+
+                Object.defineProperty(Element.prototype, "firstElementChild", {
+                    get: function() {
+                        var cid = __tulpar_elem_get_fec(this.__nodeId);
+                        return getOrMakeWrapper(cid);
+                    },
+                    configurable: true,
+                    enumerable: true
+                });
+
+                Element.prototype.addEventListener = function(type, listener) {
+                    if (typeof listener !== 'function') return;
+                    if (!this.__listeners) this.__listeners = {};
+                    if (!this.__listeners[type]) this.__listeners[type] = [];
+                    this.__listeners[type].push(listener);
+                    __tulpar_add_event_listener(this.__nodeId, String(type), listener);
+                };
+
+                Element.prototype.removeEventListener = function(type, listener) {
+                    if (this.__listeners && this.__listeners[type]) {
+                        var idx = this.__listeners[type].indexOf(listener);
+                        if (idx !== -1) {
+                            this.__listeners[type].splice(idx, 1);
+                        }
+                    }
+                    __tulpar_remove_event_listener(this.__nodeId, String(type), listener);
+                };
+
+                Element.prototype.dispatchEvent = function(event) {
+                    if (!event || typeof event !== 'object') return false;
+                    event.target = this;
+                    if (this.__listeners && this.__listeners[event.type]) {
+                        var cbs = this.__listeners[event.type].slice();
+                        for (var i = 0; i < cbs.length; i++) {
+                            try {
+                                cbs[i].call(this, event);
+                            } catch (e) {
+                                console.log("Event dispatch error: " + e);
+                            }
+                        }
+                    }
+                    return !event.defaultPrevented;
+                };
+
+                // 6. Document Host Object
+                function Document() {}
+                Document.prototype = Object.create(Node.prototype);
+                var doc = new Document();
+                doc.__nodeId = 0;
+
+                Object.defineProperty(doc, "title", {
+                    get: function() { return __tulpar_doc_get_title(); },
+                    set: function(v) { __tulpar_doc_set_title(String(v)); },
+                    configurable: true,
+                    enumerable: true
+                });
+
+                doc.getElementById = function(id) {
+                    var nid = __tulpar_doc_get_element_by_id(String(id));
+                    return getOrMakeWrapper(nid);
+                };
+
+                doc.createElement = function(tag) {
+                    var nid = __tulpar_doc_create_element(String(tag));
+                    return getOrMakeWrapper(nid);
+                };
+
+                doc.createTextNode = function(text) {
+                    var nid = __tulpar_doc_create_text_node(String(text));
+                    return getOrMakeWrapper(nid);
+                };
+
+                Object.defineProperty(doc, "body", {
+                    get: function() {
+                        var bid = __tulpar_doc_get_body();
+                        return getOrMakeWrapper(bid);
+                    },
+                    configurable: true,
+                    enumerable: true
+                });
+
+                Object.defineProperty(doc, "head", {
+                    get: function() {
+                        var hid = __tulpar_doc_get_head();
+                        return getOrMakeWrapper(hid);
+                    },
+                    configurable: true,
+                    enumerable: true
+                });
+
+                Object.defineProperty(doc, "documentElement", {
+                    get: function() {
+                        var did = __tulpar_doc_get_document_element();
+                        return getOrMakeWrapper(did);
+                    },
+                    configurable: true,
+                    enumerable: true
+                });
+
+                doc.querySelector = function(sel) {
+                    var nid = __tulpar_doc_query_selector(String(sel));
+                    return getOrMakeWrapper(nid);
+                };
+
+                doc.addEventListener = Element.prototype.addEventListener;
+                doc.removeEventListener = Element.prototype.removeEventListener;
+                doc.dispatchEvent = Element.prototype.dispatchEvent;
+
+                globalThis.Node = Node;
+                globalThis.Element = Element;
+                globalThis.document = doc;
+            })();
+        "#;
+
+        runtime.execute_script(bootstrap_script)?;
 
         Ok(())
     }
-
-    fn clone_bridge(&self) -> Self {
-        Self {
-            tree: self.tree.clone(),
-            event_loop: self.event_loop.clone(),
-            timers: self.timers.clone(),
-            console_logs: self.console_logs.clone(),
-            listeners: self.listeners.clone(),
-        }
-    }
 }
 
-// Helper DOM traversal functions
+// Helper DOM traversal & manipulation functions
 
 fn find_element_by_id(tree: &DocumentTree, id: &str) -> Option<NodeId> {
     let mut stack = vec![tree.document_id()];
@@ -970,6 +971,38 @@ fn find_element_by_tag(tree: &DocumentTree, tag: &str) -> Option<NodeId> {
             if let Some(elem) = node.data.as_element() {
                 if elem.tag_name.eq_ignore_ascii_case(tag) {
                     return Some(node_id);
+                }
+            }
+            let mut curr = node.first_child;
+            while let Some(cid) = curr {
+                stack.push(cid);
+                curr = tree.get(cid).and_then(|n| n.next_sibling);
+            }
+        }
+    }
+    None
+}
+
+fn query_selector_single(tree: &DocumentTree, root: NodeId, selector: &str) -> Option<NodeId> {
+    let sel = selector.trim();
+    if let Some(id) = sel.strip_prefix('#') {
+        find_element_by_id(tree, id)
+    } else if let Some(cls) = sel.strip_prefix('.') {
+        find_element_by_class(tree, root, cls)
+    } else {
+        find_element_by_tag(tree, sel)
+    }
+}
+
+fn find_element_by_class(tree: &DocumentTree, root: NodeId, cls: &str) -> Option<NodeId> {
+    let mut stack = vec![root];
+    while let Some(node_id) = stack.pop() {
+        if let Some(node) = tree.get(node_id) {
+            if let Some(elem) = node.data.as_element() {
+                if let Some(class_attr) = elem.get_attribute("class") {
+                    if class_attr.split_whitespace().any(|c| c == cls) {
+                        return Some(node_id);
+                    }
                 }
             }
             let mut curr = node.first_child;
@@ -1130,6 +1163,7 @@ mod tests {
         assert_eq!(WebIdl::to_number(&JsValue::Null).unwrap(), 0.0);
         assert_eq!(WebIdl::to_number(&JsValue::from(true)).unwrap(), 1.0);
         assert_eq!(WebIdl::to_number(&JsValue::from("  123.5  ")).unwrap(), 123.5);
+        assert!(WebIdl::to_number(&JsValue::from("abc")).unwrap().is_nan());
 
         assert!(!WebIdl::to_boolean(&JsValue::Null));
         assert!(!WebIdl::to_boolean(&JsValue::Undefined));

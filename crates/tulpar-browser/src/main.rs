@@ -153,8 +153,15 @@ fn main() {
                 Err(err) => eprintln!("=> Exception: {}", err),
             }
 
-            let steps = event_loop.borrow_mut().run_until_idle(&mut adapter).unwrap_or(0);
-            println!("Event loop ran {} turn(s) to idle.", steps);
+            let mut total_steps = event_loop.borrow_mut().run_until_idle(&mut adapter).unwrap_or(0);
+
+            // Connect timer scheduling: advance timer simulated time if timers were registered
+            if timers.borrow().active_timers_count() > 0 {
+                timers.borrow_mut().tick(1000, &mut event_loop.borrow_mut());
+                total_steps += event_loop.borrow_mut().run_until_idle(&mut adapter).unwrap_or(0);
+            }
+
+            println!("Event loop ran {} turn(s) to idle.", total_steps);
 
             let logs = bridge.console_logs();
             if !logs.is_empty() {

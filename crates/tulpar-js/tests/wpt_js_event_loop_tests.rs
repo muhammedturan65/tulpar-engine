@@ -36,6 +36,176 @@ fn test_wpt_microtask_checkpoint_order() {
 }
 
 #[test]
+fn test_wpt_queue_microtask_callback_execution() {
+    let html = "<html><body></body></html>";
+    let tree = Rc::new(RefCell::new(HtmlParser::parse(html)));
+    let event_loop = Rc::new(RefCell::new(EventLoop::new()));
+    let timers = Rc::new(RefCell::new(TimerManager::new()));
+
+    let bridge = DomBridge::new(tree.clone(), event_loop.clone(), timers.clone());
+    let mut adapter = BoaRuntimeAdapter::new();
+    bridge.install(&mut adapter).unwrap();
+
+    let script = r#"
+        console.log("start");
+        queueMicrotask(() => {
+            console.log("microtask executed");
+        });
+        console.log("end");
+    "#;
+
+    adapter.execute_script(script).unwrap();
+    event_loop.borrow_mut().run_until_idle(&mut adapter).unwrap();
+
+    let logs = bridge.console_logs();
+    assert_eq!(logs, vec!["start", "end", "microtask executed"]);
+}
+
+#[test]
+fn test_wpt_set_timeout_callback_execution() {
+    let html = "<html><body></body></html>";
+    let tree = Rc::new(RefCell::new(HtmlParser::parse(html)));
+    let event_loop = Rc::new(RefCell::new(EventLoop::new()));
+    let timers = Rc::new(RefCell::new(TimerManager::new()));
+
+    let bridge = DomBridge::new(tree.clone(), event_loop.clone(), timers.clone());
+    let mut adapter = BoaRuntimeAdapter::new();
+    bridge.install(&mut adapter).unwrap();
+
+    let script = r#"
+        setTimeout(() => {
+            console.log("timeout executed");
+        }, 50);
+    "#;
+
+    adapter.execute_script(script).unwrap();
+    assert_eq!(timers.borrow().active_timers_count(), 1);
+
+    // Tick 50ms to advance timer into event loop
+    timers.borrow_mut().tick(50, &mut event_loop.borrow_mut());
+    assert_eq!(timers.borrow().active_timers_count(), 0);
+
+    // Execute event loop task
+    event_loop.borrow_mut().run_until_idle(&mut adapter).unwrap();
+
+    let logs = bridge.console_logs();
+    assert_eq!(logs, vec!["timeout executed"]);
+}
+
+#[test]
+fn test_wpt_dom_wrapper_cache_and_identity() {
+    let html = "<html><body><div id=target><span>Child</span></div></body></html>";
+    let tree = Rc::new(RefCell::new(HtmlParser::parse(html)));
+    let event_loop = Rc::new(RefCell::new(EventLoop::new()));
+    let timers = Rc::new(RefCell::new(TimerManager::new()));
+
+    let bridge = DomBridge::new(tree.clone(), event_loop.clone(), timers.clone());
+    let mut adapter = BoaRuntimeAdapter::new();
+    bridge.install(&mut adapter).unwrap();
+
+    let script = r#"
+        const el1 = document.getElementById("target");
+        const el2 = document.getElementById("target");
+        console.log("identical=" + (el1 === el2));
+
+        el1.customProp = "TulparValue";
+        console.log("expando=" + el2.customProp);
+    "#;
+
+    adapter.execute_script(script).unwrap();
+    let logs = bridge.console_logs();
+    assert_eq!(logs, vec!["identical=true", "expando=TulparValue"]);
+}
+
+#[test]
+fn test_wpt_remove_child_parent_verification() {
+    let html = "<html><body><div id=p1><span id=c1></span></div><div id=p2></div></body></html>";
+    let tree = Rc::new(RefCell::new(HtmlParser::parse(html)));
+    let event_loop = Rc::new(RefCell::new(EventLoop::new()));
+    let timers = Rc::new(RefCell::new(TimerManager::new()));
+
+    let bridge = DomBridge::new(tree.clone(), event_loop.clone(), timers.clone());
+    let mut adapter = BoaRuntimeAdapter::new();
+    bridge.install(&mut adapter).unwrap();
+
+    let script = r#"
+        const p1 = document.getElementById("p1");
+        const p2 = document.getElementById("p2");
+        const c1 = document.getElementById("c1");
+
+        var thrown = false;
+        try {
+            p2.removeChild(c1);
+        } catch (e) {
+            thrown = true;
+            console.log("errorName=" + e.name);
+        }
+        console.log("thrown=" + thrown);
+    "#;
+
+    adapter.execute_script(script).unwrap();
+    let logs = bridge.console_logs();
+    assert_eq!(logs, vec!["errorName=NotFoundError", "thrown=true"]);
+}
+
+#[test]
+fn test_wpt_remove_event_listener() {
+    let html = "<html><body><button id=btn>Click</button></body></html>";
+    let tree = Rc::new(RefCell::new(HtmlParser::parse(html)));
+    let event_loop = Rc::new(RefCell::new(EventLoop::new()));
+    let timers = Rc::new(RefCell::new(TimerManager::new()));
+
+    let bridge = DomBridge::new(tree.clone(), event_loop.clone(), timers.clone());
+    let mut adapter = BoaRuntimeAdapter::new();
+    bridge.install(&mut adapter).unwrap();
+
+    let script = r#"
+        const btn = document.getElementById("btn");
+        var count = 0;
+        function handler() { count++; }
+
+        btn.addEventListener("click", handler);
+        btn.dispatchEvent(new Event("click"));
+        console.log("afterFirst=" + count);
+
+        btn.removeEventListener("click", handler);
+        btn.dispatchEvent(new Event("click"));
+        console.log("afterSecond=" + count);
+    "#;
+
+    adapter.execute_script(script).unwrap();
+    let logs = bridge.console_logs();
+    assert_eq!(logs, vec!["afterFirst=1", "afterSecond=1"]);
+}
+
+#[test]
+fn test_wpt_reentrant_event_loop_execution() {
+    let html = "<html><body></body></html>";
+    let tree = Rc::new(RefCell::new(HtmlParser::parse(html)));
+    let event_loop = Rc::new(RefCell::new(EventLoop::new()));
+    let timers = Rc::new(RefCell::new(TimerManager::new()));
+
+    let bridge = DomBridge::new(tree.clone(), event_loop.clone(), timers.clone());
+    let mut adapter = BoaRuntimeAdapter::new();
+    bridge.install(&mut adapter).unwrap();
+
+    let script = r#"
+        queueMicrotask(() => {
+            console.log("nested-microtask-1");
+            queueMicrotask(() => {
+                console.log("nested-microtask-2");
+            });
+        });
+    "#;
+
+    adapter.execute_script(script).unwrap();
+    event_loop.borrow_mut().run_until_idle(&mut adapter).unwrap();
+
+    let logs = bridge.console_logs();
+    assert_eq!(logs, vec!["nested-microtask-1", "nested-microtask-2"]);
+}
+
+#[test]
 fn test_wpt_dom_mutation_via_js() {
     let html = "<html><head><title>Old Title</title></head><body><p id=msg>Original</p></body></html>";
     let tree = Rc::new(RefCell::new(HtmlParser::parse(html)));
