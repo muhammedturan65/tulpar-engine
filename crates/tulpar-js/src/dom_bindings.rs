@@ -128,7 +128,9 @@ impl DomBridge {
             console_logs: Rc::new(RefCell::new(Vec::new())),
             listeners: Rc::new(RefCell::new(HashMap::new())),
             fetch_engine: Arc::new(FetchEngine::new()),
-            document_url: Rc::new(RefCell::new(TulparUrl::parse("https://tulpar.local/").unwrap())),
+            document_url: Rc::new(RefCell::new(
+                TulparUrl::parse("https://tulpar.local/").unwrap(),
+            )),
             storage_engine: Arc::new(StorageEngine::in_memory().unwrap()),
             permission_manager: Arc::new(Mutex::new(PermissionManager::new())),
             session_id,
@@ -156,7 +158,9 @@ impl DomBridge {
             console_logs: Rc::new(RefCell::new(Vec::new())),
             listeners: Rc::new(RefCell::new(HashMap::new())),
             fetch_engine,
-            document_url: Rc::new(RefCell::new(TulparUrl::parse("https://tulpar.local/").unwrap())),
+            document_url: Rc::new(RefCell::new(
+                TulparUrl::parse("https://tulpar.local/").unwrap(),
+            )),
             storage_engine: Arc::new(StorageEngine::in_memory().unwrap()),
             permission_manager: Arc::new(Mutex::new(PermissionManager::new())),
             session_id,
@@ -184,10 +188,7 @@ impl DomBridge {
         &self.session_id
     }
 
-    pub fn with_storage_engine(
-        mut self,
-        storage_engine: Arc<StorageEngine>,
-    ) -> Self {
+    pub fn with_storage_engine(mut self, storage_engine: Arc<StorageEngine>) -> Self {
         self.storage_engine = storage_engine;
         self
     }
@@ -258,10 +259,12 @@ impl DomBridge {
                     None => 0,
                 };
 
-                let timer_id = timers_timeout.borrow_mut().set_timeout(delay_ms, move |rt| {
-                    rt.call_function(func_handle, None, &[])?;
-                    Ok(())
-                });
+                let timer_id = timers_timeout
+                    .borrow_mut()
+                    .set_timeout(delay_ms, move |rt| {
+                        rt.call_function(func_handle, None, &[])?;
+                        Ok(())
+                    });
 
                 Ok(JsValue::Number(timer_id as f64))
             }),
@@ -438,7 +441,10 @@ impl DomBridge {
                 let raw_id = args.get(0).and_then(|v| v.as_number()).unwrap_or(0.0) as u64;
                 let new_id = args.get(1).map(WebIdl::to_string).unwrap_or_default();
                 let mut tree = tree_id_set.borrow_mut();
-                if let Some(elem) = tree.get_mut(NodeId::new(raw_id)).and_then(|n| n.data.as_element_mut()) {
+                if let Some(elem) = tree
+                    .get_mut(NodeId::new(raw_id))
+                    .and_then(|n| n.data.as_element_mut())
+                {
                     elem.set_attribute("id", new_id);
                 }
                 Ok(JsValue::Undefined)
@@ -467,7 +473,10 @@ impl DomBridge {
                 let raw_id = args.get(0).and_then(|v| v.as_number()).unwrap_or(0.0) as u64;
                 let new_cls = args.get(1).map(WebIdl::to_string).unwrap_or_default();
                 let mut tree = tree_cls_set.borrow_mut();
-                if let Some(elem) = tree.get_mut(NodeId::new(raw_id)).and_then(|n| n.data.as_element_mut()) {
+                if let Some(elem) = tree
+                    .get_mut(NodeId::new(raw_id))
+                    .and_then(|n| n.data.as_element_mut())
+                {
                     elem.set_attribute("class", new_cls);
                 }
                 Ok(JsValue::Undefined)
@@ -509,7 +518,10 @@ impl DomBridge {
                     None => String::new(),
                 };
                 let mut tree = tree_setattr.borrow_mut();
-                if let Some(elem) = tree.get_mut(NodeId::new(raw_id)).and_then(|n| n.data.as_element_mut()) {
+                if let Some(elem) = tree
+                    .get_mut(NodeId::new(raw_id))
+                    .and_then(|n| n.data.as_element_mut())
+                {
                     elem.set_attribute(name, val);
                 }
                 Ok(JsValue::Undefined)
@@ -526,7 +538,10 @@ impl DomBridge {
                     None => return Ok(JsValue::Undefined),
                 };
                 let mut tree = tree_remattr.borrow_mut();
-                if let Some(elem) = tree.get_mut(NodeId::new(raw_id)).and_then(|n| n.data.as_element_mut()) {
+                if let Some(elem) = tree
+                    .get_mut(NodeId::new(raw_id))
+                    .and_then(|n| n.data.as_element_mut())
+                {
                     elem.remove_attribute(&name);
                 }
                 Ok(JsValue::Undefined)
@@ -583,7 +598,8 @@ impl DomBridge {
                 let current_parent = tree_remove.borrow().get(child_id).and_then(|n| n.parent);
                 if current_parent != Some(parent_id) {
                     return Ok(JsValue::String(
-                        "NotFoundError: The node to be removed is not a child of this node.".to_string(),
+                        "NotFoundError: The node to be removed is not a child of this node."
+                            .to_string(),
                     ));
                 }
 
@@ -681,7 +697,9 @@ impl DomBridge {
                 let raw_id = args.get(0).and_then(|v| v.as_number()).unwrap_or(0.0) as u64;
                 let tree = tree_parent.borrow();
                 match tree.get(NodeId::new(raw_id)).and_then(|n| n.parent) {
-                    Some(pid) if pid != tree.document_id() => Ok(JsValue::Number(pid.as_u64() as f64)),
+                    Some(pid) if pid != tree.document_id() => {
+                        Ok(JsValue::Number(pid.as_u64() as f64))
+                    }
                     _ => Ok(JsValue::Null),
                 }
             }),
@@ -886,7 +904,12 @@ impl DomBridge {
                 let partition = StoragePartitionKey::for_origin(origin);
 
                 let res = if is_session {
-                    storage_engine_set.set_session_storage(&session_id_set, &partition, &key, &value)
+                    storage_engine_set.set_session_storage(
+                        &session_id_set,
+                        &partition,
+                        &key,
+                        &value,
+                    )
                 } else {
                     storage_engine_set.set_local_storage(&partition, &key, &value)
                 };
@@ -913,7 +936,11 @@ impl DomBridge {
                 let partition = StoragePartitionKey::for_origin(origin);
 
                 if is_session {
-                    let _ = storage_engine_rem.remove_session_storage(&session_id_rem, &partition, &key);
+                    let _ = storage_engine_rem.remove_session_storage(
+                        &session_id_rem,
+                        &partition,
+                        &key,
+                    );
                 } else {
                     let _ = storage_engine_rem.remove_local_storage(&partition, &key);
                 }
@@ -932,7 +959,8 @@ impl DomBridge {
                 let partition = StoragePartitionKey::for_origin(origin);
 
                 if is_session {
-                    let _ = storage_engine_clear.clear_session_storage(&session_id_clear, &partition);
+                    let _ =
+                        storage_engine_clear.clear_session_storage(&session_id_clear, &partition);
                 } else {
                     let _ = storage_engine_clear.clear_local_storage(&partition);
                 }
@@ -979,7 +1007,9 @@ impl DomBridge {
                         .get_session_storage_len(&session_id_len, &partition)
                         .unwrap_or(0)
                 } else {
-                    storage_engine_len.get_local_storage_len(&partition).unwrap_or(0)
+                    storage_engine_len
+                        .get_local_storage_len(&partition)
+                        .unwrap_or(0)
                 };
                 Ok(JsValue::Number(len as f64))
             }),
@@ -993,11 +1023,20 @@ impl DomBridge {
             Box::new(move |args| {
                 let name = match args.get(0) {
                     Some(v) => WebIdl::to_string(v),
-                    None => return Err(JsError::type_error("Permission descriptor name is required")),
+                    None => {
+                        return Err(JsError::type_error(
+                            "Permission descriptor name is required",
+                        ))
+                    }
                 };
                 let perm_type = match PermissionType::from_name(&name) {
                     Some(pt) => pt,
-                    None => return Err(JsError::type_error(format!("'{}' is not a valid PermissionName", name))),
+                    None => {
+                        return Err(JsError::type_error(format!(
+                            "'{}' is not a valid PermissionName",
+                            name
+                        )))
+                    }
                 };
                 let origin = doc_url_perm.borrow().origin().ascii_serialization();
                 let desc = PermissionDescriptor {
@@ -1597,7 +1636,8 @@ fn set_title_in_tree(tree: &mut DocumentTree, new_title: &str) {
         Some(id) => id,
         None => {
             let head_id = find_element_by_tag(tree, "head").unwrap_or_else(|| {
-                let html_id = find_element_by_tag(tree, "html").unwrap_or_else(|| tree.document_id());
+                let html_id =
+                    find_element_by_tag(tree, "html").unwrap_or_else(|| tree.document_id());
                 let h = tree.create_element("head", Namespace::Html);
                 let _ = tree.append_child(html_id, h);
                 h
@@ -1680,8 +1720,13 @@ fn serialize_node_to_html(tree: &DocumentTree, node_id: NodeId, out: &mut String
     }
 }
 
-fn copy_parsed_children(source_tree: &DocumentTree, target_tree: &mut DocumentTree, target_parent: NodeId) {
-    let body_or_root = find_element_by_tag(source_tree, "body").unwrap_or_else(|| source_tree.document_id());
+fn copy_parsed_children(
+    source_tree: &DocumentTree,
+    target_tree: &mut DocumentTree,
+    target_parent: NodeId,
+) {
+    let body_or_root =
+        find_element_by_tag(source_tree, "body").unwrap_or_else(|| source_tree.document_id());
     if let Some(root_node) = source_tree.get(body_or_root) {
         let mut curr = root_node.first_child;
         while let Some(cid) = curr {
@@ -1692,12 +1737,21 @@ fn copy_parsed_children(source_tree: &DocumentTree, target_tree: &mut DocumentTr
     }
 }
 
-fn deep_copy_node(source_tree: &DocumentTree, source_id: NodeId, target_tree: &mut DocumentTree) -> NodeId {
-    let source_node = source_tree.get(source_id).expect("Node must exist in source tree");
+fn deep_copy_node(
+    source_tree: &DocumentTree,
+    source_id: NodeId,
+    target_tree: &mut DocumentTree,
+) -> NodeId {
+    let source_node = source_tree
+        .get(source_id)
+        .expect("Node must exist in source tree");
     let target_id = match &source_node.data {
         NodeData::Element(elem) => {
             let new_id = target_tree.create_element(&elem.tag_name, elem.namespace);
-            if let Some(target_elem) = target_tree.get_mut(new_id).and_then(|n| n.data.as_element_mut()) {
+            if let Some(target_elem) = target_tree
+                .get_mut(new_id)
+                .and_then(|n| n.data.as_element_mut())
+            {
                 for (k, v) in &elem.attributes {
                     target_elem.set_attribute(k, &v.value);
                 }
@@ -1737,7 +1791,11 @@ fn escape_json(s: &str) -> String {
 
 fn parse_simple_json_map(json: &str) -> Vec<(String, String)> {
     let mut entries = Vec::new();
-    let trimmed = json.trim().trim_start_matches('{').trim_end_matches('}').trim();
+    let trimmed = json
+        .trim()
+        .trim_start_matches('{')
+        .trim_end_matches('}')
+        .trim();
     if trimmed.is_empty() {
         return entries;
     }
@@ -1784,8 +1842,20 @@ mod tests {
         let json = r#"{"Accept":"text/html,application/xhtml+xml","User-Agent":"Mozilla/5.0, TulparEngine"}"#;
         let map = parse_simple_json_map(json);
         assert_eq!(map.len(), 2);
-        assert_eq!(map[0], ("Accept".to_string(), "text/html,application/xhtml+xml".to_string()));
-        assert_eq!(map[1], ("User-Agent".to_string(), "Mozilla/5.0, TulparEngine".to_string()));
+        assert_eq!(
+            map[0],
+            (
+                "Accept".to_string(),
+                "text/html,application/xhtml+xml".to_string()
+            )
+        );
+        assert_eq!(
+            map[1],
+            (
+                "User-Agent".to_string(),
+                "Mozilla/5.0, TulparEngine".to_string()
+            )
+        );
     }
 
     #[test]
@@ -1796,7 +1866,10 @@ mod tests {
         assert_eq!(WebIdl::to_number(&JsValue::from(42.0)).unwrap(), 42.0);
         assert_eq!(WebIdl::to_number(&JsValue::Null).unwrap(), 0.0);
         assert_eq!(WebIdl::to_number(&JsValue::from(true)).unwrap(), 1.0);
-        assert_eq!(WebIdl::to_number(&JsValue::from("  123.5  ")).unwrap(), 123.5);
+        assert_eq!(
+            WebIdl::to_number(&JsValue::from("  123.5  ")).unwrap(),
+            123.5
+        );
         assert!(WebIdl::to_number(&JsValue::from("abc")).unwrap().is_nan());
 
         assert!(!WebIdl::to_boolean(&JsValue::Null));

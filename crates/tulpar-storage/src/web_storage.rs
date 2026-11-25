@@ -33,15 +33,21 @@ impl LocalStorageArea {
 
 impl StorageArea for LocalStorageArea {
     fn length(&self) -> usize {
-        self.engine.get_local_storage_len(&self.partition).unwrap_or(0)
+        self.engine
+            .get_local_storage_len(&self.partition)
+            .unwrap_or(0)
     }
 
     fn key(&self, index: usize) -> Option<String> {
-        self.engine.get_local_storage_key_at(&self.partition, index).unwrap_or(None)
+        self.engine
+            .get_local_storage_key_at(&self.partition, index)
+            .unwrap_or(None)
     }
 
     fn get_item(&self, key: &str) -> Option<String> {
-        self.engine.get_local_storage(&self.partition, key).unwrap_or(None)
+        self.engine
+            .get_local_storage(&self.partition, key)
+            .unwrap_or(None)
     }
 
     fn set_item(&self, key: &str, value: &str) -> Result<(), StorageError> {
@@ -57,7 +63,9 @@ impl StorageArea for LocalStorageArea {
     }
 
     fn all_keys(&self) -> Vec<String> {
-        self.engine.get_all_local_storage_keys(&self.partition).unwrap_or_default()
+        self.engine
+            .get_all_local_storage_keys(&self.partition)
+            .unwrap_or_default()
     }
 }
 
@@ -70,7 +78,11 @@ pub struct SessionStorageArea {
 }
 
 impl SessionStorageArea {
-    pub fn new(engine: StorageEngine, session_id: impl Into<String>, partition: StoragePartitionKey) -> Self {
+    pub fn new(
+        engine: StorageEngine,
+        session_id: impl Into<String>,
+        partition: StoragePartitionKey,
+    ) -> Self {
         Self {
             engine,
             session_id: session_id.into(),

@@ -159,7 +159,10 @@ impl EventLoop {
 
     /// HTML Event Loop: Performs a microtask checkpoint (§8.1.7.3).
     /// Drains all microtasks and executes pending ECMAScript promise jobs.
-    pub fn perform_microtask_checkpoint(&mut self, runtime: &mut dyn JsRuntime) -> Result<usize, JsError> {
+    pub fn perform_microtask_checkpoint(
+        &mut self,
+        runtime: &mut dyn JsRuntime,
+    ) -> Result<usize, JsError> {
         if self.performing_microtask_checkpoint {
             return Ok(0);
         }
@@ -192,6 +195,7 @@ impl EventLoop {
     /// Performs a single turn/step of the HTML event loop (§8.1.7.1).
     /// 1. Runs oldest macro-task.
     /// 2. Performs microtask checkpoint.
+    ///
     /// Returns true if any work was performed.
     pub fn step(&mut self, runtime: &mut dyn JsRuntime) -> Result<bool, JsError> {
         if self.state != EventLoopState::Running {
@@ -224,7 +228,9 @@ impl EventLoop {
         while self.step(runtime)? {
             total_steps += 1;
             if total_steps > 10_000 {
-                return Err(JsError::range_error("Event loop run_until_idle exceeded 10,000 steps (potential loop)"));
+                return Err(JsError::range_error(
+                    "Event loop run_until_idle exceeded 10,000 steps (potential loop)",
+                ));
             }
         }
         Ok(total_steps)
@@ -256,8 +262,8 @@ impl Default for EventLoop {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::sync::{Arc, Mutex};
     use crate::boa_adapter::BoaRuntimeAdapter;
+    use std::sync::{Arc, Mutex};
 
     #[test]
     fn test_event_loop_task_and_microtask_order() {

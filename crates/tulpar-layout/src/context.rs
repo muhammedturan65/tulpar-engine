@@ -48,7 +48,12 @@ impl ContainingBlock {
     }
 
     /// Resolves vertical lengths (px, %, em, rem) against containing block height if definite.
-    pub fn resolve_vertical(&self, len: &Length, font_size: f32, root_font_size: f32) -> Option<f32> {
+    pub fn resolve_vertical(
+        &self,
+        len: &Length,
+        font_size: f32,
+        root_font_size: f32,
+    ) -> Option<f32> {
         match len {
             Length::Px(v) => Some(*v),
             Length::Em(v) => Some(*v * font_size),
@@ -61,16 +66,25 @@ impl ContainingBlock {
     /// Resolves edge lengths (e.g. padding, margin, border) into pixel dimensions.
     /// Note: According to CSS 2.1 §8.3 & §8.4, vertical padding/margin percentages are
     /// calculated relative to the containing block's WIDTH.
-    pub fn resolve_edges(&self, edges: &RectLengths, font_size: f32, root_font_size: f32) -> EdgeDimensions {
+    pub fn resolve_edges(
+        &self,
+        edges: &RectLengths,
+        font_size: f32,
+        root_font_size: f32,
+    ) -> EdgeDimensions {
         EdgeDimensions {
             top: match edges.top {
                 Length::Percent(p) => self.available_width * (p / 100.0),
-                _ => self.resolve_vertical(&edges.top, font_size, root_font_size).unwrap_or(0.0),
+                _ => self
+                    .resolve_vertical(&edges.top, font_size, root_font_size)
+                    .unwrap_or(0.0),
             },
             right: self.resolve_horizontal(&edges.right, font_size, root_font_size),
             bottom: match edges.bottom {
                 Length::Percent(p) => self.available_width * (p / 100.0),
-                _ => self.resolve_vertical(&edges.bottom, font_size, root_font_size).unwrap_or(0.0),
+                _ => self
+                    .resolve_vertical(&edges.bottom, font_size, root_font_size)
+                    .unwrap_or(0.0),
             },
             left: self.resolve_horizontal(&edges.left, font_size, root_font_size),
         }

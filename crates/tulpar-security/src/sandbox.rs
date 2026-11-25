@@ -166,7 +166,8 @@ impl PlatformSandboxReport {
             }
             (PlatformKind::Windows, SandboxTier::ProcessCapabilityBrokered) => {
                 active_restrictions.push("IPC capability broker mediation".to_string());
-                missing_protections.push("Windows Job Object kernel isolation not active".to_string());
+                missing_protections
+                    .push("Windows Job Object kernel isolation not active".to_string());
                 missing_protections.push("Restricted Token not assigned".to_string());
                 "Windows Software Capability Broker"
             }
@@ -177,7 +178,8 @@ impl PlatformSandboxReport {
             }
             (PlatformKind::Linux, SandboxTier::ProcessCapabilityBrokered) => {
                 active_restrictions.push("IPC capability broker mediation".to_string());
-                missing_protections.push("Linux seccomp-bpf not active in current process".to_string());
+                missing_protections
+                    .push("Linux seccomp-bpf not active in current process".to_string());
                 "Linux Software Capability Broker"
             }
             (PlatformKind::MacOS, SandboxTier::OsKernelRestricted) => {

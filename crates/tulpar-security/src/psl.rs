@@ -211,7 +211,11 @@ fn is_ip_literal(host: &str) -> bool {
 /// Computes the Schemeful Site (Scheme + eTLD+1) for origin isolation.
 pub fn get_schemeful_site(psl: &PublicSuffixList, scheme: &str, host: &str) -> String {
     let reg_domain = psl.get_registrable_domain(host).unwrap_or(host);
-    format!("{}://{}", scheme.to_ascii_lowercase(), reg_domain.to_ascii_lowercase())
+    format!(
+        "{}://{}",
+        scheme.to_ascii_lowercase(),
+        reg_domain.to_ascii_lowercase()
+    )
 }
 
 #[cfg(test)]
@@ -223,17 +227,38 @@ mod tests {
         let psl = PublicSuffixList::default();
 
         assert_eq!(psl.find_public_suffix("example.com"), Some("com"));
-        assert_eq!(psl.get_registrable_domain("example.com"), Some("example.com"));
-        assert_eq!(psl.get_registrable_domain("a.b.example.com"), Some("example.com"));
+        assert_eq!(
+            psl.get_registrable_domain("example.com"),
+            Some("example.com")
+        );
+        assert_eq!(
+            psl.get_registrable_domain("a.b.example.com"),
+            Some("example.com")
+        );
 
         assert_eq!(psl.find_public_suffix("api.finans.com.tr"), Some("com.tr"));
-        assert_eq!(psl.get_registrable_domain("api.finans.com.tr"), Some("finans.com.tr"));
+        assert_eq!(
+            psl.get_registrable_domain("api.finans.com.tr"),
+            Some("finans.com.tr")
+        );
 
-        assert_eq!(psl.find_public_suffix("portal.ankara.bel.tr"), Some("bel.tr"));
-        assert_eq!(psl.get_registrable_domain("portal.ankara.bel.tr"), Some("ankara.bel.tr"));
+        assert_eq!(
+            psl.find_public_suffix("portal.ankara.bel.tr"),
+            Some("bel.tr")
+        );
+        assert_eq!(
+            psl.get_registrable_domain("portal.ankara.bel.tr"),
+            Some("ankara.bel.tr")
+        );
 
-        assert_eq!(psl.find_public_suffix("service.police.uk"), Some("police.uk"));
-        assert_eq!(psl.get_registrable_domain("service.police.uk"), Some("service.police.uk"));
+        assert_eq!(
+            psl.find_public_suffix("service.police.uk"),
+            Some("police.uk")
+        );
+        assert_eq!(
+            psl.get_registrable_domain("service.police.uk"),
+            Some("service.police.uk")
+        );
     }
 
     #[test]
@@ -242,14 +267,29 @@ mod tests {
 
         // Critical security requirement: github.io is a Private Suffix!
         // user1.github.io and user2.github.io must NOT be the same site!
-        assert_eq!(psl.find_public_suffix("tulpar.github.io"), Some("github.io"));
-        assert_eq!(psl.get_registrable_domain("tulpar.github.io"), Some("tulpar.github.io"));
-        assert_eq!(psl.get_registrable_domain("sub.tulpar.github.io"), Some("tulpar.github.io"));
-        assert_eq!(psl.get_registrable_domain("malicious.github.io"), Some("malicious.github.io"));
+        assert_eq!(
+            psl.find_public_suffix("tulpar.github.io"),
+            Some("github.io")
+        );
+        assert_eq!(
+            psl.get_registrable_domain("tulpar.github.io"),
+            Some("tulpar.github.io")
+        );
+        assert_eq!(
+            psl.get_registrable_domain("sub.tulpar.github.io"),
+            Some("tulpar.github.io")
+        );
+        assert_eq!(
+            psl.get_registrable_domain("malicious.github.io"),
+            Some("malicious.github.io")
+        );
 
         let site1 = get_schemeful_site(&psl, "https", "tulpar.github.io");
         let site2 = get_schemeful_site(&psl, "https", "malicious.github.io");
-        assert_ne!(site1, site2, "Private suffix subdomains must have distinct Schemeful Sites!");
+        assert_ne!(
+            site1, site2,
+            "Private suffix subdomains must have distinct Schemeful Sites!"
+        );
     }
 
     #[test]
@@ -257,12 +297,24 @@ mod tests {
         let psl = PublicSuffixList::default();
 
         // Wildcard *.kawasaki.jp
-        assert_eq!(psl.find_public_suffix("foo.kawasaki.jp"), Some("foo.kawasaki.jp"));
-        assert_eq!(psl.get_registrable_domain("bar.foo.kawasaki.jp"), Some("bar.foo.kawasaki.jp"));
+        assert_eq!(
+            psl.find_public_suffix("foo.kawasaki.jp"),
+            Some("foo.kawasaki.jp")
+        );
+        assert_eq!(
+            psl.get_registrable_domain("bar.foo.kawasaki.jp"),
+            Some("bar.foo.kawasaki.jp")
+        );
 
         // Exception !city.kawasaki.jp
-        assert_eq!(psl.find_public_suffix("city.kawasaki.jp"), Some("kawasaki.jp"));
-        assert_eq!(psl.get_registrable_domain("city.kawasaki.jp"), Some("city.kawasaki.jp"));
+        assert_eq!(
+            psl.find_public_suffix("city.kawasaki.jp"),
+            Some("kawasaki.jp")
+        );
+        assert_eq!(
+            psl.get_registrable_domain("city.kawasaki.jp"),
+            Some("city.kawasaki.jp")
+        );
     }
 
     #[test]
@@ -270,9 +322,18 @@ mod tests {
         let psl = PublicSuffixList::default();
 
         // Punycode for Chinese IDN .中国 is xn--fiqs8s
-        assert_eq!(psl.find_public_suffix("site.xn--fiqs8s"), Some("xn--fiqs8s"));
-        assert_eq!(psl.get_registrable_domain("site.xn--fiqs8s"), Some("site.xn--fiqs8s"));
-        assert_eq!(psl.get_registrable_domain("sub.site.xn--fiqs8s"), Some("site.xn--fiqs8s"));
+        assert_eq!(
+            psl.find_public_suffix("site.xn--fiqs8s"),
+            Some("xn--fiqs8s")
+        );
+        assert_eq!(
+            psl.get_registrable_domain("site.xn--fiqs8s"),
+            Some("site.xn--fiqs8s")
+        );
+        assert_eq!(
+            psl.get_registrable_domain("sub.site.xn--fiqs8s"),
+            Some("site.xn--fiqs8s")
+        );
     }
 
     #[test]
@@ -283,7 +344,10 @@ mod tests {
         assert_eq!(psl.get_registrable_domain("localhost"), Some("localhost"));
 
         assert_eq!(psl.find_public_suffix("192.168.1.1"), None);
-        assert_eq!(psl.get_registrable_domain("192.168.1.1"), Some("192.168.1.1"));
+        assert_eq!(
+            psl.get_registrable_domain("192.168.1.1"),
+            Some("192.168.1.1")
+        );
 
         assert_eq!(psl.find_public_suffix("[::1]"), None);
         assert_eq!(psl.get_registrable_domain("[::1]"), Some("[::1]"));
@@ -296,7 +360,13 @@ mod tests {
         // Unknown top-level domain .unknown
         // Fail-closed fallback treats .unknown as suffix, separating subdomains safely
         assert_eq!(psl.find_public_suffix("foo.unknown"), Some("unknown"));
-        assert_eq!(psl.get_registrable_domain("foo.unknown"), Some("foo.unknown"));
-        assert_eq!(psl.get_registrable_domain("sub.foo.unknown"), Some("foo.unknown"));
+        assert_eq!(
+            psl.get_registrable_domain("foo.unknown"),
+            Some("foo.unknown")
+        );
+        assert_eq!(
+            psl.get_registrable_domain("sub.foo.unknown"),
+            Some("foo.unknown")
+        );
     }
 }

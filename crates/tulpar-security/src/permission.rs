@@ -183,8 +183,7 @@ impl PermissionManager {
 
     /// Resets all permissions for a given origin (e.g. site settings reset).
     pub fn reset_origin(&mut self, origin: &str) {
-        self.session_records
-            .retain(|desc, _| desc.origin != origin);
+        self.session_records.retain(|desc, _| desc.origin != origin);
         self.persistent_records
             .retain(|desc, _| desc.origin != origin);
     }

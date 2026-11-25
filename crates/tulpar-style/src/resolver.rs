@@ -1,6 +1,6 @@
 //! Document-wide style resolution traversing the DOM and resolving computed styles.
 
-use crate::cascade::Cascade;
+use crate::cascade::{Cascade, CompiledRule};
 use crate::computed::ComputedStyle;
 use std::collections::HashMap;
 use tulpar_core::NodeId;
@@ -15,12 +15,13 @@ impl StyleResolver {
         tree: &DocumentTree,
         stylesheets: &[StyleSheet],
     ) -> HashMap<NodeId, ComputedStyle> {
+        let compiled_rules = Cascade::compile_stylesheets(stylesheets);
         let mut styles = HashMap::new();
         let doc_id = tree.document_id();
 
         // Recursively resolve starting from document root children
         for root_child in tree.children(doc_id) {
-            Self::resolve_subtree(root_child, tree, stylesheets, None, &mut styles);
+            Self::resolve_subtree(root_child, tree, &compiled_rules, None, &mut styles);
         }
 
         styles
@@ -29,7 +30,7 @@ impl StyleResolver {
     fn resolve_subtree(
         node_id: NodeId,
         tree: &DocumentTree,
-        stylesheets: &[StyleSheet],
+        rules: &[CompiledRule],
         parent_style: Option<&ComputedStyle>,
         styles: &mut HashMap<NodeId, ComputedStyle>,
     ) {
@@ -39,15 +40,16 @@ impl StyleResolver {
         };
 
         if node.data.is_element() {
-            let computed = Cascade::resolve_for_element(node_id, tree, stylesheets, parent_style);
+            let computed =
+                Cascade::resolve_for_element_compiled(node_id, tree, rules, parent_style);
             styles.insert(node_id, computed.clone());
 
             for child_id in tree.children(node_id) {
-                Self::resolve_subtree(child_id, tree, stylesheets, Some(&computed), styles);
+                Self::resolve_subtree(child_id, tree, rules, Some(&computed), styles);
             }
         } else {
             for child_id in tree.children(node_id) {
-                Self::resolve_subtree(child_id, tree, stylesheets, parent_style, styles);
+                Self::resolve_subtree(child_id, tree, rules, parent_style, styles);
             }
         }
     }

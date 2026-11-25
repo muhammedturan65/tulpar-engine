@@ -70,6 +70,7 @@ impl FragmentTree {
     }
 
     /// Allocates a new fragment node in the arena and returns its FragmentId.
+    #[allow(clippy::too_many_arguments)]
     pub fn alloc(
         &mut self,
         node_id: Option<NodeId>,

@@ -26,16 +26,32 @@ impl fmt::Display for QuotaError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::KeyTooLarge { size, limit } => {
-                write!(f, "Storage key size {} bytes exceeds limit of {} bytes", size, limit)
+                write!(
+                    f,
+                    "Storage key size {} bytes exceeds limit of {} bytes",
+                    size, limit
+                )
             }
             Self::ValueTooLarge { size, limit } => {
-                write!(f, "Storage value size {} bytes exceeds limit of {} bytes", size, limit)
+                write!(
+                    f,
+                    "Storage value size {} bytes exceeds limit of {} bytes",
+                    size, limit
+                )
             }
             Self::OriginQuotaExceeded { requested, limit } => {
-                write!(f, "QuotaExceededError: Origin storage usage {} exceeds quota of {} bytes", requested, limit)
+                write!(
+                    f,
+                    "QuotaExceededError: Origin storage usage {} exceeds quota of {} bytes",
+                    requested, limit
+                )
             }
             Self::GlobalQuotaExceeded { current, limit } => {
-                write!(f, "Global storage quota exceeded (usage: {}, limit: {})", current, limit)
+                write!(
+                    f,
+                    "Global storage quota exceeded (usage: {}, limit: {})",
+                    current, limit
+                )
             }
         }
     }
@@ -149,7 +165,13 @@ mod tests {
         let qm = QuotaManager::with_quotas(100, 1000);
         // Current 80 bytes, replace 20 bytes with 50 bytes => 80 - 20 + 50 = 110 > 100
         let res = qm.validate_origin_quota(80, 20, 50);
-        assert!(matches!(res, Err(QuotaError::OriginQuotaExceeded { requested: 110, limit: 100 })));
+        assert!(matches!(
+            res,
+            Err(QuotaError::OriginQuotaExceeded {
+                requested: 110,
+                limit: 100
+            })
+        ));
 
         // Replacing with 30 bytes => 80 - 20 + 30 = 90 <= 100 (OK)
         assert!(qm.validate_origin_quota(80, 20, 30).is_ok());

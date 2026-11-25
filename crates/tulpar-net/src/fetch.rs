@@ -138,10 +138,15 @@ impl fmt::Display for FetchError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::UnsupportedScheme(s) => write!(f, "Unsupported URL scheme: '{}'", s),
-            Self::SameOriginViolation => write!(f, "Cross-origin request blocked by same-origin request mode"),
+            Self::SameOriginViolation => write!(
+                f,
+                "Cross-origin request blocked by same-origin request mode"
+            ),
             Self::CorsError(e) => write!(f, "CORS policy violation: {}", e),
             Self::HttpError(e) => write!(f, "Network error: {}", e),
-            Self::BlockedByContentSecurityPolicy(msg) => write!(f, "Content Security Policy violation: {}", msg),
+            Self::BlockedByContentSecurityPolicy(msg) => {
+                write!(f, "Content Security Policy violation: {}", msg)
+            }
             Self::BlockedActiveMixedContent(msg) => write!(f, "Mixed content violation: {}", msg),
         }
     }
@@ -205,8 +210,13 @@ impl FetchEngine {
 
         // 1.1 Mixed content check: Active subresource fetch over plain HTTP from secure HTTPS origin
         // (Excludes localhost/127.0.0.1 which are defined as potentially trustworthy in W3C Secure Contexts)
-        if let Origin::SchemeHostPort { scheme: client_scheme, .. } = &req.client_origin {
-            let is_target_loopback = req.url.host == "localhost" || req.url.host == "127.0.0.1" || req.url.host == "::1";
+        if let Origin::SchemeHostPort {
+            scheme: client_scheme,
+            ..
+        } = &req.client_origin
+        {
+            let is_target_loopback =
+                req.url.host == "localhost" || req.url.host == "127.0.0.1" || req.url.host == "::1";
             if client_scheme == "https" && scheme == "http" && !is_target_loopback {
                 return Err(FetchError::BlockedActiveMixedContent(format!(
                     "Insecure HTTP fetch to '{}' blocked from secure HTTPS origin '{}'",
@@ -220,7 +230,11 @@ impl FetchEngine {
         if let Some(ref csp) = req.csp {
             let sec_origin: tulpar_security::Origin = (&req.client_origin).into();
             let target_url_str = req.url.serialize();
-            if !csp.is_allowed(tulpar_security::CspDirective::ConnectSrc, &target_url_str, &sec_origin) {
+            if !csp.is_allowed(
+                tulpar_security::CspDirective::ConnectSrc,
+                &target_url_str,
+                &sec_origin,
+            ) {
                 return Err(FetchError::BlockedByContentSecurityPolicy(format!(
                     "Fetch to '{}' blocked by CSP connect-src policy",
                     target_url_str
@@ -248,8 +262,12 @@ impl FetchEngine {
         // 4. CORS Preflight Check if required
         if is_cors && requires_cors_preflight(&req.method, &req.headers) {
             let mut preflight_req = HttpRequest::new("OPTIONS", req.url.clone());
-            preflight_req.headers.set("Origin", req.client_origin.ascii_serialization());
-            preflight_req.headers.set("Access-Control-Request-Method", req.method.clone());
+            preflight_req
+                .headers
+                .set("Origin", req.client_origin.ascii_serialization());
+            preflight_req
+                .headers
+                .set("Access-Control-Request-Method", req.method.clone());
 
             let custom_headers: Vec<String> = req
                 .headers
@@ -262,10 +280,9 @@ impl FetchEngine {
                 .collect();
 
             if !custom_headers.is_empty() {
-                preflight_req.headers.set(
-                    "Access-Control-Request-Headers",
-                    custom_headers.join(", "),
-                );
+                preflight_req
+                    .headers
+                    .set("Access-Control-Request-Headers", custom_headers.join(", "));
             }
 
             let preflight_resp = self.client.execute(preflight_req)?;
@@ -291,7 +308,9 @@ impl FetchEngine {
 
         // Origin header injection for CORS / cross-origin requests
         if is_cors {
-            http_req.headers.set("Origin", req.client_origin.ascii_serialization());
+            http_req
+                .headers
+                .set("Origin", req.client_origin.ascii_serialization());
         }
 
         // Cookie header injection
@@ -319,7 +338,9 @@ impl FetchEngine {
                     if is_same_origin {
                         http_req.headers.set("Referer", ref_url.clone());
                     } else if req.client_origin.is_secure() || !req.url.origin().is_secure() {
-                        http_req.headers.set("Referer", req.client_origin.ascii_serialization());
+                        http_req
+                            .headers
+                            .set("Referer", req.client_origin.ascii_serialization());
                     }
                 }
             }
@@ -402,7 +423,10 @@ impl Default for FetchEngine {
 
 fn decode_base64(input: &str) -> Vec<u8> {
     const B64_CHARS: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    let clean: Vec<u8> = input.bytes().filter(|b| !b.is_ascii_whitespace() && *b != b'=').collect();
+    let clean: Vec<u8> = input
+        .bytes()
+        .filter(|b| !b.is_ascii_whitespace() && *b != b'=')
+        .collect();
     let mut out = Vec::new();
 
     for chunk in clean.chunks(4) {

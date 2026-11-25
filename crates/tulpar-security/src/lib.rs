@@ -16,9 +16,7 @@ pub use csp::{
     MixedContentType,
 };
 pub use exhaustion::{ExhaustionError, ExhaustionLimits};
-pub use ipc::{
-    IpcMessage, IpcPayload, IpcSecurityValidator, IpcSecurityViolation, ProcessRole,
-};
+pub use ipc::{IpcMessage, IpcPayload, IpcSecurityValidator, IpcSecurityViolation, ProcessRole};
 pub use origin::Origin;
 pub use permission::{
     PermissionDescriptor, PermissionManager, PermissionPromptDecision, PermissionRecord,
@@ -29,6 +27,4 @@ pub use redaction::SensitiveDataRedactor;
 pub use sandbox::{
     PlatformKind, PlatformSandboxReport, ProcessSandboxPolicy, ProcessSandboxedRole, SandboxTier,
 };
-pub use threat_model::{
-    AttackSurfaceInventory, RiskSeverity, ThreatCategory, ThreatInventoryItem,
-};
+pub use threat_model::{AttackSurfaceInventory, RiskSeverity, ThreatCategory, ThreatInventoryItem};

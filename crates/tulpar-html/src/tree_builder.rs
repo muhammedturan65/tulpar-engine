@@ -163,7 +163,15 @@ impl TreeBuilder {
                     }
                     if matches!(
                         elem.tag_name.as_str(),
-                        "applet" | "caption" | "html" | "table" | "td" | "th" | "marquee" | "object" | "template"
+                        "applet"
+                            | "caption"
+                            | "html"
+                            | "table"
+                            | "td"
+                            | "th"
+                            | "marquee"
+                            | "object"
+                            | "template"
                     ) {
                         return false;
                     }
@@ -314,35 +322,33 @@ impl TreeBuilder {
                 }
                 Token::Comment(c) => self.insert_comment(&c),
 
-                Token::StartTag(ref tag) => {
-                    match tag.name.as_str() {
-                        "p" => {
-                            self.close_p_element();
-                            self.insert_element(tag, Namespace::Html);
-                        }
-                        "div" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "ul" | "ol" | "li"
-                        | "section" | "article" | "nav" | "header" | "footer" | "main" => {
-                            self.close_p_element();
-                            self.insert_element(tag, Namespace::Html);
-                        }
-                        "table" => {
-                            self.close_p_element();
-                            self.insert_element(tag, Namespace::Html);
-                            self.mode = InsertionMode::InTable;
-                        }
-                        "a" | "b" | "strong" | "i" | "em" | "code" | "span" => {
-                            let elem_id = self.insert_element(tag, Namespace::Html);
-                            self.active_formatting.push(Some(elem_id));
-                        }
-                        tag_name if Self::is_void_element(tag_name) => {
-                            let id = self.insert_element(tag, Namespace::Html);
-                            self.open_elements.retain(|&x| x != id);
-                        }
-                        _ => {
-                            self.insert_element(tag, Namespace::Html);
-                        }
+                Token::StartTag(ref tag) => match tag.name.as_str() {
+                    "p" => {
+                        self.close_p_element();
+                        self.insert_element(tag, Namespace::Html);
                     }
-                }
+                    "div" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "ul" | "ol" | "li"
+                    | "section" | "article" | "nav" | "header" | "footer" | "main" => {
+                        self.close_p_element();
+                        self.insert_element(tag, Namespace::Html);
+                    }
+                    "table" => {
+                        self.close_p_element();
+                        self.insert_element(tag, Namespace::Html);
+                        self.mode = InsertionMode::InTable;
+                    }
+                    "a" | "b" | "strong" | "i" | "em" | "code" | "span" => {
+                        let elem_id = self.insert_element(tag, Namespace::Html);
+                        self.active_formatting.push(Some(elem_id));
+                    }
+                    tag_name if Self::is_void_element(tag_name) => {
+                        let id = self.insert_element(tag, Namespace::Html);
+                        self.open_elements.retain(|&x| x != id);
+                    }
+                    _ => {
+                        self.insert_element(tag, Namespace::Html);
+                    }
+                },
 
                 Token::EndTag(ref tag) => {
                     match tag.name.as_str() {
@@ -369,8 +375,9 @@ impl TreeBuilder {
                         "a" | "b" | "strong" | "i" | "em" | "code" | "span" => {
                             // Adoption agency simplified
                             self.pop_until(&tag.name);
-                            self.active_formatting
-                                .retain(|opt| opt.map_or(true, |id| self.open_elements.contains(&id)));
+                            self.active_formatting.retain(|opt| {
+                                opt.is_none_or(|id| self.open_elements.contains(&id))
+                            });
                         }
                         _ => {
                             if self.has_element_in_scope(&tag.name) {
@@ -412,7 +419,9 @@ impl TreeBuilder {
                     self.mode = prev_mode;
                     self.foster_parenting = false;
                 }
-                Token::StartTag(ref tag) if tag.name == "tbody" || tag.name == "thead" || tag.name == "tfoot" => {
+                Token::StartTag(ref tag)
+                    if tag.name == "tbody" || tag.name == "thead" || tag.name == "tfoot" =>
+                {
                     self.insert_element(tag, Namespace::Html);
                     self.mode = InsertionMode::InTableBody;
                 }
@@ -443,7 +452,9 @@ impl TreeBuilder {
                     self.insert_element(tag, Namespace::Html);
                     self.mode = InsertionMode::InRow;
                 }
-                Token::EndTag(ref tag) if tag.name == "tbody" || tag.name == "thead" || tag.name == "tfoot" => {
+                Token::EndTag(ref tag)
+                    if tag.name == "tbody" || tag.name == "thead" || tag.name == "tfoot" =>
+                {
                     self.pop_until(&tag.name);
                     self.mode = InsertionMode::InTable;
                 }

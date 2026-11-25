@@ -149,11 +149,13 @@ impl HttpClient {
             req.body = current_body.clone();
 
             // Set Host header for current URL
-            req.headers.set("Host", format!("{}:{}", current_url.host, current_url.port));
+            req.headers
+                .set("Host", format!("{}:{}", current_url.host, current_url.port));
 
             // Content-Length header if body is present
             if !req.body.is_empty() {
-                req.headers.set("Content-Length", req.body.len().to_string());
+                req.headers
+                    .set("Content-Length", req.body.len().to_string());
             }
 
             let resp = self.execute_single_request(&req)?;
@@ -165,7 +167,10 @@ impl HttpClient {
                 };
 
                 let next_url = current_url.join(location).map_err(|e| {
-                    HttpError::InvalidRedirectUrl(format!("Failed to resolve Location '{}': {}", location, e))
+                    HttpError::InvalidRedirectUrl(format!(
+                        "Failed to resolve Location '{}': {}",
+                        location, e
+                    ))
                 })?;
 
                 redirect_count += 1;
@@ -199,15 +204,24 @@ impl HttpClient {
 
         let socket_addr = addr
             .to_socket_addrs()
-            .map_err(|e| HttpError::ConnectionFailed(format!("DNS resolution failed for '{}': {}", addr, e)))?
+            .map_err(|e| {
+                HttpError::ConnectionFailed(format!("DNS resolution failed for '{}': {}", addr, e))
+            })?
             .next()
-            .ok_or_else(|| HttpError::ConnectionFailed(format!("No address resolved for '{}'", addr)))?;
+            .ok_or_else(|| {
+                HttpError::ConnectionFailed(format!("No address resolved for '{}'", addr))
+            })?;
 
-        let stream = TcpStream::connect_timeout(&socket_addr, req.timeout)
-            .map_err(|e| HttpError::ConnectionFailed(format!("Failed to connect to '{}': {}", addr, e)))?;
+        let stream = TcpStream::connect_timeout(&socket_addr, req.timeout).map_err(|e| {
+            HttpError::ConnectionFailed(format!("Failed to connect to '{}': {}", addr, e))
+        })?;
 
-        stream.set_read_timeout(Some(req.timeout)).map_err(|e| HttpError::IoError(e.to_string()))?;
-        stream.set_write_timeout(Some(req.timeout)).map_err(|e| HttpError::IoError(e.to_string()))?;
+        stream
+            .set_read_timeout(Some(req.timeout))
+            .map_err(|e| HttpError::IoError(e.to_string()))?;
+        stream
+            .set_write_timeout(Some(req.timeout))
+            .map_err(|e| HttpError::IoError(e.to_string()))?;
 
         if is_https {
             self.execute_https(stream, req)
@@ -216,26 +230,43 @@ impl HttpClient {
         }
     }
 
-    fn execute_http1(&self, mut stream: TcpStream, req: &HttpRequest) -> Result<HttpResponse, HttpError> {
+    fn execute_http1(
+        &self,
+        mut stream: TcpStream,
+        req: &HttpRequest,
+    ) -> Result<HttpResponse, HttpError> {
         // Send request
         let mut wire_req = format!("{} {} HTTP/1.1\r\n", req.method, req.url.request_target());
         wire_req.push_str(&req.headers.to_http1_wire());
         wire_req.push_str("\r\n");
 
-        stream.write_all(wire_req.as_bytes()).map_err(|e| HttpError::IoError(e.to_string()))?;
+        stream
+            .write_all(wire_req.as_bytes())
+            .map_err(|e| HttpError::IoError(e.to_string()))?;
         if !req.body.is_empty() {
-            stream.write_all(&req.body).map_err(|e| HttpError::IoError(e.to_string()))?;
+            stream
+                .write_all(&req.body)
+                .map_err(|e| HttpError::IoError(e.to_string()))?;
         }
-        stream.flush().map_err(|e| HttpError::IoError(e.to_string()))?;
+        stream
+            .flush()
+            .map_err(|e| HttpError::IoError(e.to_string()))?;
 
         // Read response
         let reader = BufReader::new(stream);
         read_http1_response(reader, &req.url)
     }
 
-    fn execute_https(&self, mut stream: TcpStream, req: &HttpRequest) -> Result<HttpResponse, HttpError> {
+    fn execute_https(
+        &self,
+        mut stream: TcpStream,
+        req: &HttpRequest,
+    ) -> Result<HttpResponse, HttpError> {
         let server_name = ServerName::try_from(req.url.host.clone()).map_err(|_| {
-            HttpError::TlsError(format!("Invalid DNS name for TLS verification: '{}'", req.url.host))
+            HttpError::TlsError(format!(
+                "Invalid DNS name for TLS verification: '{}'",
+                req.url.host
+            ))
         })?;
 
         let mut conn = ClientConnection::new(self.tls_config.clone(), server_name)
@@ -248,11 +279,17 @@ impl HttpClient {
         wire_req.push_str(&req.headers.to_http1_wire());
         wire_req.push_str("\r\n");
 
-        tls_stream.write_all(wire_req.as_bytes()).map_err(|e| HttpError::IoError(e.to_string()))?;
+        tls_stream
+            .write_all(wire_req.as_bytes())
+            .map_err(|e| HttpError::IoError(e.to_string()))?;
         if !req.body.is_empty() {
-            tls_stream.write_all(&req.body).map_err(|e| HttpError::IoError(e.to_string()))?;
+            tls_stream
+                .write_all(&req.body)
+                .map_err(|e| HttpError::IoError(e.to_string()))?;
         }
-        tls_stream.flush().map_err(|e| HttpError::IoError(e.to_string()))?;
+        tls_stream
+            .flush()
+            .map_err(|e| HttpError::IoError(e.to_string()))?;
 
         let reader = BufReader::new(tls_stream);
         read_http1_response(reader, &req.url)
@@ -265,13 +302,20 @@ impl Default for HttpClient {
     }
 }
 
-fn read_http1_response<R: Read>(mut reader: BufReader<R>, url: &TulparUrl) -> Result<HttpResponse, HttpError> {
+fn read_http1_response<R: Read>(
+    mut reader: BufReader<R>,
+    url: &TulparUrl,
+) -> Result<HttpResponse, HttpError> {
     let mut status_line = String::new();
-    reader.read_line(&mut status_line).map_err(|e| HttpError::IoError(e.to_string()))?;
+    reader
+        .read_line(&mut status_line)
+        .map_err(|e| HttpError::IoError(e.to_string()))?;
 
     let parts: Vec<&str> = status_line.split_whitespace().collect();
     if parts.len() < 2 {
-        return Err(HttpError::MalformedResponse("Invalid HTTP status line".to_string()));
+        return Err(HttpError::MalformedResponse(
+            "Invalid HTTP status line".to_string(),
+        ));
     }
 
     let status = parts[1]
@@ -286,7 +330,9 @@ fn read_http1_response<R: Read>(mut reader: BufReader<R>, url: &TulparUrl) -> Re
 
     loop {
         let mut line = String::new();
-        let bytes_read = reader.read_line(&mut line).map_err(|e| HttpError::IoError(e.to_string()))?;
+        let bytes_read = reader
+            .read_line(&mut line)
+            .map_err(|e| HttpError::IoError(e.to_string()))?;
         if bytes_read == 0 {
             break;
         }
@@ -328,14 +374,19 @@ fn read_http1_response<R: Read>(mut reader: BufReader<R>, url: &TulparUrl) -> Re
     })
 }
 
-fn read_sized_body<R: Read>(reader: &mut BufReader<R>, headers: &HeaderMap) -> Result<Vec<u8>, HttpError> {
+fn read_sized_body<R: Read>(
+    reader: &mut BufReader<R>,
+    headers: &HeaderMap,
+) -> Result<Vec<u8>, HttpError> {
     if let Some(cl_str) = headers.get("content-length") {
         if let Ok(cl) = cl_str.parse::<usize>() {
             if cl > MAX_BODY_SIZE {
                 return Err(HttpError::BodyLimitExceeded);
             }
             let mut buf = vec![0u8; cl];
-            reader.read_exact(&mut buf).map_err(|e| HttpError::IoError(e.to_string()))?;
+            reader
+                .read_exact(&mut buf)
+                .map_err(|e| HttpError::IoError(e.to_string()))?;
             return Ok(buf);
         }
     }
@@ -344,7 +395,9 @@ fn read_sized_body<R: Read>(reader: &mut BufReader<R>, headers: &HeaderMap) -> R
     let mut body = Vec::new();
     let mut chunk = [0u8; 8192];
     loop {
-        let bytes_read = reader.read(&mut chunk).map_err(|e| HttpError::IoError(e.to_string()))?;
+        let bytes_read = reader
+            .read(&mut chunk)
+            .map_err(|e| HttpError::IoError(e.to_string()))?;
         if bytes_read == 0 {
             break;
         }
@@ -361,7 +414,9 @@ fn read_chunked_body<R: Read>(reader: &mut BufReader<R>) -> Result<Vec<u8>, Http
 
     loop {
         let mut size_line = String::new();
-        reader.read_line(&mut size_line).map_err(|e| HttpError::IoError(e.to_string()))?;
+        reader
+            .read_line(&mut size_line)
+            .map_err(|e| HttpError::IoError(e.to_string()))?;
         let size_str = size_line.trim().split(';').next().unwrap_or("").trim();
         if size_str.is_empty() {
             continue;
@@ -382,7 +437,9 @@ fn read_chunked_body<R: Read>(reader: &mut BufReader<R>) -> Result<Vec<u8>, Http
         }
 
         let mut chunk = vec![0u8; chunk_size];
-        reader.read_exact(&mut chunk).map_err(|e| HttpError::IoError(e.to_string()))?;
+        reader
+            .read_exact(&mut chunk)
+            .map_err(|e| HttpError::IoError(e.to_string()))?;
         body.extend_from_slice(&chunk);
 
         // Consume trailing CRLF

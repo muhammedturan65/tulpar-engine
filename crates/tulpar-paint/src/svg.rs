@@ -68,8 +68,12 @@ pub enum SvgSecurityViolation {
 impl fmt::Display for SvgSecurityViolation {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::ScriptExecutionBlocked(tag) => write!(f, "Script execution blocked in SVG: <{}>", tag),
-            Self::ExternalResourceBlocked(uri) => write!(f, "External resource loading blocked in SVG: {}", uri),
+            Self::ScriptExecutionBlocked(tag) => {
+                write!(f, "Script execution blocked in SVG: <{}>", tag)
+            }
+            Self::ExternalResourceBlocked(uri) => {
+                write!(f, "External resource loading blocked in SVG: {}", uri)
+            }
             Self::NestingDepthLimitExceeded { depth, max } => {
                 write!(f, "SVG nesting depth {} exceeded limit {}", depth, max)
             }
@@ -115,21 +119,26 @@ impl SvgDocument {
         let lower = svg_xml.to_ascii_lowercase();
 
         // 1. Script blocking
-        if !policy.allow_scripts {
-            if lower.contains("<script") || lower.contains("onload=") || lower.contains("onclick=") || lower.contains("javascript:") {
-                return Err(SvgSecurityViolation::ScriptExecutionBlocked(
-                    "Embedded script or event handler detected in SVG".to_string(),
-                ));
-            }
+        if !policy.allow_scripts
+            && (lower.contains("<script")
+                || lower.contains("onload=")
+                || lower.contains("onclick=")
+                || lower.contains("javascript:"))
+        {
+            return Err(SvgSecurityViolation::ScriptExecutionBlocked(
+                "Embedded script or event handler detected in SVG".to_string(),
+            ));
         }
 
         // 2. External resource blocking
-        if !policy.allow_external_resources {
-            if lower.contains("xlink:href=\"http") || lower.contains("href=\"http") || lower.contains("href=\"https") {
-                return Err(SvgSecurityViolation::ExternalResourceBlocked(
-                    "External network reference detected in SVG".to_string(),
-                ));
-            }
+        if !policy.allow_external_resources
+            && (lower.contains("xlink:href=\"http")
+                || lower.contains("href=\"http")
+                || lower.contains("href=\"https"))
+        {
+            return Err(SvgSecurityViolation::ExternalResourceBlocked(
+                "External network reference detected in SVG".to_string(),
+            ));
         }
 
         // 3. Node count limit check
@@ -149,7 +158,10 @@ impl SvgDocument {
         // Lightweight safe XML subset parser for common SVG tags
         for line in svg_xml.split(['>', ';', '\n']) {
             let trimmed = line.trim();
-            if trimmed.is_empty() || trimmed.starts_with("<?xml") || trimmed.starts_with("<!doctype") {
+            if trimmed.is_empty()
+                || trimmed.starts_with("<?xml")
+                || trimmed.starts_with("<!doctype")
+            {
                 continue;
             }
 
@@ -250,7 +262,15 @@ impl SvgDocument {
         if let SvgNode::Svg { ref children, .. } = self.root {
             for child in children {
                 match child {
-                    SvgNode::Rect { x, y, width, height, fill, stroke, .. } => {
+                    SvgNode::Rect {
+                        x,
+                        y,
+                        width,
+                        height,
+                        fill,
+                        stroke,
+                        ..
+                    } => {
                         let min_x = (*x).max(0.0) as usize;
                         let max_x = ((*x + *width).min(self.width as f32)) as usize;
                         let min_y = (*y).max(0.0) as usize;
@@ -279,21 +299,25 @@ impl SvgDocument {
                             }
                         }
                     }
-                    SvgNode::Circle { cx, cy, r, fill, .. } => {
-                        if let Some(col) = fill {
-                            let min_x = (*cx - *r).max(0.0) as usize;
-                            let max_x = ((*cx + *r).min(self.width as f32)) as usize;
-                            let min_y = (*cy - *r).max(0.0) as usize;
-                            let max_y = ((*cy + *r).min(self.height as f32)) as usize;
+                    SvgNode::Circle {
+                        cx,
+                        cy,
+                        r,
+                        fill: Some(col),
+                        ..
+                    } => {
+                        let min_x = (*cx - *r).max(0.0) as usize;
+                        let max_x = ((*cx + *r).min(self.width as f32)) as usize;
+                        let min_y = (*cy - *r).max(0.0) as usize;
+                        let max_y = ((*cy + *r).min(self.height as f32)) as usize;
 
-                            let r2 = *r * *r;
-                            for py in min_y..max_y {
-                                let dy = py as f32 - *cy;
-                                for px in min_x..max_x {
-                                    let dx = px as f32 - *cx;
-                                    if dx * dx + dy * dy <= r2 {
-                                        surface.blend_pixel(px, py, col.r, col.g, col.b, col.a);
-                                    }
+                        let r2 = *r * *r;
+                        for py in min_y..max_y {
+                            let dy = py as f32 - *cy;
+                            for px in min_x..max_x {
+                                let dx = px as f32 - *cx;
+                                if dx * dx + dy * dy <= r2 {
+                                    surface.blend_pixel(px, py, col.r, col.g, col.b, col.a);
                                 }
                             }
                         }

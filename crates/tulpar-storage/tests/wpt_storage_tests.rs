@@ -12,7 +12,9 @@ use tulpar_storage::{
 fn test_wpt_local_storage_quota_exceeded() {
     // 100 KB custom quota for fast deterministic testing
     let quota = QuotaManager::with_quotas(100 * 1024, 10 * 1024 * 1024);
-    let engine = StorageEngine::in_memory().unwrap().with_quota_manager(quota);
+    let engine = StorageEngine::in_memory()
+        .unwrap()
+        .with_quota_manager(quota);
     let partition = StoragePartitionKey::for_origin("https://app.example.com");
     let ls = LocalStorageArea::new(engine, partition);
 
@@ -38,7 +40,7 @@ fn test_wpt_cross_origin_isolation_strictly_enforced() {
 
     let origin_a = StoragePartitionKey::for_origin("https://bank.com:443");
     let origin_b = StoragePartitionKey::for_origin("https://bank.com:8443"); // Different port
-    let origin_c = StoragePartitionKey::for_origin("http://bank.com:443");  // Different scheme
+    let origin_c = StoragePartitionKey::for_origin("http://bank.com:443"); // Different scheme
     let origin_d = StoragePartitionKey::for_origin("https://attacker.com");
 
     let ls_a = LocalStorageArea::new(engine.clone(), origin_a.clone());
@@ -70,14 +72,10 @@ fn test_wpt_double_keyed_partition_chips() {
     let engine = StorageEngine::in_memory().unwrap();
 
     // Embedded widget (cdn.widget.com) embedded in site1.com vs site2.com
-    let part_site1 = StoragePartitionKey::for_origin_and_site(
-        "https://cdn.widget.com",
-        "https://site1.com",
-    );
-    let part_site2 = StoragePartitionKey::for_origin_and_site(
-        "https://cdn.widget.com",
-        "https://site2.com",
-    );
+    let part_site1 =
+        StoragePartitionKey::for_origin_and_site("https://cdn.widget.com", "https://site1.com");
+    let part_site2 =
+        StoragePartitionKey::for_origin_and_site("https://cdn.widget.com", "https://site2.com");
 
     let ls1 = LocalStorageArea::new(engine.clone(), part_site1);
     let ls2 = LocalStorageArea::new(engine.clone(), part_site2);
@@ -99,9 +97,15 @@ fn test_wpt_clear_site_data_subdomains_cookie_and_storage() {
     let pk_sub2 = StoragePartitionKey::for_origin("https://docs.example.co.uk");
     let pk_other = StoragePartitionKey::for_origin("https://example.com");
 
-    engine.set_local_storage(&pk_sub1, "auth", "token1").unwrap();
-    engine.set_local_storage(&pk_sub2, "auth", "token2").unwrap();
-    engine.set_local_storage(&pk_other, "auth", "token3").unwrap();
+    engine
+        .set_local_storage(&pk_sub1, "auth", "token1")
+        .unwrap();
+    engine
+        .set_local_storage(&pk_sub2, "auth", "token2")
+        .unwrap();
+    engine
+        .set_local_storage(&pk_other, "auth", "token3")
+        .unwrap();
 
     // Clear site data for schemeful site "https://example.co.uk"
     engine
@@ -130,7 +134,9 @@ fn test_wpt_sqlite_crash_recovery_and_wal() {
     {
         let engine = StorageEngine::open(&db_path).unwrap();
         assert!(engine.check_integrity().unwrap());
-        engine.set_local_storage(&partition, "status", "persisted").unwrap();
+        engine
+            .set_local_storage(&partition, "status", "persisted")
+            .unwrap();
     }
 
     // Phase 2: Reopen from disk, verify WAL recovery and data integrity

@@ -1,8 +1,8 @@
 //! TLS configuration and certificate verification per ADR-0004.
 
-use std::sync::Arc;
 use rustls::client::ClientConfig;
 use rustls::RootCertStore;
+use std::sync::Arc;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum TlsError {
@@ -15,7 +15,9 @@ impl std::fmt::Display for TlsError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             Self::HandshakeFailed(msg) => write!(f, "TLS handshake failed: {}", msg),
-            Self::CertificateValidationFailed(msg) => write!(f, "TLS certificate verification failed: {}", msg),
+            Self::CertificateValidationFailed(msg) => {
+                write!(f, "TLS certificate verification failed: {}", msg)
+            }
             Self::InvalidServerName(msg) => write!(f, "Invalid TLS server name: {}", msg),
         }
     }

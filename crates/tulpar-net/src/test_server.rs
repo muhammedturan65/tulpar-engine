@@ -9,11 +9,14 @@ use std::sync::{Arc, Mutex};
 use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
+pub type RouteHandler = Box<dyn Fn(&TestServerRequest) -> TestServerResponse + Send + 'static>;
+pub type RouteMap = Arc<Mutex<HashMap<String, RouteHandler>>>;
+
 pub struct LocalTestServer {
     port: u16,
     shutdown: Arc<AtomicBool>,
     server_thread: Option<JoinHandle<()>>,
-    routes: Arc<Mutex<HashMap<String, Box<dyn Fn(&TestServerRequest) -> TestServerResponse + Send + 'static>>>>,
+    routes: RouteMap,
 }
 
 #[derive(Debug, Clone)]
@@ -82,14 +85,15 @@ impl LocalTestServer {
     /// Starts a local HTTP server bound to an OS-assigned dynamic port on 127.0.0.1.
     pub fn start() -> Self {
         let listener = TcpListener::bind("127.0.0.1:0").expect("Failed to bind local test server");
-        listener.set_nonblocking(true).expect("Failed to set non-blocking");
+        listener
+            .set_nonblocking(true)
+            .expect("Failed to set non-blocking");
         let port = listener.local_addr().unwrap().port();
 
         let shutdown = Arc::new(AtomicBool::new(false));
         let shutdown_clone = shutdown.clone();
 
-        let routes: Arc<Mutex<HashMap<String, Box<dyn Fn(&TestServerRequest) -> TestServerResponse + Send + 'static>>>> =
-            Arc::new(Mutex::new(HashMap::new()));
+        let routes: RouteMap = Arc::new(Mutex::new(HashMap::new()));
         let routes_clone = routes.clone();
 
         let server_thread = thread::spawn(move || {
@@ -121,7 +125,11 @@ impl LocalTestServer {
     }
 
     pub fn url(&self, path: &str) -> String {
-        let clean_path = if path.starts_with('/') { path } else { &format!("/{}", path) };
+        let clean_path = if path.starts_with('/') {
+            path
+        } else {
+            &format!("/{}", path)
+        };
         format!("http://127.0.0.1:{}{}", self.port, clean_path)
     }
 
@@ -129,7 +137,10 @@ impl LocalTestServer {
     where
         F: Fn(&TestServerRequest) -> TestServerResponse + Send + 'static,
     {
-        self.routes.lock().unwrap().insert(path.into(), Box::new(handler));
+        self.routes
+            .lock()
+            .unwrap()
+            .insert(path.into(), Box::new(handler));
     }
 }
 
@@ -142,10 +153,7 @@ impl Drop for LocalTestServer {
     }
 }
 
-fn handle_connection(
-    mut stream: TcpStream,
-    routes: &Arc<Mutex<HashMap<String, Box<dyn Fn(&TestServerRequest) -> TestServerResponse + Send + 'static>>>>,
-) {
+fn handle_connection(mut stream: TcpStream, routes: &RouteMap) {
     let mut reader = BufReader::new(&mut stream);
     let mut request_line = String::new();
     if reader.read_line(&mut request_line).is_err() || request_line.is_empty() {
@@ -159,7 +167,11 @@ fn handle_connection(
 
     let method = parts[0].to_string();
     let full_path = parts[1].to_string();
-    let path = full_path.split('?').next().unwrap_or(&full_path).to_string();
+    let path = full_path
+        .split('?')
+        .next()
+        .unwrap_or(&full_path)
+        .to_string();
     let query = full_path.split_once('?').map(|(_, q)| q.to_string());
 
     let mut headers = HashMap::new();
@@ -230,7 +242,9 @@ mod tests {
         server.add_route("/hello", |_req| TestServerResponse::ok("Hello Tulpar!"));
 
         let mut stream = TcpStream::connect(format!("127.0.0.1:{}", server.port())).unwrap();
-        stream.write_all(b"GET /hello HTTP/1.1\r\nHost: localhost\r\n\r\n").unwrap();
+        stream
+            .write_all(b"GET /hello HTTP/1.1\r\nHost: localhost\r\n\r\n")
+            .unwrap();
 
         let mut buf = String::new();
         let mut reader = BufReader::new(stream);

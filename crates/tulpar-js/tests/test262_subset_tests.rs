@@ -139,5 +139,7 @@ fn test262_infinite_loop_protection() {
     adapter.set_instruction_limit(Some(100));
     let err = adapter.execute_script("while (true) {}").unwrap_err();
     assert_eq!(err.name, "RangeError");
-    assert!(err.message.contains("Runtime limit exceeded") || err.message.contains("Loop iteration"));
+    assert!(
+        err.message.contains("Runtime limit exceeded") || err.message.contains("Loop iteration")
+    );
 }

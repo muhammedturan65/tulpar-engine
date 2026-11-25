@@ -64,7 +64,7 @@ impl<'a> Tokenizer<'a> {
         Self {
             chars: input.chars(),
             state: TokenizerState::Data,
-            reconsume: Vec::new(),
+            reconsume: Vec::with_capacity(8),
             emitted_tokens: VecDeque::new(),
             current_tag: None,
             current_attr_name: String::new(),
@@ -157,8 +157,7 @@ impl<'a> Tokenizer<'a> {
                 }
 
                 while let Some(c_num) = self.chars.clone().next() {
-                    if (is_hex && c_num.is_ascii_hexdigit())
-                        || (!is_hex && c_num.is_ascii_digit())
+                    if (is_hex && c_num.is_ascii_hexdigit()) || (!is_hex && c_num.is_ascii_digit())
                     {
                         self.next_char();
                         num_str.push(c_num);
@@ -483,11 +482,11 @@ impl<'a> Tokenizer<'a> {
                         }
                     }
 
-                    if lookahead.starts_with("--") {
+                    if let Some(rest) = lookahead.strip_prefix("--") {
                         self.current_comment.clear();
                         self.state = TokenizerState::Comment;
                         // Put back extra chars if any
-                        for ch in lookahead[2..].chars().rev() {
+                        for ch in rest.chars().rev() {
                             self.reconsume(ch);
                         }
                     } else if lookahead.to_ascii_uppercase().starts_with("DOCTYPE") {
@@ -579,21 +578,24 @@ impl<'a> Tokenizer<'a> {
                     _ => self.state = TokenizerState::BogusDoctype,
                 },
 
-                TokenizerState::BogusDoctype => match c {
-                    '>' => {
+                TokenizerState::BogusDoctype => {
+                    if c == '>' {
                         self.state = TokenizerState::Data;
                         let doctype = std::mem::take(&mut self.current_doctype);
                         self.emit(Token::Doctype(doctype));
                     }
-                    _ => {}
-                },
+                }
 
                 // Rawtext/Rcdata/Script end tag matching
-                TokenizerState::RawtextLessThanSign | TokenizerState::RcdataLessThanSign | TokenizerState::ScriptDataLessThanSign => {
+                TokenizerState::RawtextLessThanSign
+                | TokenizerState::RcdataLessThanSign
+                | TokenizerState::ScriptDataLessThanSign => {
                     if c == '/' {
                         self.temp_buffer.clear();
                         self.state = match self.state {
-                            TokenizerState::RawtextLessThanSign => TokenizerState::RawtextEndTagOpen,
+                            TokenizerState::RawtextLessThanSign => {
+                                TokenizerState::RawtextEndTagOpen
+                            }
                             TokenizerState::RcdataLessThanSign => TokenizerState::RcdataEndTagOpen,
                             _ => TokenizerState::ScriptDataEndTagOpen,
                         };
@@ -604,7 +606,9 @@ impl<'a> Tokenizer<'a> {
                     }
                 }
 
-                TokenizerState::RawtextEndTagOpen | TokenizerState::RcdataEndTagOpen | TokenizerState::ScriptDataEndTagOpen => {
+                TokenizerState::RawtextEndTagOpen
+                | TokenizerState::RcdataEndTagOpen
+                | TokenizerState::ScriptDataEndTagOpen => {
                     if c.is_ascii_alphabetic() {
                         self.current_tag = Some(TagToken::new_end(c.to_string()));
                         self.temp_buffer.push(c.to_ascii_lowercase());
@@ -621,7 +625,9 @@ impl<'a> Tokenizer<'a> {
                     }
                 }
 
-                TokenizerState::RawtextEndTagName | TokenizerState::RcdataEndTagName | TokenizerState::ScriptDataEndTagName => {
+                TokenizerState::RawtextEndTagName
+                | TokenizerState::RcdataEndTagName
+                | TokenizerState::ScriptDataEndTagName => {
                     if c == '>' && self.temp_buffer == self.appropriate_end_tag {
                         self.state = TokenizerState::Data;
                         self.emit_current_tag();
@@ -667,7 +673,8 @@ mod tests {
 
     #[test]
     fn test_tokenize_simple_tags_and_attributes() {
-        let mut tokenizer = Tokenizer::new(r#"<div id="main" class='hero' hidden>Hello &amp; World</div>"#);
+        let mut tokenizer =
+            Tokenizer::new(r#"<div id="main" class='hero' hidden>Hello &amp; World</div>"#);
         let tokens = tokenizer.tokenize_all();
 
         match &tokens[0] {
@@ -690,7 +697,10 @@ mod tests {
             .collect();
         assert_eq!(text, "Hello & World");
 
-        let last_tag = tokens.iter().find(|t| matches!(t, Token::EndTag(_))).unwrap();
+        let last_tag = tokens
+            .iter()
+            .find(|t| matches!(t, Token::EndTag(_)))
+            .unwrap();
         match last_tag {
             Token::EndTag(tag) => assert_eq!(tag.name, "div"),
             _ => panic!("Expected EndTag"),

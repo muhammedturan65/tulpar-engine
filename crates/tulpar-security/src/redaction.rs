@@ -11,13 +11,7 @@ impl SensitiveDataRedactor {
         let mut result = input.to_string();
 
         // 1. Redact Authorization headers: Bearer and Basic tokens
-        result = redact_regex_simple(&result, "Bearer ", |token| {
-            if token.is_empty() {
-                "[REDACTED_BEARER]".to_string()
-            } else {
-                "[REDACTED_BEARER]".to_string()
-            }
-        });
+        result = redact_regex_simple(&result, "Bearer ", |_| "[REDACTED_BEARER]".to_string());
         result = redact_regex_simple(&result, "Basic ", |_| "[REDACTED_BASIC]".to_string());
 
         // 2. Redact Cookie / Set-Cookie headers in strings
@@ -25,7 +19,14 @@ impl SensitiveDataRedactor {
         result = redact_regex_simple(&result, "Set-Cookie: ", |_| "[REDACTED_COOKIE]".to_string());
 
         // 3. Redact common URL secret query params: password, secret, token, api_key
-        for key in &["password", "secret", "token", "api_key", "access_token", "auth"] {
+        for key in &[
+            "password",
+            "secret",
+            "token",
+            "api_key",
+            "access_token",
+            "auth",
+        ] {
             let pattern = format!("{}=", key);
             result = redact_param(&result, &pattern);
         }
@@ -54,7 +55,10 @@ impl SensitiveDataRedactor {
                     (k.clone(), "[REDACTED_AUTH]".to_string())
                 } else if lower == "cookie" || lower == "set-cookie" {
                     (k.clone(), "[REDACTED_COOKIE]".to_string())
-                } else if lower.contains("key") || lower.contains("secret") || lower.contains("token") {
+                } else if lower.contains("key")
+                    || lower.contains("secret")
+                    || lower.contains("token")
+                {
                     (k.clone(), "[REDACTED_SECRET]".to_string())
                 } else {
                     (k.clone(), v.clone())
@@ -71,7 +75,10 @@ where
     let mut output = String::new();
     let mut remainder = text;
 
-    while let Some(pos) = remainder.to_ascii_lowercase().find(&prefix.to_ascii_lowercase()) {
+    while let Some(pos) = remainder
+        .to_ascii_lowercase()
+        .find(&prefix.to_ascii_lowercase())
+    {
         output.push_str(&remainder[..pos]);
         output.push_str(prefix);
         let after = &remainder[pos + prefix.len()..];
@@ -90,12 +97,15 @@ fn redact_param(text: &str, param_prefix: &str) -> String {
     let mut output = String::new();
     let mut remainder = text;
 
-    while let Some(pos) = remainder.to_ascii_lowercase().find(&param_prefix.to_ascii_lowercase()) {
+    while let Some(pos) = remainder
+        .to_ascii_lowercase()
+        .find(&param_prefix.to_ascii_lowercase())
+    {
         output.push_str(&remainder[..pos]);
         output.push_str(param_prefix);
         let after = &remainder[pos + param_prefix.len()..];
         let val_end = after
-            .find(|c: char| c == '&' || c == ' ' || c == '"' || c == '\'' || c == '\n' || c == '}')
+            .find(['&', ' ', '"', '\'', '\n', '}'])
             .unwrap_or(after.len());
         output.push_str("[REDACTED]");
         remainder = &after[val_end..];
@@ -150,7 +160,10 @@ fn redact_private_keys(text: &str) -> String {
         output.push_str(&remainder[..start]);
         if let Some(end) = remainder[start..].find("-----END") {
             let after_end = &remainder[start + end..];
-            if let Some(final_dashes) = after_end.find("-----\n").or_else(|| after_end.find("-----")) {
+            if let Some(final_dashes) = after_end
+                .find("-----\n")
+                .or_else(|| after_end.find("-----"))
+            {
                 let total_end = start + end + final_dashes + 5;
                 output.push_str("[REDACTED_PRIVATE_KEY_BLOCK]");
                 remainder = &remainder[total_end..];

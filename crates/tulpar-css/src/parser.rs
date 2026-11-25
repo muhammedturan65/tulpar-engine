@@ -90,10 +90,7 @@ impl CssParser {
         stylesheet
     }
 
-    fn consume_declaration_block(
-        tokens: &[CssToken],
-        mut i: usize,
-    ) -> (Vec<Declaration>, usize) {
+    fn consume_declaration_block(tokens: &[CssToken], mut i: usize) -> (Vec<Declaration>, usize) {
         let mut declarations = Vec::new();
         let mut curr_name = String::new();
         let mut curr_val_tokens = Vec::new();
@@ -196,7 +193,16 @@ impl CssParser {
             match &tokens[i] {
                 CssToken::Whitespace => {
                     // Could be descendant combinator if between compounds
-                    if has_token && i + 1 < tokens.len() && !matches!(tokens[i + 1], CssToken::Delim('>') | CssToken::Delim('+') | CssToken::Delim('~') | CssToken::EndOfFile) {
+                    if has_token
+                        && i + 1 < tokens.len()
+                        && !matches!(
+                            tokens[i + 1],
+                            CssToken::Delim('>')
+                                | CssToken::Delim('+')
+                                | CssToken::Delim('~')
+                                | CssToken::EndOfFile
+                        )
+                    {
                         compounds.push(std::mem::take(&mut curr_compound));
                         combinators.push(Combinator::Descendant);
                         has_token = false;
@@ -256,7 +262,9 @@ impl CssParser {
                 CssToken::Colon => {
                     if i + 1 < tokens.len() {
                         if let CssToken::Ident(pseudo_name) = &tokens[i + 1] {
-                            curr_compound.pseudo_classes.push(pseudo_name.to_ascii_lowercase());
+                            curr_compound
+                                .pseudo_classes
+                                .push(pseudo_name.to_ascii_lowercase());
                             has_token = true;
                             i += 2;
                             continue;
@@ -275,19 +283,31 @@ impl CssParser {
                         match &tokens[i] {
                             CssToken::Ident(s) if attr_name.is_empty() => attr_name = s.clone(),
                             CssToken::Delim('=') => op = AttributeOperator::Exact,
-                            CssToken::Delim('~') if i + 1 < tokens.len() && tokens[i + 1] == CssToken::Delim('=') => {
+                            CssToken::Delim('~')
+                                if i + 1 < tokens.len()
+                                    && tokens[i + 1] == CssToken::Delim('=') =>
+                            {
                                 op = AttributeOperator::Includes;
                                 i += 1;
                             }
-                            CssToken::Delim('^') if i + 1 < tokens.len() && tokens[i + 1] == CssToken::Delim('=') => {
+                            CssToken::Delim('^')
+                                if i + 1 < tokens.len()
+                                    && tokens[i + 1] == CssToken::Delim('=') =>
+                            {
                                 op = AttributeOperator::Prefix;
                                 i += 1;
                             }
-                            CssToken::Delim('$') if i + 1 < tokens.len() && tokens[i + 1] == CssToken::Delim('=') => {
+                            CssToken::Delim('$')
+                                if i + 1 < tokens.len()
+                                    && tokens[i + 1] == CssToken::Delim('=') =>
+                            {
                                 op = AttributeOperator::Suffix;
                                 i += 1;
                             }
-                            CssToken::Delim('*') if i + 1 < tokens.len() && tokens[i + 1] == CssToken::Delim('=') => {
+                            CssToken::Delim('*')
+                                if i + 1 < tokens.len()
+                                    && tokens[i + 1] == CssToken::Delim('=') =>
+                            {
                                 op = AttributeOperator::Substring;
                                 i += 1;
                             }

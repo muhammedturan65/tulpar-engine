@@ -84,24 +84,51 @@ impl ProcessIpcEnvelope {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ProtocolError {
-    ProtocolVersionMismatch { expected: u32, actual: u32 },
-    PayloadSizeExceeded { size_bytes: usize, max_bytes: usize },
+    ProtocolVersionMismatch {
+        expected: u32,
+        actual: u32,
+    },
+    PayloadSizeExceeded {
+        size_bytes: usize,
+        max_bytes: usize,
+    },
     MalformedJson(String),
-    OriginSpoofingDetected { sender_site: String, message_site: String },
+    OriginSpoofingDetected {
+        sender_site: String,
+        message_site: String,
+    },
 }
 
 impl fmt::Display for ProtocolError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::ProtocolVersionMismatch { expected, actual } => {
-                write!(f, "IPC Protocol version mismatch: expected v{}, received v{}", expected, actual)
+                write!(
+                    f,
+                    "IPC Protocol version mismatch: expected v{}, received v{}",
+                    expected, actual
+                )
             }
-            Self::PayloadSizeExceeded { size_bytes, max_bytes } => {
-                write!(f, "IPC payload size {} exceeds limit {} bytes", size_bytes, max_bytes)
+            Self::PayloadSizeExceeded {
+                size_bytes,
+                max_bytes,
+            } => {
+                write!(
+                    f,
+                    "IPC payload size {} exceeds limit {} bytes",
+                    size_bytes, max_bytes
+                )
             }
             Self::MalformedJson(s) => write!(f, "Malformed IPC JSON payload: {}", s),
-            Self::OriginSpoofingDetected { sender_site, message_site } => {
-                write!(f, "Site isolation violation: sender site '{}' cannot issue request for site '{}'", sender_site, message_site)
+            Self::OriginSpoofingDetected {
+                sender_site,
+                message_site,
+            } => {
+                write!(
+                    f,
+                    "Site isolation violation: sender site '{}' cannot issue request for site '{}'",
+                    sender_site, message_site
+                )
             }
         }
     }

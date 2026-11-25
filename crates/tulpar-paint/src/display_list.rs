@@ -8,10 +8,7 @@ use tulpar_style::Color;
 #[derive(Debug, Clone, PartialEq)]
 pub enum DisplayItem {
     /// Fills a rectangle with a solid color.
-    FillRect {
-        rect: Rect<f32>,
-        color: Color,
-    },
+    FillRect { rect: Rect<f32>, color: Color },
     /// Draws four borders around a rectangle.
     DrawBorder {
         rect: Rect<f32>,
@@ -26,15 +23,11 @@ pub enum DisplayItem {
         color: Color,
     },
     /// Pushes a clipping rectangular region onto the clip stack.
-    PushClip {
-        rect: Rect<f32>,
-    },
+    PushClip { rect: Rect<f32> },
     /// Pops the top clipping rectangular region.
     PopClip,
     /// Pushes an alpha opacity factor onto the opacity stack.
-    PushOpacity {
-        opacity: f32,
-    },
+    PushOpacity { opacity: f32 },
     /// Pops the top opacity factor.
     PopOpacity,
 }
@@ -74,11 +67,22 @@ impl DisplayList {
                 DisplayItem::FillRect { rect, color } => {
                     out.push_str(&format!(
                         "[{:>3}] FillRect      ({:.1}, {:.1}) {:.1}x{:.1}  rgba({}, {}, {}, {})\n",
-                        i, rect.origin.x, rect.origin.y, rect.size.width, rect.size.height,
-                        color.r, color.g, color.b, color.a
+                        i,
+                        rect.origin.x,
+                        rect.origin.y,
+                        rect.size.width,
+                        rect.size.height,
+                        color.r,
+                        color.g,
+                        color.b,
+                        color.a
                     ));
                 }
-                DisplayItem::DrawBorder { rect, widths, color } => {
+                DisplayItem::DrawBorder {
+                    rect,
+                    widths,
+                    color,
+                } => {
                     out.push_str(&format!(
                         "[{:>3}] DrawBorder    ({:.1}, {:.1}) {:.1}x{:.1}  borders=[T:{:.1}, R:{:.1}, B:{:.1}, L:{:.1}]  rgba({}, {}, {}, {})\n",
                         i, rect.origin.x, rect.origin.y, rect.size.width, rect.size.height,
@@ -86,7 +90,12 @@ impl DisplayList {
                         color.r, color.g, color.b, color.a
                     ));
                 }
-                DisplayItem::DrawText { rect, text, font_size, color } => {
+                DisplayItem::DrawText {
+                    rect,
+                    text,
+                    font_size,
+                    color,
+                } => {
                     out.push_str(&format!(
                         "[{:>3}] DrawText      ({:.1}, {:.1}) {:.1}x{:.1}  \"{}\" (fs={:.1}) rgba({}, {}, {}, {})\n",
                         i, rect.origin.x, rect.origin.y, rect.size.width, rect.size.height,

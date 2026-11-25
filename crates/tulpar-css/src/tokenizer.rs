@@ -201,7 +201,7 @@ impl<'a> CssTokenizer<'a> {
                 let ident = self.consume_ident(ch);
                 if ident.eq_ignore_ascii_case("url") && self.peek() == Some('(') {
                     self.next_char(); // consume '('
-                    // Skip whitespace
+                                      // Skip whitespace
                     while let Some(ws) = self.peek() {
                         if ws.is_whitespace() {
                             self.next_char();
@@ -305,8 +305,14 @@ mod tests {
         let tokens = tokenizer.tokenize_all();
 
         // Must tokenize url without corrupting p and h1
-        assert!(tokens.iter().any(|t| matches!(t, CssToken::Url(u) if u == "http://example.com/logo.png")));
-        assert!(tokens.iter().any(|t| matches!(t, CssToken::Ident(i) if i == "p")));
-        assert!(tokens.iter().any(|t| matches!(t, CssToken::Ident(i) if i == "h1")));
+        assert!(tokens
+            .iter()
+            .any(|t| matches!(t, CssToken::Url(u) if u == "http://example.com/logo.png")));
+        assert!(tokens
+            .iter()
+            .any(|t| matches!(t, CssToken::Ident(i) if i == "p")));
+        assert!(tokens
+            .iter()
+            .any(|t| matches!(t, CssToken::Ident(i) if i == "h1")));
     }
 }

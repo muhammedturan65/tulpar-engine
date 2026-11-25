@@ -17,9 +17,9 @@ use std::time::Duration;
 use tulpar_process::{
     parse_and_validate_envelope, BrowserCoordinator, CrashSupervisor, IpcChannel, IpcChannelError,
     ProcessExecutionMode, ProcessIpcEnvelope, ProcessIpcPayload, ProcessKind, ProcessMetadata,
-    ProtocolError, SharedMemoryBuffer, ShmemError, SiteIsolationPool, TabHealthState,
-    TaskPriority, TaskScheduler, BROWSER_COORDINATOR_PID, CURRENT_PROTOCOL_VERSION,
-    MAX_IPC_MESSAGE_SIZE, MAX_SHMEM_BUFFER_BYTES,
+    ProtocolError, SharedMemoryBuffer, ShmemError, SiteIsolationPool, TabHealthState, TaskPriority,
+    TaskScheduler, BROWSER_COORDINATOR_PID, CURRENT_PROTOCOL_VERSION, MAX_IPC_MESSAGE_SIZE,
+    MAX_SHMEM_BUFFER_BYTES,
 };
 
 #[test]
@@ -72,7 +72,10 @@ fn test_oversized_payload_rejection() {
         .expect_err("oversized payload must be rejected");
 
     match err {
-        ProtocolError::PayloadSizeExceeded { size_bytes, max_bytes } => {
+        ProtocolError::PayloadSizeExceeded {
+            size_bytes,
+            max_bytes,
+        } => {
             assert_eq!(size_bytes, 1024);
             assert_eq!(max_bytes, 512);
         }
@@ -102,9 +105,13 @@ fn test_bounded_channel_backpressure() {
             i as u64,
             100,
             BROWSER_COORDINATOR_PID,
-            ProcessIpcPayload::Heartbeat { timestamp: i as u64 },
+            ProcessIpcPayload::Heartbeat {
+                timestamp: i as u64,
+            },
         );
-        channel.send(env).expect("send within capacity must succeed");
+        channel
+            .send(env)
+            .expect("send within capacity must succeed");
     }
 
     assert_eq!(channel.pending_count(), 3);
@@ -116,9 +123,14 @@ fn test_bounded_channel_backpressure() {
         BROWSER_COORDINATOR_PID,
         ProcessIpcPayload::Heartbeat { timestamp: 99 },
     );
-    let err = channel.send(overflow_env).expect_err("saturation must trigger backpressure");
+    let err = channel
+        .send(overflow_env)
+        .expect_err("saturation must trigger backpressure");
     match err {
-        IpcChannelError::BackpressureLimitReached { pending, capacity: cap } => {
+        IpcChannelError::BackpressureLimitReached {
+            pending,
+            capacity: cap,
+        } => {
             assert_eq!(pending, 3);
             assert_eq!(cap, 3);
         }
@@ -136,7 +148,9 @@ fn test_bounded_channel_backpressure() {
         BROWSER_COORDINATOR_PID,
         ProcessIpcPayload::Heartbeat { timestamp: 100 },
     );
-    channel.send(next_env).expect("send after drain must succeed");
+    channel
+        .send(next_env)
+        .expect("send after drain must succeed");
 }
 
 #[test]
@@ -153,7 +167,9 @@ fn test_channel_close_rejects_sends() {
         BROWSER_COORDINATOR_PID,
         ProcessIpcPayload::Heartbeat { timestamp: 1 },
     );
-    let err = channel.send(env).expect_err("closed channel must reject sends");
+    let err = channel
+        .send(env)
+        .expect_err("closed channel must reject sends");
     assert_eq!(err, IpcChannelError::ChannelClosed);
 }
 
@@ -176,7 +192,10 @@ fn test_site_isolation_cross_site_separation() {
         ProcessExecutionMode::MultiProcess,
     );
     assert!(!reused_b);
-    assert_ne!(pid_a, pid_b, "Different schemeful sites MUST be in separate processes");
+    assert_ne!(
+        pid_a, pid_b,
+        "Different schemeful sites MUST be in separate processes"
+    );
 
     // Same Site A reuse
     let (pid_a2, reused_a2) = pool.get_or_create_renderer_for_site(
@@ -185,7 +204,10 @@ fn test_site_isolation_cross_site_separation() {
         ProcessExecutionMode::MultiProcess,
     );
     assert!(reused_a2);
-    assert_eq!(pid_a, pid_a2, "Same schemeful site navigations MUST reuse existing renderer");
+    assert_eq!(
+        pid_a, pid_a2,
+        "Same schemeful site navigations MUST reuse existing renderer"
+    );
 
     assert_eq!(pool.active_renderer_count(), 2);
 }
@@ -218,12 +240,15 @@ fn test_shared_memory_zero_copy_ownership_transfer() {
     let width = 200;
     let height = 150;
 
-    let mut buffer = SharedMemoryBuffer::allocate(width, height)
-        .expect("buffer creation should succeed");
+    let mut buffer =
+        SharedMemoryBuffer::allocate(width, height).expect("buffer creation should succeed");
 
     assert_eq!(buffer.width, 200);
     assert_eq!(buffer.height, 150);
-    assert_eq!(buffer.as_slice().unwrap().len(), (width * height * 4) as usize);
+    assert_eq!(
+        buffer.as_slice().unwrap().len(),
+        (width * height * 4) as usize
+    );
 
     // Write sample data to mutable slice
     {
@@ -242,14 +267,16 @@ fn test_shared_memory_zero_copy_ownership_transfer() {
     // Subsequent access to consumed buffer must fail
     let err = buffer.take_data().expect_err("second take_data must fail");
     assert_eq!(err, ShmemError::BufferAlreadyConsumed);
-    assert_eq!(buffer.as_slice().unwrap_err(), ShmemError::BufferAlreadyConsumed);
+    assert_eq!(
+        buffer.as_slice().unwrap_err(),
+        ShmemError::BufferAlreadyConsumed
+    );
 }
 
 #[test]
 fn test_shared_memory_allocation_limits() {
     // Attempting allocation exceeding 32MB limit (e.g. 5000 x 5000 x 4 bytes = 100 MB)
-    let err = SharedMemoryBuffer::allocate(5000, 5000)
-        .expect_err("oversized allocation must fail");
+    let err = SharedMemoryBuffer::allocate(5000, 5000).expect_err("oversized allocation must fail");
     match err {
         ShmemError::SizeExceedsMaximum { requested, max } => {
             assert_eq!(requested, 5000 * 5000 * 4);
@@ -266,7 +293,10 @@ fn test_crash_supervisor_and_tab_recovery() {
     let renderer_pid = 101;
 
     supervisor.register_tab(tab_id, renderer_pid);
-    assert_eq!(supervisor.get_tab_state(tab_id), Some(&TabHealthState::Healthy));
+    assert_eq!(
+        supervisor.get_tab_state(tab_id),
+        Some(&TabHealthState::Healthy)
+    );
 
     // Simulate renderer crash containing sensitive information
     let raw_error = "Segmentation fault at 0x7fff with Bearer secret_token_xyz123 and password=SuperSecretPassword!";
@@ -299,7 +329,10 @@ fn test_crash_supervisor_and_tab_recovery() {
     // Reload tab to recover
     let new_renderer_pid = 105;
     supervisor.reload_tab(tab_id, new_renderer_pid);
-    assert_eq!(supervisor.get_tab_state(tab_id), Some(&TabHealthState::Healthy));
+    assert_eq!(
+        supervisor.get_tab_state(tab_id),
+        Some(&TabHealthState::Healthy)
+    );
 }
 
 #[test]
@@ -310,13 +343,19 @@ fn test_gpu_crash_isolation_and_restart() {
 
     // Assign a tab to renderer 100
     coord.assign_renderer_for_site(1, "https://tulpar.org", 1000);
-    assert_eq!(coord.supervisor.get_tab_state(1), Some(&TabHealthState::Healthy));
+    assert_eq!(
+        coord.supervisor.get_tab_state(1),
+        Some(&TabHealthState::Healthy)
+    );
 
     // GPU process crashes
     coord.handle_process_crash(50, ProcessKind::Gpu, -1, "Direct3D Device Removed", 1050);
 
     // Renderer tab remains healthy! Only GPU PID is reset
-    assert_eq!(coord.supervisor.get_tab_state(1), Some(&TabHealthState::Healthy));
+    assert_eq!(
+        coord.supervisor.get_tab_state(1),
+        Some(&TabHealthState::Healthy)
+    );
     assert_eq!(coord.gpu_pid(), None);
 
     // Re-initialize fresh GPU process
@@ -380,7 +419,16 @@ fn test_honest_process_mode_reporting() {
     assert!(format!("{}", multi).contains("Multi-Process"));
     assert!(format!("{}", single).contains("Single-Process Fallback"));
 
-    let meta = ProcessMetadata::new(10, ProcessKind::Renderer, Some("https://a.com".into()), single, 100);
-    assert_eq!(meta.execution_mode, ProcessExecutionMode::SingleProcessFallback);
+    let meta = ProcessMetadata::new(
+        10,
+        ProcessKind::Renderer,
+        Some("https://a.com".into()),
+        single,
+        100,
+    );
+    assert_eq!(
+        meta.execution_mode,
+        ProcessExecutionMode::SingleProcessFallback
+    );
     assert!(meta.state.is_alive());
 }

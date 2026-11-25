@@ -57,7 +57,7 @@ impl Default for HighDpiManager {
 impl HighDpiManager {
     pub fn new(dpr: f32) -> Self {
         Self {
-            device_pixel_ratio: dpr.max(0.5).min(8.0),
+            device_pixel_ratio: dpr.clamp(0.5, 8.0),
         }
     }
 

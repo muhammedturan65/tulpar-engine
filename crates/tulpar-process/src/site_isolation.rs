@@ -4,7 +4,7 @@
 //! Different schemeful sites (e.g. https://a.com vs https://b.com) are NEVER colocated
 //! in the same renderer process. Same-site navigations reuse existing renderers.
 
-use crate::process::{ProcessId, ProcessKind, ProcessMetadata, ProcessState, ProcessExecutionMode};
+use crate::process::{ProcessExecutionMode, ProcessId, ProcessKind, ProcessMetadata, ProcessState};
 use std::collections::HashMap;
 
 pub const DEFAULT_MAX_RENDERERS: usize = 16;

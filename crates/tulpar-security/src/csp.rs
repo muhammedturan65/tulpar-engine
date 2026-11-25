@@ -31,18 +31,22 @@ impl CspDirective {
             Self::ObjectSrc => "object-src",
         }
     }
+}
 
-    pub fn from_str(name: &str) -> Option<Self> {
+impl std::str::FromStr for CspDirective {
+    type Err = ();
+
+    fn from_str(name: &str) -> Result<Self, Self::Err> {
         match name.to_ascii_lowercase().as_str() {
-            "default-src" => Some(Self::DefaultSrc),
-            "script-src" => Some(Self::ScriptSrc),
-            "style-src" => Some(Self::StyleSrc),
-            "connect-src" => Some(Self::ConnectSrc),
-            "img-src" => Some(Self::ImgSrc),
-            "font-src" => Some(Self::FontSrc),
-            "frame-ancestors" => Some(Self::FrameAncestors),
-            "object-src" => Some(Self::ObjectSrc),
-            _ => None,
+            "default-src" => Ok(Self::DefaultSrc),
+            "script-src" => Ok(Self::ScriptSrc),
+            "style-src" => Ok(Self::StyleSrc),
+            "connect-src" => Ok(Self::ConnectSrc),
+            "img-src" => Ok(Self::ImgSrc),
+            "font-src" => Ok(Self::FontSrc),
+            "frame-ancestors" => Ok(Self::FrameAncestors),
+            "object-src" => Ok(Self::ObjectSrc),
+            _ => Err(()),
         }
     }
 }
@@ -60,7 +64,7 @@ pub enum CspSource {
         port: Option<u16>,
     },
     WildcardHost(String), // e.g. *.example.com
-    Wildcard,            // *
+    Wildcard,             // *
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -88,7 +92,9 @@ impl ContentSecurityPolicy {
 
             let mut tokens = trimmed.split_whitespace();
             let Some(name) = tokens.next() else { continue };
-            let Some(directive) = CspDirective::from_str(name) else { continue };
+            let Ok(directive) = name.parse::<CspDirective>() else {
+                continue;
+            };
 
             let mut sources = Vec::new();
             for token in tokens {
@@ -105,7 +111,9 @@ impl ContentSecurityPolicy {
                     sources.push(CspSource::Wildcard);
                 } else if token_clean.ends_with(':') && !token_clean.contains("://") {
                     // Scheme source (e.g. https:, data:)
-                    sources.push(CspSource::Scheme(token_clean.trim_end_matches(':').to_string()));
+                    sources.push(CspSource::Scheme(
+                        token_clean.trim_end_matches(':').to_string(),
+                    ));
                 } else {
                     let mut item_scheme = None;
                     let mut host_part = token_clean;
@@ -189,7 +197,8 @@ impl ContentSecurityPolicy {
                     if let Origin::Tuple { scheme, host, port } = doc_origin {
                         if scheme == &target_scheme && host == &target_host {
                             let doc_port = *port;
-                            let tgt_port = target_port.unwrap_or(default_port_for_scheme(&target_scheme));
+                            let tgt_port =
+                                target_port.unwrap_or(default_port_for_scheme(&target_scheme));
                             if doc_port == tgt_port {
                                 return true;
                             }
@@ -203,10 +212,13 @@ impl ContentSecurityPolicy {
                 }
                 CspSource::Host { scheme, host, port } => {
                     let host_matches = host.eq_ignore_ascii_case(&target_host);
-                    let scheme_matches = scheme.as_ref().map_or(true, |s| s.eq_ignore_ascii_case(&target_scheme));
+                    let scheme_matches = scheme
+                        .as_ref()
+                        .is_none_or(|s| s.eq_ignore_ascii_case(&target_scheme));
                     let port_matches = match port {
                         Some(p) => {
-                            let tgt_port = target_port.unwrap_or(default_port_for_scheme(&target_scheme));
+                            let tgt_port =
+                                target_port.unwrap_or(default_port_for_scheme(&target_scheme));
                             *p == tgt_port
                         }
                         None => true,
@@ -215,13 +227,14 @@ impl ContentSecurityPolicy {
                         return true;
                     }
                 }
-                CspSource::WildcardHost(domain_suffix) => {
+                CspSource::WildcardHost(domain_suffix)
                     if target_host.ends_with(domain_suffix)
                         && (target_host.len() == domain_suffix.len()
-                            || target_host.as_bytes()[target_host.len() - domain_suffix.len() - 1] == b'.')
-                    {
-                        return true;
-                    }
+                            || target_host.as_bytes()
+                                [target_host.len() - domain_suffix.len() - 1]
+                                == b'.') =>
+                {
+                    return true;
                 }
                 _ => {}
             }

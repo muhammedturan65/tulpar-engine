@@ -7,22 +7,52 @@ use std::fmt;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ExhaustionError {
-    RecursionLimitExceeded { current_depth: usize, max_depth: usize },
-    TokenLimitExceeded { current_count: usize, max_count: usize },
-    PayloadSizeExceeded { current_bytes: usize, max_bytes: usize },
+    RecursionLimitExceeded {
+        current_depth: usize,
+        max_depth: usize,
+    },
+    TokenLimitExceeded {
+        current_count: usize,
+        max_count: usize,
+    },
+    PayloadSizeExceeded {
+        current_bytes: usize,
+        max_bytes: usize,
+    },
 }
 
 impl fmt::Display for ExhaustionError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::RecursionLimitExceeded { current_depth, max_depth } => {
-                write!(f, "Recursion depth limit exceeded: {} > max {}", current_depth, max_depth)
+            Self::RecursionLimitExceeded {
+                current_depth,
+                max_depth,
+            } => {
+                write!(
+                    f,
+                    "Recursion depth limit exceeded: {} > max {}",
+                    current_depth, max_depth
+                )
             }
-            Self::TokenLimitExceeded { current_count, max_count } => {
-                write!(f, "Token count limit exceeded: {} > max {}", current_count, max_count)
+            Self::TokenLimitExceeded {
+                current_count,
+                max_count,
+            } => {
+                write!(
+                    f,
+                    "Token count limit exceeded: {} > max {}",
+                    current_count, max_count
+                )
             }
-            Self::PayloadSizeExceeded { current_bytes, max_bytes } => {
-                write!(f, "Payload size limit exceeded: {} bytes > max {} bytes", current_bytes, max_bytes)
+            Self::PayloadSizeExceeded {
+                current_bytes,
+                max_bytes,
+            } => {
+                write!(
+                    f,
+                    "Payload size limit exceeded: {} bytes > max {} bytes",
+                    current_bytes, max_bytes
+                )
             }
         }
     }

@@ -29,7 +29,10 @@ fn test_wpt_microtask_checkpoint_order() {
     "#;
 
     adapter.execute_script(script).unwrap();
-    event_loop.borrow_mut().run_until_idle(&mut adapter).unwrap();
+    event_loop
+        .borrow_mut()
+        .run_until_idle(&mut adapter)
+        .unwrap();
 
     let logs = bridge.console_logs();
     assert_eq!(logs, vec!["start", "end", "promise1", "promise2"]);
@@ -55,7 +58,10 @@ fn test_wpt_queue_microtask_callback_execution() {
     "#;
 
     adapter.execute_script(script).unwrap();
-    event_loop.borrow_mut().run_until_idle(&mut adapter).unwrap();
+    event_loop
+        .borrow_mut()
+        .run_until_idle(&mut adapter)
+        .unwrap();
 
     let logs = bridge.console_logs();
     assert_eq!(logs, vec!["start", "end", "microtask executed"]);
@@ -86,7 +92,10 @@ fn test_wpt_set_timeout_callback_execution() {
     assert_eq!(timers.borrow().active_timers_count(), 0);
 
     // Execute event loop task
-    event_loop.borrow_mut().run_until_idle(&mut adapter).unwrap();
+    event_loop
+        .borrow_mut()
+        .run_until_idle(&mut adapter)
+        .unwrap();
 
     let logs = bridge.console_logs();
     assert_eq!(logs, vec!["timeout executed"]);
@@ -199,7 +208,10 @@ fn test_wpt_reentrant_event_loop_execution() {
     "#;
 
     adapter.execute_script(script).unwrap();
-    event_loop.borrow_mut().run_until_idle(&mut adapter).unwrap();
+    event_loop
+        .borrow_mut()
+        .run_until_idle(&mut adapter)
+        .unwrap();
 
     let logs = bridge.console_logs();
     assert_eq!(logs, vec!["nested-microtask-1", "nested-microtask-2"]);
@@ -207,7 +219,8 @@ fn test_wpt_reentrant_event_loop_execution() {
 
 #[test]
 fn test_wpt_dom_mutation_via_js() {
-    let html = "<html><head><title>Old Title</title></head><body><p id=msg>Original</p></body></html>";
+    let html =
+        "<html><head><title>Old Title</title></head><body><p id=msg>Original</p></body></html>";
     let tree = Rc::new(RefCell::new(HtmlParser::parse(html)));
     let event_loop = Rc::new(RefCell::new(EventLoop::new()));
     let timers = Rc::new(RefCell::new(TimerManager::new()));
@@ -224,14 +237,26 @@ fn test_wpt_dom_mutation_via_js() {
     "#;
 
     adapter.execute_script(script).unwrap();
-    event_loop.borrow_mut().run_until_idle(&mut adapter).unwrap();
+    event_loop
+        .borrow_mut()
+        .run_until_idle(&mut adapter)
+        .unwrap();
 
     // Verify Title mutation in DOM
     let t = tree.borrow();
     let debug_tree = t.to_debug_string(t.document_id(), 0);
-    assert!(debug_tree.contains("New Tulpar Title"), "Document title must be mutated");
-    assert!(debug_tree.contains("Mutated Content via JS"), "Text content must be mutated");
-    assert!(debug_tree.contains("active-text"), "Attribute class must be updated");
+    assert!(
+        debug_tree.contains("New Tulpar Title"),
+        "Document title must be mutated"
+    );
+    assert!(
+        debug_tree.contains("Mutated Content via JS"),
+        "Text content must be mutated"
+    );
+    assert!(
+        debug_tree.contains("active-text"),
+        "Attribute class must be updated"
+    );
 }
 
 #[test]
@@ -254,13 +279,25 @@ fn test_wpt_dom_create_element_and_append() {
     "#;
 
     adapter.execute_script(script).unwrap();
-    event_loop.borrow_mut().run_until_idle(&mut adapter).unwrap();
+    event_loop
+        .borrow_mut()
+        .run_until_idle(&mut adapter)
+        .unwrap();
 
     let t = tree.borrow();
     let debug_tree = t.to_debug_string(t.document_id(), 0);
-    assert!(debug_tree.contains("<span"), "New element must be created and appended");
-    assert!(debug_tree.contains("child-span"), "New element ID must be set");
-    assert!(debug_tree.contains("Dynamic Span"), "New element text content must be attached");
+    assert!(
+        debug_tree.contains("<span"),
+        "New element must be created and appended"
+    );
+    assert!(
+        debug_tree.contains("child-span"),
+        "New element ID must be set"
+    );
+    assert!(
+        debug_tree.contains("Dynamic Span"),
+        "New element text content must be attached"
+    );
 }
 
 #[test]
@@ -280,14 +317,29 @@ fn test_wpt_inner_html_parser_integration() {
     "#;
 
     adapter.execute_script(script).unwrap();
-    event_loop.borrow_mut().run_until_idle(&mut adapter).unwrap();
+    event_loop
+        .borrow_mut()
+        .run_until_idle(&mut adapter)
+        .unwrap();
 
     let t = tree.borrow();
     let debug_tree = t.to_debug_string(t.document_id(), 0);
-    assert!(debug_tree.contains("<h1"), "innerHTML must parse and append <h1>");
-    assert!(debug_tree.contains("Parsed Heading"), "innerHTML must contain heading text");
-    assert!(debug_tree.contains("<p"), "innerHTML must parse and append <p>");
-    assert!(debug_tree.contains("Parsed Paragraph"), "innerHTML must contain paragraph text");
+    assert!(
+        debug_tree.contains("<h1"),
+        "innerHTML must parse and append <h1>"
+    );
+    assert!(
+        debug_tree.contains("Parsed Heading"),
+        "innerHTML must contain heading text"
+    );
+    assert!(
+        debug_tree.contains("<p"),
+        "innerHTML must parse and append <p>"
+    );
+    assert!(
+        debug_tree.contains("Parsed Paragraph"),
+        "innerHTML must contain paragraph text"
+    );
 }
 
 #[test]
@@ -317,7 +369,10 @@ fn test_wpt_event_target_dispatch() {
     "#;
 
     adapter.execute_script(script).unwrap();
-    event_loop.borrow_mut().run_until_idle(&mut adapter).unwrap();
+    event_loop
+        .borrow_mut()
+        .run_until_idle(&mut adapter)
+        .unwrap();
 
     let logs = bridge.console_logs();
     assert_eq!(logs, vec!["handled=true, allowed=false"]);
@@ -341,7 +396,10 @@ fn test_wpt_timer_scheduler() {
     "#;
 
     adapter.execute_script(script).unwrap();
-    event_loop.borrow_mut().run_until_idle(&mut adapter).unwrap();
+    event_loop
+        .borrow_mut()
+        .run_until_idle(&mut adapter)
+        .unwrap();
 
     let logs = bridge.console_logs();
     assert_eq!(logs, vec!["scheduled=true"]);
@@ -379,7 +437,10 @@ fn test_wpt_js_fetch_api_execution() {
     );
 
     adapter.execute_script(&script).unwrap();
-    event_loop.borrow_mut().run_until_idle(&mut adapter).unwrap();
+    event_loop
+        .borrow_mut()
+        .run_until_idle(&mut adapter)
+        .unwrap();
 
     let logs = bridge.console_logs();
     assert_eq!(logs, vec!["FETCH_MSG=Hello from Tulpar Network!"]);
@@ -414,7 +475,10 @@ fn test_wpt_js_local_storage_and_session_storage() {
     "#;
 
     adapter.execute_script(script).unwrap();
-    event_loop.borrow_mut().run_until_idle(&mut adapter).unwrap();
+    event_loop
+        .borrow_mut()
+        .run_until_idle(&mut adapter)
+        .unwrap();
 
     let logs = bridge.console_logs();
     assert_eq!(
@@ -438,8 +502,8 @@ fn test_wpt_js_local_storage_origin_isolation() {
     let tree_a = Rc::new(RefCell::new(HtmlParser::parse("<html></html>")));
     let ev_a = Rc::new(RefCell::new(EventLoop::new()));
     let tm_a = Rc::new(RefCell::new(TimerManager::new()));
-    let bridge_a = DomBridge::new(tree_a, ev_a.clone(), tm_a)
-        .with_storage_engine(storage_engine.clone());
+    let bridge_a =
+        DomBridge::new(tree_a, ev_a.clone(), tm_a).with_storage_engine(storage_engine.clone());
     bridge_a.set_document_url(tulpar_net::TulparUrl::parse("https://site-a.com/page").unwrap());
     let mut adapter_a = BoaRuntimeAdapter::new();
     bridge_a.install(&mut adapter_a).unwrap();
@@ -448,17 +512,21 @@ fn test_wpt_js_local_storage_origin_isolation() {
     let tree_b = Rc::new(RefCell::new(HtmlParser::parse("<html></html>")));
     let ev_b = Rc::new(RefCell::new(EventLoop::new()));
     let tm_b = Rc::new(RefCell::new(TimerManager::new()));
-    let bridge_b = DomBridge::new(tree_b, ev_b.clone(), tm_b)
-        .with_storage_engine(storage_engine.clone());
+    let bridge_b =
+        DomBridge::new(tree_b, ev_b.clone(), tm_b).with_storage_engine(storage_engine.clone());
     bridge_b.set_document_url(tulpar_net::TulparUrl::parse("https://site-b.com/page").unwrap());
     let mut adapter_b = BoaRuntimeAdapter::new();
     bridge_b.install(&mut adapter_b).unwrap();
 
     // Site A writes private token
-    adapter_a.execute_script("localStorage.setItem('auth', 'token_a');").unwrap();
+    adapter_a
+        .execute_script("localStorage.setItem('auth', 'token_a');")
+        .unwrap();
 
     // Site B attempts to read 'auth'
-    adapter_b.execute_script("console.log('SITE_B_AUTH=' + localStorage.getItem('auth'));").unwrap();
+    adapter_b
+        .execute_script("console.log('SITE_B_AUTH=' + localStorage.getItem('auth'));")
+        .unwrap();
 
     let logs_b = bridge_b.console_logs();
     assert_eq!(logs_b, vec!["SITE_B_AUTH=null"]);
@@ -476,8 +544,7 @@ fn test_wpt_js_local_storage_quota_exceeded_exception() {
     let tree = Rc::new(RefCell::new(HtmlParser::parse("<html></html>")));
     let ev = Rc::new(RefCell::new(EventLoop::new()));
     let tm = Rc::new(RefCell::new(TimerManager::new()));
-    let bridge = DomBridge::new(tree, ev.clone(), tm)
-        .with_storage_engine(storage_engine);
+    let bridge = DomBridge::new(tree, ev.clone(), tm).with_storage_engine(storage_engine);
     let mut adapter = BoaRuntimeAdapter::new();
     bridge.install(&mut adapter).unwrap();
 
@@ -558,7 +625,9 @@ fn test_wpt_js_session_storage_keys_and_tab_isolation() {
 #[test]
 fn test_wpt_js_navigator_permissions_query() {
     let mut adapter = BoaRuntimeAdapter::new();
-    let tree = Rc::new(RefCell::new(HtmlParser::parse("<!doctype html><html><body></body></html>")));
+    let tree = Rc::new(RefCell::new(HtmlParser::parse(
+        "<!doctype html><html><body></body></html>",
+    )));
     let ev = Rc::new(RefCell::new(EventLoop::new()));
     let timers = Rc::new(RefCell::new(TimerManager::new()));
     let bridge = DomBridge::new(tree, ev.clone(), timers);
@@ -602,7 +671,11 @@ fn test_wpt_js_navigator_permissions_query() {
 
     assert_eq!(
         bridge.console_logs(),
-        vec!["INITIAL_GEO=prompt", "AFTER_GRANT_GEO=granted", "CAMERA=prompt"]
+        vec![
+            "INITIAL_GEO=prompt",
+            "AFTER_GRANT_GEO=granted",
+            "CAMERA=prompt"
+        ]
     );
 }
 

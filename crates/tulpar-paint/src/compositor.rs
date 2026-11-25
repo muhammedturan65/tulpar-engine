@@ -19,8 +19,12 @@ impl fmt::Display for CompositorError {
         match self {
             Self::DeviceLost => write!(f, "GPU device was lost or removed"),
             Self::OutOfMemory => write!(f, "Compositor ran out of GPU or system memory"),
-            Self::SurfaceUnsupported => write!(f, "Target window surface configuration is unsupported"),
-            Self::ContextInvalidated(reason) => write!(f, "Compositing context invalidated: {}", reason),
+            Self::SurfaceUnsupported => {
+                write!(f, "Target window surface configuration is unsupported")
+            }
+            Self::ContextInvalidated(reason) => {
+                write!(f, "Compositing context invalidated: {}", reason)
+            }
         }
     }
 }

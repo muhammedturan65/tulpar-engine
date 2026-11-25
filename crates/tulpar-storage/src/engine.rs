@@ -259,7 +259,10 @@ impl StorageEngine {
         Ok(())
     }
 
-    pub fn get_local_storage_len(&self, partition: &StoragePartitionKey) -> Result<usize, StorageError> {
+    pub fn get_local_storage_len(
+        &self,
+        partition: &StoragePartitionKey,
+    ) -> Result<usize, StorageError> {
         let conn = self.conn.lock().unwrap();
         let part_key = partition.as_storage_key();
         let count: i64 = conn.query_row(
@@ -293,7 +296,8 @@ impl StorageEngine {
     ) -> Result<Vec<String>, StorageError> {
         let conn = self.conn.lock().unwrap();
         let part_key = partition.as_storage_key();
-        let mut stmt = conn.prepare("SELECT key FROM local_storage WHERE partition_key = ?1 ORDER BY key ASC")?;
+        let mut stmt = conn
+            .prepare("SELECT key FROM local_storage WHERE partition_key = ?1 ORDER BY key ASC")?;
         let rows = stmt.query_map(params![part_key], |row| row.get(0))?;
         let mut keys = Vec::new();
         for k in rows {
@@ -669,8 +673,11 @@ impl StorageEngine {
         let mut conn = self.conn.lock().unwrap();
         let tx = conn.transaction()?;
 
-        let mut stmt = tx.prepare("SELECT rowid, body_size FROM http_cache ORDER BY last_accessed ASC")?;
-        let rows = stmt.query_map([], |row| Ok((row.get::<_, i64>(0)?, row.get::<_, i64>(1)? as usize)))?;
+        let mut stmt =
+            tx.prepare("SELECT rowid, body_size FROM http_cache ORDER BY last_accessed ASC")?;
+        let rows = stmt.query_map([], |row| {
+            Ok((row.get::<_, i64>(0)?, row.get::<_, i64>(1)? as usize))
+        })?;
 
         let mut freed = 0;
         let mut rowids_to_delete = Vec::new();
@@ -701,14 +708,23 @@ impl StorageEngine {
         let orig_clean = origin.to_lowercase();
 
         if mask.contains(ClearDataMask::STORAGE) {
-            conn.execute("DELETE FROM local_storage WHERE origin = ?1", params![orig_clean])?;
-            conn.execute("DELETE FROM session_storage WHERE origin = ?1", params![orig_clean])?;
+            conn.execute(
+                "DELETE FROM local_storage WHERE origin = ?1",
+                params![orig_clean],
+            )?;
+            conn.execute(
+                "DELETE FROM session_storage WHERE origin = ?1",
+                params![orig_clean],
+            )?;
         }
         if mask.contains(ClearDataMask::COOKIES) {
             conn.execute("DELETE FROM cookies WHERE origin = ?1", params![orig_clean])?;
         }
         if mask.contains(ClearDataMask::CACHE) {
-            conn.execute("DELETE FROM http_cache WHERE origin = ?1", params![orig_clean])?;
+            conn.execute(
+                "DELETE FROM http_cache WHERE origin = ?1",
+                params![orig_clean],
+            )?;
         }
         Ok(())
     }
@@ -724,7 +740,10 @@ impl StorageEngine {
 
         // Helper to purge records where either origin matches target_site OR top_level_site matches target_site
         let purge_matching_site = |table: &str| -> Result<(), StorageError> {
-            let mut stmt = tx.prepare(&format!("SELECT rowid, origin, top_level_site FROM {}", table))?;
+            let mut stmt = tx.prepare(&format!(
+                "SELECT rowid, origin, top_level_site FROM {}",
+                table
+            ))?;
             let rows = stmt.query_map([], |row| {
                 Ok((
                     row.get::<_, i64>(0)?,
@@ -737,10 +756,13 @@ impl StorageEngine {
                 let (rowid, o, top_site) = item?;
                 let (scheme, host) = split_origin(&o);
                 let origin_site = get_schemeful_site(psl, scheme, host);
-                let top_matches = top_site.as_deref().map(|s| {
-                    let (s_scheme, s_host) = split_origin(s);
-                    get_schemeful_site(psl, s_scheme, s_host) == target_site
-                }).unwrap_or(false);
+                let top_matches = top_site
+                    .as_deref()
+                    .map(|s| {
+                        let (s_scheme, s_host) = split_origin(s);
+                        get_schemeful_site(psl, s_scheme, s_host) == target_site
+                    })
+                    .unwrap_or(false);
 
                 if origin_site == target_site || top_matches {
                     rowids_to_del.push(rowid);
@@ -748,7 +770,10 @@ impl StorageEngine {
             }
             drop(stmt);
             for rid in rowids_to_del {
-                tx.execute(&format!("DELETE FROM {} WHERE rowid = ?1", table), params![rid])?;
+                tx.execute(
+                    &format!("DELETE FROM {} WHERE rowid = ?1", table),
+                    params![rid],
+                )?;
             }
             Ok(())
         };

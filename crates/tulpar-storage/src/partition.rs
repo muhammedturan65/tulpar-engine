@@ -81,7 +81,10 @@ mod tests {
             "https://cdn.example.com",
             "https://example.com",
         );
-        assert_eq!(pk2.as_storage_key(), "https://cdn.example.com|https://example.com");
+        assert_eq!(
+            pk2.as_storage_key(),
+            "https://cdn.example.com|https://example.com"
+        );
     }
 
     #[test]

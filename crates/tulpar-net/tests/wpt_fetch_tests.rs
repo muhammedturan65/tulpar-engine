@@ -3,8 +3,8 @@
 
 use std::sync::{Arc, Mutex};
 use tulpar_net::{
-    CookieJar, FetchEngine, FetchRequest, LocalTestServer, Origin, RequestMode,
-    TestServerResponse, TulparUrl,
+    CookieJar, FetchEngine, FetchRequest, LocalTestServer, Origin, RequestMode, TestServerResponse,
+    TulparUrl,
 };
 
 #[test]
@@ -66,7 +66,9 @@ fn test_wpt_fetch_cors_allowed_and_blocked() {
     let url_allowed = TulparUrl::parse(&server.url("/cors-allowed")).unwrap();
     let mut req_allowed = FetchRequest::new(url_allowed, client_origin.clone());
     req_allowed.mode = RequestMode::Cors;
-    let resp_allowed = engine.fetch(&req_allowed).expect("CORS allowed request must succeed");
+    let resp_allowed = engine
+        .fetch(&req_allowed)
+        .expect("CORS allowed request must succeed");
     assert_eq!(resp_allowed.status, 200);
     assert_eq!(resp_allowed.text(), "CORS payload");
 
@@ -75,7 +77,10 @@ fn test_wpt_fetch_cors_allowed_and_blocked() {
     let mut req_blocked = FetchRequest::new(url_blocked, client_origin);
     req_blocked.mode = RequestMode::Cors;
     let err = engine.fetch(&req_blocked).unwrap_err();
-    assert!(err.to_string().contains("CORS policy violation"), "Must block cross-origin request without CORS headers");
+    assert!(
+        err.to_string().contains("CORS policy violation"),
+        "Must block cross-origin request without CORS headers"
+    );
 }
 
 #[test]
@@ -105,7 +110,9 @@ fn test_wpt_fetch_cors_preflight_options() {
     req.headers.set("X-Custom-Token", "Secret123");
     req.mode = RequestMode::Cors;
 
-    let resp = engine.fetch(&req).expect("Preflight and PUT request must succeed");
+    let resp = engine
+        .fetch(&req)
+        .expect("Preflight and PUT request must succeed");
     assert_eq!(resp.status, 200);
     assert_eq!(resp.text(), "PUT updated successfully");
 }
@@ -147,7 +154,10 @@ fn test_wpt_fetch_redirect_following_and_loop_detection() {
     let url_loop = TulparUrl::parse(&server.url("/loop-a")).unwrap();
     let req_loop = FetchRequest::new(url_loop, origin);
     let err = engine.fetch(&req_loop).unwrap_err();
-    assert!(err.to_string().contains("Redirect loop detected"), "Must abort on redirect loop");
+    assert!(
+        err.to_string().contains("Redirect loop detected"),
+        "Must abort on redirect loop"
+    );
 }
 
 #[test]
@@ -155,8 +165,10 @@ fn test_wpt_fetch_cookies_set_and_transmit() {
     let server = LocalTestServer::start();
 
     server.add_route("/login", |_req| {
-        TestServerResponse::ok("Logged in")
-            .with_header("Set-Cookie", "auth_token=super_secret; Path=/; SameSite=Lax")
+        TestServerResponse::ok("Logged in").with_header(
+            "Set-Cookie",
+            "auth_token=super_secret; Path=/; SameSite=Lax",
+        )
     });
 
     server.add_route("/dashboard", |req| {
@@ -248,7 +260,10 @@ fn test_tls_untrusted_certificate_rejection() {
 
     let res = client.execute(req);
     match res {
-        Ok(resp) => panic!("Should not accept untrusted certificate! Status: {}", resp.status),
+        Ok(resp) => panic!(
+            "Should not accept untrusted certificate! Status: {}",
+            resp.status
+        ),
         Err(err) => {
             let msg = err.to_string();
             assert!(

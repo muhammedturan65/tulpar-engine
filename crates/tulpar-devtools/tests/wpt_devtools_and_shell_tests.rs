@@ -21,8 +21,8 @@
 
 use serde_json::json;
 use tulpar_devtools::{
-    CdpDispatcher, CdpRequest, InputEvent, InputRouter, Omnibox, OmniboxAction, TabStrip,
-    UiShell, WindowManager, WindowState, CDP_PRODUCT_NAME, CDP_PROTOCOL_VERSION,
+    CdpDispatcher, CdpRequest, InputEvent, InputRouter, Omnibox, OmniboxAction, TabStrip, UiShell,
+    WindowManager, WindowState, CDP_PRODUCT_NAME, CDP_PROTOCOL_VERSION,
 };
 
 #[test]
@@ -168,7 +168,10 @@ fn test_ui_shell_omnibox_and_navigation() {
     // Omnibox submission navigates active tab
     shell.submit_omnibox("https://tulpar.org", 100);
     let win = shell.window_manager.active_window().unwrap();
-    assert_eq!(win.tab_strip.active_tab().unwrap().url, "https://tulpar.org");
+    assert_eq!(
+        win.tab_strip.active_tab().unwrap().url,
+        "https://tulpar.org"
+    );
 
     // Open new tab
     let t2 = shell.open_new_tab("https://docs.rs", 101).unwrap();
@@ -179,7 +182,15 @@ fn test_ui_shell_omnibox_and_navigation() {
 
     // Close active tab
     assert!(shell.close_active_tab());
-    assert_eq!(shell.window_manager.active_window().unwrap().tab_strip.tab_count(), 1);
+    assert_eq!(
+        shell
+            .window_manager
+            .active_window()
+            .unwrap()
+            .tab_strip
+            .tab_count(),
+        1
+    );
 }
 
 #[test]
@@ -264,7 +275,10 @@ fn test_cdp_target_domain_and_sessions() {
         session_id: None,
     };
     let list_resp = dispatcher.dispatch_request(list_req, 100);
-    let targets = list_resp.result.unwrap()["targetInfos"].as_array().unwrap().clone();
+    let targets = list_resp.result.unwrap()["targetInfos"]
+        .as_array()
+        .unwrap()
+        .clone();
     assert_eq!(targets.len(), 1);
     let initial_target_id = targets[0]["targetId"].as_str().unwrap().to_string();
 
@@ -276,7 +290,10 @@ fn test_cdp_target_domain_and_sessions() {
         session_id: None,
     };
     let attach_resp = dispatcher.dispatch_request(attach_req, 101);
-    let session_id = attach_resp.result.unwrap()["sessionId"].as_str().unwrap().to_string();
+    let session_id = attach_resp.result.unwrap()["sessionId"]
+        .as_str()
+        .unwrap()
+        .to_string();
     assert!(session_id.starts_with("CB-SESSION-"));
 
     // 3. Attach to nonexistent target fails with security violation
@@ -381,7 +398,9 @@ fn test_cdp_runtime_evaluate_security_boundary() {
     let hostile_req = CdpRequest {
         id: 39,
         method: "Runtime.evaluate".to_string(),
-        params: Some(json!({ "expression": "const fs = require('fs'); fs.readFileSync('/etc/passwd')" })),
+        params: Some(
+            json!({ "expression": "const fs = require('fs'); fs.readFileSync('/etc/passwd')" }),
+        ),
         session_id: None,
     };
     let hostile_resp = dispatcher.dispatch_request(hostile_req, 100);
@@ -421,8 +440,13 @@ fn test_cdp_dom_and_css_inspection() {
         session_id: None,
     };
     let css_resp = dispatcher.dispatch_request(css_req, 102);
-    let styles = css_resp.result.unwrap()["computedStyle"].as_array().unwrap().clone();
-    assert!(styles.iter().any(|s| s["name"] == "display" && s["value"] == "block"));
+    let styles = css_resp.result.unwrap()["computedStyle"]
+        .as_array()
+        .unwrap()
+        .clone();
+    assert!(styles
+        .iter()
+        .any(|s| s["name"] == "display" && s["value"] == "block"));
 }
 
 #[test]

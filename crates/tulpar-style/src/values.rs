@@ -71,8 +71,7 @@ impl Color {
 
     pub fn parse(s: &str) -> Option<Self> {
         let s = s.trim();
-        if s.starts_with('#') {
-            let hex = &s[1..];
+        if let Some(hex) = s.strip_prefix('#') {
             if hex.len() == 3 {
                 let r = u8::from_str_radix(&hex[0..1].repeat(2), 16).ok()?;
                 let g = u8::from_str_radix(&hex[1..2].repeat(2), 16).ok()?;
@@ -155,7 +154,12 @@ impl Length {
         None
     }
 
-    pub fn to_px(&self, font_size: f32, root_font_size: f32, parent_px: Option<f32>) -> Option<f32> {
+    pub fn to_px(
+        &self,
+        font_size: f32,
+        root_font_size: f32,
+        parent_px: Option<f32>,
+    ) -> Option<f32> {
         match self {
             Self::Auto => None,
             Self::Px(val) => Some(*val),

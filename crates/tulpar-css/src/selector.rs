@@ -36,10 +36,10 @@ pub struct AttributeSelector {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Combinator {
-    Descendant,         // ' '
-    Child,              // '>'
-    NextSibling,        // '+'
-    SubsequentSibling,  // '~'
+    Descendant,        // ' '
+    Child,             // '>'
+    NextSibling,       // '+'
+    SubsequentSibling, // '~'
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -56,7 +56,11 @@ impl CompoundSelector {
     pub fn specificity(&self) -> Specificity {
         let a = if self.id.is_some() { 1 } else { 0 };
         let b = (self.classes.len() + self.attributes.len() + self.pseudo_classes.len()) as u32;
-        let c = if self.tag_name.is_some() && !self.universal { 1 } else { 0 };
+        let c = if self.tag_name.is_some() && !self.universal {
+            1
+        } else {
+            0
+        };
         Specificity::new(a, b, c)
     }
 

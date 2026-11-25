@@ -21,7 +21,10 @@ fn test_wpt_stacking_context_paint_order() {
     let pos_box = tree.create_element("div", Namespace::Html);
     let neg_box = tree.create_element("div", Namespace::Html);
 
-    if let Some(e) = tree.get_mut(normal_block).and_then(|n| n.data.as_element_mut()) {
+    if let Some(e) = tree
+        .get_mut(normal_block)
+        .and_then(|n| n.data.as_element_mut())
+    {
         e.set_attribute("id", "normal");
     }
     if let Some(e) = tree.get_mut(pos_box).and_then(|n| n.data.as_element_mut()) {
@@ -92,9 +95,15 @@ fn test_wpt_stacking_context_paint_order() {
     let green_idx = fill_colors.iter().position(|c| *c == green_color).unwrap();
 
     // Negative z-index MUST be painted before normal in-flow block!
-    assert!(red_idx < blue_idx, "Negative z-index (#neg) must paint before normal block (#normal)");
+    assert!(
+        red_idx < blue_idx,
+        "Negative z-index (#neg) must paint before normal block (#normal)"
+    );
     // Positive z-index MUST be painted after normal in-flow block!
-    assert!(blue_idx < green_idx, "Positive z-index (#pos) must paint after normal block (#normal)");
+    assert!(
+        blue_idx < green_idx,
+        "Positive z-index (#pos) must paint after normal block (#normal)"
+    );
 }
 
 #[test]
@@ -106,10 +115,16 @@ fn test_wpt_clipping_and_opacity_display_items() {
     let overflow_div = tree.create_element("div", Namespace::Html);
     let transparent_div = tree.create_element("div", Namespace::Html);
 
-    if let Some(e) = tree.get_mut(overflow_div).and_then(|n| n.data.as_element_mut()) {
+    if let Some(e) = tree
+        .get_mut(overflow_div)
+        .and_then(|n| n.data.as_element_mut())
+    {
         e.set_attribute("id", "clipped");
     }
-    if let Some(e) = tree.get_mut(transparent_div).and_then(|n| n.data.as_element_mut()) {
+    if let Some(e) = tree
+        .get_mut(transparent_div)
+        .and_then(|n| n.data.as_element_mut())
+    {
         e.set_attribute("id", "opaque");
     }
 
@@ -140,14 +155,23 @@ fn test_wpt_clipping_and_opacity_display_items() {
     let display_list = PaintEngine::build_display_list(&layout);
 
     // Verify PushClip / PopClip presence
-    let has_clip = display_list.items().iter().any(|item| matches!(item, DisplayItem::PushClip { .. }));
-    let has_pop_clip = display_list.items().iter().any(|item| matches!(item, DisplayItem::PopClip));
+    let has_clip = display_list
+        .items()
+        .iter()
+        .any(|item| matches!(item, DisplayItem::PushClip { .. }));
+    let has_pop_clip = display_list
+        .items()
+        .iter()
+        .any(|item| matches!(item, DisplayItem::PopClip));
     assert!(has_clip, "Must emit PushClip for overflow: hidden");
     assert!(has_pop_clip, "Must emit PopClip for overflow: hidden");
 
     // Verify PushOpacity / PopOpacity presence
     let has_opacity = display_list.items().iter().any(|item| matches!(item, DisplayItem::PushOpacity { opacity } if (*opacity - 0.5).abs() < 0.01));
-    let has_pop_opacity = display_list.items().iter().any(|item| matches!(item, DisplayItem::PopOpacity));
+    let has_pop_opacity = display_list
+        .items()
+        .iter()
+        .any(|item| matches!(item, DisplayItem::PopOpacity));
     assert!(has_opacity, "Must emit PushOpacity for opacity: 0.5");
     assert!(has_pop_opacity, "Must emit PopOpacity for opacity: 0.5");
 }
@@ -210,7 +234,10 @@ fn test_gpu_device_loss_recovery_workflow() {
 
     // Software compositor verification
     let compositor = SoftwareCompositor;
-    assert_eq!(compositor.name(), "Tulpar 2D Software Rasterizer (CPU Fallback)");
+    assert_eq!(
+        compositor.name(),
+        "Tulpar 2D Software Rasterizer (CPU Fallback)"
+    );
     assert!(!compositor.is_hardware_accelerated());
 }
 
@@ -235,9 +262,10 @@ fn test_wpt_text_painting_and_rasterization() {
     let display_list = PaintEngine::build_display_list(&layout);
 
     // Verify DrawText exists
-    let has_text = display_list.items().iter().any(|item| {
-        matches!(item, DisplayItem::DrawText { text, .. } if text == "Tulpar")
-    });
+    let has_text = display_list
+        .items()
+        .iter()
+        .any(|item| matches!(item, DisplayItem::DrawText { text, .. } if text == "Tulpar"));
     assert!(has_text, "Display list must contain DrawText for Tulpar");
 
     // Rasterize onto surface and ensure black pixels are drawn
@@ -245,8 +273,16 @@ fn test_wpt_text_painting_and_rasterization() {
     surface.clear(Color::WHITE);
     surface.rasterize(&display_list);
 
-    let has_black_pixels = surface.pixels.chunks_exact(4).any(|p| p[0] == 0 && p[1] == 0 && p[2] == 0 && p[3] == 255);
-    assert!(has_black_pixels, "Text rasterization must draw text glyph pixels");
+    let has_black_pixels = surface
+        .pixels
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .any(|p| p[0] == 0 && p[1] == 0 && p[2] == 0 && p[3] == 255);
+    assert!(
+        has_black_pixels,
+        "Text rasterization must draw text glyph pixels"
+    );
 }
 
 #[test]
@@ -270,7 +306,10 @@ fn test_border_painting_and_rendering() {
     let has_border = display_list.items().iter().any(|item| {
         matches!(item, DisplayItem::DrawBorder { widths, color, .. } if widths.top == 5.0 && *color == Color::RED)
     });
-    assert!(has_border, "Display list must contain DrawBorder with red color and 5px width");
+    assert!(
+        has_border,
+        "Display list must contain DrawBorder with red color and 5px width"
+    );
 
     let mut surface = SoftwareSurface::new(400, 300);
     surface.clear(Color::WHITE);
@@ -314,17 +353,18 @@ fn test_wpt_opacity_with_text_rev_m004_01() {
                 assert!(found_push, "DrawText must appear AFTER PushOpacity");
                 found_text = true;
             }
-            DisplayItem::PopOpacity => {
-                if found_text {
-                    found_pop = true;
-                }
+            DisplayItem::PopOpacity if found_text => {
+                found_pop = true;
             }
             _ => {}
         }
     }
 
     assert!(found_push, "Must emit PushOpacity");
-    assert!(found_text, "Must emit DrawText under opacity container (REV-M004-01)");
+    assert!(
+        found_text,
+        "Must emit DrawText under opacity container (REV-M004-01)"
+    );
     assert!(found_pop, "Must emit PopOpacity after DrawText");
 }
 
@@ -352,15 +392,11 @@ fn test_wpt_overflow_hidden_preserves_borders_rev_m004_02() {
 
     for (idx, item) in display_list.items().iter().enumerate() {
         match item {
-            DisplayItem::DrawBorder { .. } => {
-                if draw_border_idx.is_none() {
-                    draw_border_idx = Some(idx);
-                }
+            DisplayItem::DrawBorder { .. } if draw_border_idx.is_none() => {
+                draw_border_idx = Some(idx);
             }
-            DisplayItem::PushClip { .. } => {
-                if push_clip_idx.is_none() {
-                    push_clip_idx = Some(idx);
-                }
+            DisplayItem::PushClip { .. } if push_clip_idx.is_none() => {
+                push_clip_idx = Some(idx);
             }
             _ => {}
         }
@@ -392,7 +428,10 @@ fn test_wpt_positioned_auto_z_index_layer_6_rev_m004_04() {
     let inline_text = tree.create_text("InflowText");
     let positioned_div = tree.create_element("div", Namespace::Html);
 
-    if let Some(e) = tree.get_mut(positioned_div).and_then(|n| n.data.as_element_mut()) {
+    if let Some(e) = tree
+        .get_mut(positioned_div)
+        .and_then(|n| n.data.as_element_mut())
+    {
         e.set_attribute("id", "pos-auto");
     }
 
@@ -417,7 +456,10 @@ fn test_wpt_positioned_auto_z_index_layer_6_rev_m004_04() {
     let layout = LayoutEngine::layout_document(&tree, &styles, Size::new(400.0, 300.0));
     let display_list = PaintEngine::build_display_list(&layout);
 
-    let text_idx = display_list.items().iter().position(|item| matches!(item, DisplayItem::DrawText { .. }));
+    let text_idx = display_list
+        .items()
+        .iter()
+        .position(|item| matches!(item, DisplayItem::DrawText { .. }));
     let pos_fill_idx = display_list.items().iter().position(|item| {
         matches!(item, DisplayItem::FillRect { color, .. } if *color == Color::rgb(0, 255, 0))
     });

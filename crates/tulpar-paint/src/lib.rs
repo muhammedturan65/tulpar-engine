@@ -15,9 +15,7 @@ pub mod stacking;
 pub mod svg;
 
 pub use accessibility::{AccessibleImageDescriptor, AccessibleMediaControlDescriptor};
-pub use canvas::{
-    CanvasRenderingContext2D, CanvasState, ImageData, Matrix2D, PathCommand,
-};
+pub use canvas::{CanvasRenderingContext2D, CanvasState, ImageData, Matrix2D, PathCommand};
 pub use color::{linear_to_srgb, srgb_to_linear, ColorSpace, HighDpiManager};
 pub use compositor::{CompositorBackend, CompositorError, GpuCompositorState, SoftwareCompositor};
 pub use display_list::{DisplayItem, DisplayList};
@@ -33,6 +31,4 @@ pub use media::{
 pub use painter::PaintEngine;
 pub use rasterizer::{SoftwareSurface, VisualDiffResult};
 pub use stacking::StackingContext;
-pub use svg::{
-    SvgDocument, SvgNode, SvgPathCommand, SvgSecurityPolicy, SvgSecurityViolation,
-};
+pub use svg::{SvgDocument, SvgNode, SvgPathCommand, SvgSecurityPolicy, SvgSecurityViolation};

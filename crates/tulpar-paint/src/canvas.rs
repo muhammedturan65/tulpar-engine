@@ -380,10 +380,30 @@ impl CanvasRenderingContext2D {
             return;
         }
 
-        let min_x = points.iter().map(|p| p.0).fold(f32::INFINITY, f32::min).max(0.0).floor() as usize;
-        let max_x = points.iter().map(|p| p.0).fold(f32::NEG_INFINITY, f32::max).min(self.surface.width as f32).ceil() as usize;
-        let min_y = points.iter().map(|p| p.1).fold(f32::INFINITY, f32::min).max(0.0).floor() as usize;
-        let max_y = points.iter().map(|p| p.1).fold(f32::NEG_INFINITY, f32::max).min(self.surface.height as f32).ceil() as usize;
+        let min_x = points
+            .iter()
+            .map(|p| p.0)
+            .fold(f32::INFINITY, f32::min)
+            .max(0.0)
+            .floor() as usize;
+        let max_x = points
+            .iter()
+            .map(|p| p.0)
+            .fold(f32::NEG_INFINITY, f32::max)
+            .min(self.surface.width as f32)
+            .ceil() as usize;
+        let min_y = points
+            .iter()
+            .map(|p| p.1)
+            .fold(f32::INFINITY, f32::min)
+            .max(0.0)
+            .floor() as usize;
+        let max_y = points
+            .iter()
+            .map(|p| p.1)
+            .fold(f32::NEG_INFINITY, f32::max)
+            .min(self.surface.height as f32)
+            .ceil() as usize;
 
         let alpha = (self.state.fill_style.a as f32 * self.state.global_alpha).round() as u8;
         let color = self.state.fill_style;
@@ -394,7 +414,8 @@ impl CanvasRenderingContext2D {
             for px in min_x..max_x {
                 let x_center = px as f32 + 0.5;
                 if point_in_polygon(x_center, y_center, &points) {
-                    self.surface.blend_pixel(px, py, color.r, color.g, color.b, alpha);
+                    self.surface
+                        .blend_pixel(px, py, color.r, color.g, color.b, alpha);
                 }
             }
         }
@@ -441,12 +462,21 @@ impl CanvasRenderingContext2D {
                 let g = image_data.data[src_idx + 1];
                 let b = image_data.data[src_idx + 2];
                 let a = image_data.data[src_idx + 3];
-                self.surface.set_pixel(target_x, target_y, Color::rgba(r, g, b, a));
+                self.surface
+                    .set_pixel(target_x, target_y, Color::rgba(r, g, b, a));
             }
         }
     }
 
-    fn draw_bresenham_line(&mut self, mut x0: f32, mut y0: f32, x1: f32, y1: f32, color: Color, alpha: u8) {
+    fn draw_bresenham_line(
+        &mut self,
+        mut x0: f32,
+        mut y0: f32,
+        x1: f32,
+        y1: f32,
+        color: Color,
+        alpha: u8,
+    ) {
         let dx = (x1 - x0).abs();
         let dy = (y1 - y0).abs();
         let sx = if x0 < x1 { 1.0 } else { -1.0 };
@@ -456,8 +486,19 @@ impl CanvasRenderingContext2D {
         loop {
             let ix = x0.round() as i32;
             let iy = y0.round() as i32;
-            if ix >= 0 && iy >= 0 && (ix as usize) < self.surface.width && (iy as usize) < self.surface.height {
-                self.surface.blend_pixel(ix as usize, iy as usize, color.r, color.g, color.b, alpha);
+            if ix >= 0
+                && iy >= 0
+                && (ix as usize) < self.surface.width
+                && (iy as usize) < self.surface.height
+            {
+                self.surface.blend_pixel(
+                    ix as usize,
+                    iy as usize,
+                    color.r,
+                    color.g,
+                    color.b,
+                    alpha,
+                );
             }
 
             if (x0 - x1).abs() < 1.0 && (y0 - y1).abs() < 1.0 {

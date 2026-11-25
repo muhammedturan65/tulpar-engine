@@ -36,7 +36,7 @@ impl SoftwareSurface {
 
     /// Fills the entire surface with a solid color.
     pub fn clear(&mut self, color: Color) {
-        for chunk in self.pixels.chunks_exact_mut(4) {
+        for chunk in self.pixels.as_chunks_mut::<4>().0 {
             chunk[0] = color.r;
             chunk[1] = color.g;
             chunk[2] = color.b;
@@ -116,11 +116,27 @@ impl SoftwareSurface {
                 DisplayItem::FillRect { rect, color } => {
                     self.fill_rect(*rect, *color, current_clip, current_opacity);
                 }
-                DisplayItem::DrawBorder { rect, widths, color } => {
+                DisplayItem::DrawBorder {
+                    rect,
+                    widths,
+                    color,
+                } => {
                     self.draw_border(*rect, *widths, *color, current_clip, current_opacity);
                 }
-                DisplayItem::DrawText { rect, text, font_size, color } => {
-                    self.draw_text(*rect, text, *font_size, *color, current_clip, current_opacity);
+                DisplayItem::DrawText {
+                    rect,
+                    text,
+                    font_size,
+                    color,
+                } => {
+                    self.draw_text(
+                        *rect,
+                        text,
+                        *font_size,
+                        *color,
+                        current_clip,
+                        current_opacity,
+                    );
                 }
                 DisplayItem::PushClip { rect } => {
                     let combined_clip = match clip_stack.last() {
@@ -159,6 +175,20 @@ impl SoftwareSurface {
             return;
         }
 
+        // Fast-path: Opaque rectangle fill without per-pixel blending
+        if eff_alpha == 255 {
+            let pixel = [color.r, color.g, color.b, 255];
+            for y in min_y..max_y {
+                let row_start = (y * self.width + min_x) * 4;
+                let row_end = (y * self.width + max_x) * 4;
+                let slice = &mut self.pixels[row_start..row_end];
+                for chunk in slice.as_chunks_mut::<4>().0 {
+                    chunk.copy_from_slice(&pixel);
+                }
+            }
+            return;
+        }
+
         for y in min_y..max_y {
             for x in min_x..max_x {
                 self.blend_pixel(x, y, color.r, color.g, color.b, eff_alpha);
@@ -177,26 +207,38 @@ impl SoftwareSurface {
     ) {
         // Top border
         if widths.top > 0.0 {
-            let top_rect = Rect::new(rect.origin, tulpar_core::Size::new(rect.size.width, widths.top));
+            let top_rect = Rect::new(
+                rect.origin,
+                tulpar_core::Size::new(rect.size.width, widths.top),
+            );
             self.fill_rect(top_rect, color, clip, opacity);
         }
         // Bottom border
         if widths.bottom > 0.0 {
             let bottom_rect = Rect::new(
-                tulpar_core::Point::new(rect.origin.x, rect.origin.y + rect.size.height - widths.bottom),
+                tulpar_core::Point::new(
+                    rect.origin.x,
+                    rect.origin.y + rect.size.height - widths.bottom,
+                ),
                 tulpar_core::Size::new(rect.size.width, widths.bottom),
             );
             self.fill_rect(bottom_rect, color, clip, opacity);
         }
         // Left border
         if widths.left > 0.0 {
-            let left_rect = Rect::new(rect.origin, tulpar_core::Size::new(widths.left, rect.size.height));
+            let left_rect = Rect::new(
+                rect.origin,
+                tulpar_core::Size::new(widths.left, rect.size.height),
+            );
             self.fill_rect(left_rect, color, clip, opacity);
         }
         // Right border
         if widths.right > 0.0 {
             let right_rect = Rect::new(
-                tulpar_core::Point::new(rect.origin.x + rect.size.width - widths.right, rect.origin.y),
+                tulpar_core::Point::new(
+                    rect.origin.x + rect.size.width - widths.right,
+                    rect.origin.y,
+                ),
                 tulpar_core::Size::new(widths.right, rect.size.height),
             );
             self.fill_rect(right_rect, color, clip, opacity);
@@ -224,9 +266,9 @@ impl SoftwareSurface {
             }
 
             let glyph_bits = get_glyph_bitmap(ch);
-            for row in 0..7 {
+            for (row, bits) in glyph_bits.iter().enumerate() {
                 for col in 0..5 {
-                    if (glyph_bits[row] & (1 << (4 - col))) != 0 {
+                    if (bits & (1 << (4 - col))) != 0 {
                         let px = cur_x + col as f32 * scale;
                         let py = cur_y + row as f32 * scale;
                         let pixel_rect = Rect::new(
@@ -241,7 +283,11 @@ impl SoftwareSurface {
         }
     }
 
-    fn compute_clamped_bounds(&self, rect: Rect<f32>, clip: Option<Rect<f32>>) -> (usize, usize, usize, usize) {
+    fn compute_clamped_bounds(
+        &self,
+        rect: Rect<f32>,
+        clip: Option<Rect<f32>>,
+    ) -> (usize, usize, usize, usize) {
         let r = match clip {
             Some(c) => match intersect_rects(&rect, &c) {
                 r if r.size.width > 0.0 && r.size.height > 0.0 => r,
@@ -251,9 +297,11 @@ impl SoftwareSurface {
         };
 
         let min_x = (r.origin.x.floor() as isize).clamp(0, self.width as isize) as usize;
-        let max_x = ((r.origin.x + r.size.width).ceil() as isize).clamp(0, self.width as isize) as usize;
+        let max_x =
+            ((r.origin.x + r.size.width).ceil() as isize).clamp(0, self.width as isize) as usize;
         let min_y = (r.origin.y.floor() as isize).clamp(0, self.height as isize) as usize;
-        let max_y = ((r.origin.y + r.size.height).ceil() as isize).clamp(0, self.height as isize) as usize;
+        let max_y =
+            ((r.origin.y + r.size.height).ceil() as isize).clamp(0, self.height as isize) as usize;
 
         (min_x, max_x, min_y, max_y)
     }
@@ -264,7 +312,7 @@ impl SoftwareSurface {
         let mut bytes = Vec::with_capacity(header.len() + self.width * self.height * 3);
         bytes.extend_from_slice(header.as_bytes());
 
-        for chunk in self.pixels.chunks_exact(4) {
+        for chunk in self.pixels.as_chunks::<4>().0 {
             bytes.push(chunk[0]); // R
             bytes.push(chunk[1]); // G
             bytes.push(chunk[2]); // B
@@ -303,11 +351,17 @@ impl SoftwareSurface {
 
         let mut mismatched = 0;
 
-        for (p1, p2) in self.pixels.chunks_exact(4).zip(other.pixels.chunks_exact(4)) {
-            let dr = (p1[0] as i16 - p2[0] as i16).abs() as u8;
-            let dg = (p1[1] as i16 - p2[1] as i16).abs() as u8;
-            let db = (p1[2] as i16 - p2[2] as i16).abs() as u8;
-            let da = (p1[3] as i16 - p2[3] as i16).abs() as u8;
+        for (p1, p2) in self
+            .pixels
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .zip(other.pixels.as_chunks::<4>().0.iter())
+        {
+            let dr = (p1[0] as i16 - p2[0] as i16).unsigned_abs() as u8;
+            let dg = (p1[1] as i16 - p2[1] as i16).unsigned_abs() as u8;
+            let db = (p1[2] as i16 - p2[2] as i16).unsigned_abs() as u8;
+            let da = (p1[3] as i16 - p2[3] as i16).unsigned_abs() as u8;
 
             if dr > tolerance || dg > tolerance || db > tolerance || da > tolerance {
                 mismatched += 1;
@@ -336,7 +390,10 @@ fn intersect_rects(a: &Rect<f32>, b: &Rect<f32>) -> Rect<f32> {
             tulpar_core::Size::new(x2 - x1, y2 - y1),
         )
     } else {
-        Rect::new(tulpar_core::Point::new(0.0, 0.0), tulpar_core::Size::new(0.0, 0.0))
+        Rect::new(
+            tulpar_core::Point::new(0.0, 0.0),
+            tulpar_core::Size::new(0.0, 0.0),
+        )
     }
 }
 

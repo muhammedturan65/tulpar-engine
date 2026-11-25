@@ -65,7 +65,11 @@ impl JsValue {
                 if n.is_nan() {
                     "NaN".to_string()
                 } else if n.is_infinite() {
-                    if *n > 0.0 { "Infinity".to_string() } else { "-Infinity".to_string() }
+                    if *n > 0.0 {
+                        "Infinity".to_string()
+                    } else {
+                        "-Infinity".to_string()
+                    }
                 } else if n.fract() == 0.0 && *n >= i64::MIN as f64 && *n <= i64::MAX as f64 {
                     format!("{:.0}", n)
                 } else {
@@ -202,7 +206,12 @@ pub trait JsRuntime {
     fn create_object(&mut self) -> Result<u64, JsError>;
 
     /// Sets a property on an object identified by handle.
-    fn set_object_property(&mut self, handle: u64, name: &str, value: JsValue) -> Result<(), JsError>;
+    fn set_object_property(
+        &mut self,
+        handle: u64,
+        name: &str,
+        value: JsValue,
+    ) -> Result<(), JsError>;
 
     /// Reads a property from an object identified by handle.
     fn get_object_property(&mut self, handle: u64, name: &str) -> Result<JsValue, JsError>;
@@ -257,7 +266,10 @@ mod tests {
         assert_eq!(JsValue::Number(42.5).to_js_string(), "42.5");
         assert_eq!(JsValue::Number(100.0).to_js_string(), "100");
         assert_eq!(JsValue::String("hello".to_string()).to_js_string(), "hello");
-        assert_eq!(JsValue::BigInt("9007199254740991".to_string()).to_js_string(), "9007199254740991n");
+        assert_eq!(
+            JsValue::BigInt("9007199254740991".to_string()).to_js_string(),
+            "9007199254740991n"
+        );
 
         assert!(JsValue::Undefined.is_undefined());
         assert!(JsValue::Null.is_null());

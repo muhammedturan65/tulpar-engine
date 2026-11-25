@@ -49,7 +49,9 @@ impl fmt::Display for HeaderError {
         match self {
             Self::EmptyName => write!(f, "Header name cannot be empty"),
             Self::InvalidName(n) => write!(f, "Invalid characters in header name: '{}'", n),
-            Self::ForbiddenHeaderName(n) => write!(f, "Forbidden header name cannot be modified: '{}'", n),
+            Self::ForbiddenHeaderName(n) => {
+                write!(f, "Forbidden header name cannot be modified: '{}'", n)
+            }
         }
     }
 }
@@ -71,7 +73,9 @@ impl HeaderMap {
 
     pub fn get(&self, name: impl Into<HeaderName>) -> Option<&str> {
         let hn = name.into();
-        self.entries.get(&hn).and_then(|v| v.first().map(|s| s.as_str()))
+        self.entries
+            .get(&hn)
+            .and_then(|v| v.first().map(|s| s.as_str()))
     }
 
     pub fn get_all(&self, name: impl Into<HeaderName>) -> &[String] {
@@ -175,20 +179,34 @@ mod tests {
     fn test_header_case_insensitivity() {
         let mut headers = HeaderMap::new();
         headers.set("Content-Type", "text/html; charset=utf-8");
-        assert_eq!(headers.get("content-type"), Some("text/html; charset=utf-8"));
-        assert_eq!(headers.get("CONTENT-TYPE"), Some("text/html; charset=utf-8"));
+        assert_eq!(
+            headers.get("content-type"),
+            Some("text/html; charset=utf-8")
+        );
+        assert_eq!(
+            headers.get("CONTENT-TYPE"),
+            Some("text/html; charset=utf-8")
+        );
 
         headers.append("Accept", "text/html");
         headers.append("accept", "application/json");
-        assert_eq!(headers.get_all("accept"), &["text/html", "application/json"]);
-        assert_eq!(headers.get_joined("accept", ", ").unwrap(), "text/html, application/json");
+        assert_eq!(
+            headers.get_all("accept"),
+            &["text/html", "application/json"]
+        );
+        assert_eq!(
+            headers.get_joined("accept", ", ").unwrap(),
+            "text/html, application/json"
+        );
     }
 
     #[test]
     fn test_forbidden_header_detection() {
         assert!(HeaderMap::is_forbidden_request_header("Host"));
         assert!(HeaderMap::is_forbidden_request_header("Sec-Fetch-Mode"));
-        assert!(HeaderMap::is_forbidden_request_header("Proxy-Authorization"));
+        assert!(HeaderMap::is_forbidden_request_header(
+            "Proxy-Authorization"
+        ));
         assert!(!HeaderMap::is_forbidden_request_header("X-Custom-Header"));
 
         assert!(HeaderMap::is_forbidden_response_header("Set-Cookie"));

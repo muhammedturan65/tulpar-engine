@@ -110,8 +110,8 @@ impl Default for TimerManager {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::sync::{Arc, Mutex};
     use crate::boa_adapter::BoaRuntimeAdapter;
+    use std::sync::{Arc, Mutex};
 
     #[test]
     fn test_timer_scheduling_and_cancellation() {
@@ -130,7 +130,7 @@ mod tests {
 
         // Tick only 20ms - should not fire
         timers.tick(20, &mut event_loop);
-        assert_eq!(*fired.lock().unwrap(), false);
+        assert!(!(*fired.lock().unwrap()));
         assert_eq!(timers.active_timers_count(), 1);
 
         // Tick remaining 30ms - expired and queued to event loop
@@ -139,7 +139,7 @@ mod tests {
 
         // Run event loop to execute the timer task
         event_loop.run_until_idle(&mut runtime).unwrap();
-        assert_eq!(*fired.lock().unwrap(), true);
+        assert!(*fired.lock().unwrap());
     }
 
     #[test]
@@ -158,6 +158,6 @@ mod tests {
         assert!(timers.clear_timeout(t1));
         timers.tick(100, &mut event_loop);
         event_loop.run_until_idle(&mut runtime).unwrap();
-        assert_eq!(*fired.lock().unwrap(), false);
+        assert!(!(*fired.lock().unwrap()));
     }
 }

@@ -30,7 +30,9 @@ impl Declaration {
                 CssToken::Ident(s) | CssToken::String(s) => val_str.push_str(s),
                 CssToken::Number { value, .. } => val_str.push_str(&value.to_string()),
                 CssToken::Percentage(p) => val_str.push_str(&format!("{}%", p)),
-                CssToken::Dimension { value, unit } => val_str.push_str(&format!("{}{}", value, unit)),
+                CssToken::Dimension { value, unit } => {
+                    val_str.push_str(&format!("{}{}", value, unit))
+                }
                 CssToken::Hash { value, .. } => val_str.push_str(&format!("#{}", value)),
                 CssToken::Url(u) => val_str.push_str(&format!("url({})", u)),
                 CssToken::Function(f) => val_str.push_str(&format!("{}(", f)),

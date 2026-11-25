@@ -108,7 +108,9 @@ impl ComputedStyle {
         self.font_size = parent.font_size;
         // Inherit CSS variables
         for (k, v) in &parent.custom_properties {
-            self.custom_properties.entry(k.clone()).or_insert_with(|| v.clone());
+            self.custom_properties
+                .entry(k.clone())
+                .or_insert_with(|| v.clone());
         }
     }
 }

@@ -5,26 +5,30 @@ use std::env;
 use std::rc::Rc;
 use tulpar_core::{get_engine_capabilities, Size};
 use tulpar_css::{CssParser, OriginKind};
+use tulpar_devtools::{UiShell, CDP_PRODUCT_NAME, CDP_PROTOCOL_VERSION};
 use tulpar_html::HtmlParser;
 use tulpar_js::{BoaRuntimeAdapter, DomBridge, EventLoop, JsRuntime, TimerManager};
 use tulpar_layout::LayoutEngine;
+use tulpar_net::{FetchEngine, FetchRequest, NavigationController, RequestMode, TulparUrl};
 use tulpar_paint::{
     CanvasRenderingContext2D, GpuDeviceManager, ImageFormatMatrix, ImageSecurityLimits,
     MediaCodecMatrix, PaintEngine, SoftwareSurface,
 };
-use tulpar_devtools::{
-    UiShell, CDP_PRODUCT_NAME, CDP_PROTOCOL_VERSION,
-};
-use tulpar_process::{
-    BrowserCoordinator, ProcessExecutionMode, SiteIsolationPool, TaskScheduler,
-};
+use tulpar_process::{BrowserCoordinator, ProcessExecutionMode, SiteIsolationPool, TaskScheduler};
 use tulpar_security::{get_schemeful_site, PublicSuffixList};
-use tulpar_style::{Color, StyleResolver};
-use tulpar_net::{FetchEngine, FetchRequest, NavigationController, RequestMode, TulparUrl};
 use tulpar_storage::{ClearDataMask, StorageEngine, StoragePartitionKey};
+use tulpar_style::{Color, StyleResolver};
+
+pub mod benchmark;
+use benchmark::BenchmarkSuite;
 
 fn main() {
     let args: Vec<String> = env::args().collect();
+
+    if args.iter().any(|arg| arg == "--benchmark" || arg == "-b") {
+        run_benchmarks();
+        return;
+    }
 
     if args.iter().any(|arg| arg == "--diagnose" || arg == "-d") {
         print_diagnostics();
@@ -109,7 +113,10 @@ fn main() {
             let fragment_tree = LayoutEngine::layout_document(&tree, &styles, viewport);
             let display_list = PaintEngine::build_display_list(&fragment_tree);
 
-            println!("--- RETAINED DISPLAY LIST (Items: {}) ---", display_list.len());
+            println!(
+                "--- RETAINED DISPLAY LIST (Items: {}) ---",
+                display_list.len()
+            );
             print!("{}", display_list.to_debug_string());
 
             let mut surface = SoftwareSurface::new(800, 600);
@@ -164,12 +171,18 @@ fn main() {
                 Err(err) => eprintln!("=> Exception: {}", err),
             }
 
-            let mut total_steps = event_loop.borrow_mut().run_until_idle(&mut adapter).unwrap_or(0);
+            let mut total_steps = event_loop
+                .borrow_mut()
+                .run_until_idle(&mut adapter)
+                .unwrap_or(0);
 
             // Connect timer scheduling: advance timer simulated time if timers were registered
             if timers.borrow().active_timers_count() > 0 {
                 timers.borrow_mut().tick(1000, &mut event_loop.borrow_mut());
-                total_steps += event_loop.borrow_mut().run_until_idle(&mut adapter).unwrap_or(0);
+                total_steps += event_loop
+                    .borrow_mut()
+                    .run_until_idle(&mut adapter)
+                    .unwrap_or(0);
             }
 
             println!("Event loop ran {} turn(s) to idle.", total_steps);
@@ -224,7 +237,9 @@ fn main() {
 
     if let Some(pos) = args.iter().position(|arg| arg == "--navigate") {
         if let Some(url_str) = args.get(pos + 1) {
-            println!("Tulpar Full Navigation Pipeline: Fetch -> Parse HTML -> Style -> Layout -> Paint");
+            println!(
+                "Tulpar Full Navigation Pipeline: Fetch -> Parse HTML -> Style -> Layout -> Paint"
+            );
             println!("Navigating to: {}", url_str);
 
             let target_url = match TulparUrl::parse(url_str) {
@@ -257,7 +272,10 @@ fn main() {
                     let display_list = PaintEngine::build_display_list(&fragment_tree);
 
                     println!("--- NAVIGATION COMMITTED ---");
-                    println!("Current URL: {}", nav.current_url().map(|u| u.to_string()).unwrap_or_default());
+                    println!(
+                        "Current URL: {}",
+                        nav.current_url().map(|u| u.to_string()).unwrap_or_default()
+                    );
                     println!("Session History Stack Length: {}", nav.history_length());
                     println!("DOM Nodes: {}", tree.len());
                     println!("Computed Styles: {}", styles.len());
@@ -276,7 +294,8 @@ fn main() {
     if let Some(pos) = args.iter().position(|arg| arg == "--storage-dump") {
         if let Some(origin_str) = args.get(pos + 1) {
             println!("Tulpar SQLite Storage Dump for Origin: {}", origin_str);
-            let profile_db = std::env::var("TULPAR_STORAGE_DB").unwrap_or_else(|_| "tulpar_storage.db".to_string());
+            let profile_db = std::env::var("TULPAR_STORAGE_DB")
+                .unwrap_or_else(|_| "tulpar_storage.db".to_string());
             println!("Storage Database: {}", profile_db);
             let engine = match StorageEngine::open(&profile_db) {
                 Ok(e) => e,
@@ -289,7 +308,10 @@ fn main() {
             let count = engine.get_local_storage_len(&part).unwrap_or(0);
             println!("LocalStorage Keys (Count: {}):", count);
             for k in engine.get_all_local_storage_keys(&part).unwrap_or_default() {
-                let v = engine.get_local_storage(&part, &k).unwrap_or_default().unwrap_or_default();
+                let v = engine
+                    .get_local_storage(&part, &k)
+                    .unwrap_or_default()
+                    .unwrap_or_default();
                 println!("  {} = {}", k, v);
             }
             return;
@@ -299,7 +321,8 @@ fn main() {
     if let Some(pos) = args.iter().position(|arg| arg == "--clear-data") {
         if let Some(origin_str) = args.get(pos + 1) {
             println!("Tulpar Clear Site Data for Origin: {}", origin_str);
-            let profile_db = std::env::var("TULPAR_STORAGE_DB").unwrap_or_else(|_| "tulpar_storage.db".to_string());
+            let profile_db = std::env::var("TULPAR_STORAGE_DB")
+                .unwrap_or_else(|_| "tulpar_storage.db".to_string());
             let engine = match StorageEngine::open(&profile_db) {
                 Ok(e) => e,
                 Err(err) => {
@@ -307,15 +330,22 @@ fn main() {
                     return;
                 }
             };
-            engine.clear_origin_data(origin_str, ClearDataMask::ALL).unwrap();
-            println!("All data (Cookies, LocalStorage, SessionStorage, Cache) cleared for {}", origin_str);
+            engine
+                .clear_origin_data(origin_str, ClearDataMask::ALL)
+                .unwrap();
+            println!(
+                "All data (Cookies, LocalStorage, SessionStorage, Cache) cleared for {}",
+                origin_str
+            );
             return;
         }
     }
 
     if args.iter().any(|arg| arg == "--security-status") {
         println!("Tulpar Engine M008 Security & Platform Sandbox Status:");
-        let report = tulpar_security::PlatformSandboxReport::probe(tulpar_security::SandboxTier::ProcessCapabilityBrokered);
+        let report = tulpar_security::PlatformSandboxReport::probe(
+            tulpar_security::SandboxTier::ProcessCapabilityBrokered,
+        );
         println!("Platform        : {}", report.platform);
         println!("Sandbox Tier    : {}", report.tier);
         println!("Mechanism       : {}", report.mechanism_name);
@@ -332,13 +362,20 @@ fn main() {
             }
         }
         let inv = tulpar_security::AttackSurfaceInventory::current_inventory();
-        println!("Threat Inventory: {} threats (All Critical/High Mitigated: {})", inv.threats.len(), inv.are_all_critical_and_high_mitigated());
+        println!(
+            "Threat Inventory: {} threats (All Critical/High Mitigated: {})",
+            inv.threats.len(),
+            inv.are_all_critical_and_high_mitigated()
+        );
         return;
     }
 
     if let Some(pos) = args.iter().position(|arg| arg == "--permissions-dump") {
         let origin_filter = args.get(pos + 1).map(|s| s.as_str());
-        println!("Tulpar W3C Permissions Store (Origin filter: {:?}):", origin_filter);
+        println!(
+            "Tulpar W3C Permissions Store (Origin filter: {:?}):",
+            origin_filter
+        );
         let mgr = tulpar_security::PermissionManager::new();
         // Sample baseline records for query display
         let desc = tulpar_security::PermissionDescriptor {
@@ -347,7 +384,12 @@ fn main() {
             top_level_origin: None,
         };
         let state = mgr.query(&desc);
-        println!("  {} for {}: {}", desc.permission.as_str(), desc.origin, state.as_str());
+        println!(
+            "  {} for {}: {}",
+            desc.permission.as_str(),
+            desc.origin,
+            state.as_str()
+        );
         return;
     }
 
@@ -357,23 +399,53 @@ fn main() {
         println!("============================================================");
         println!("1. Supported Image Format Matrix:");
         for entry in ImageFormatMatrix::entries() {
-            println!("  - {:<6} ({:<24}): Alpha={} Anim={} | {}", entry.format.extension(), entry.mime_type, entry.supports_alpha, entry.supports_animation, entry.license_notes);
+            println!(
+                "  - {:<6} ({:<24}): Alpha={} Anim={} | {}",
+                entry.format.extension(),
+                entry.mime_type,
+                entry.supports_alpha,
+                entry.supports_animation,
+                entry.license_notes
+            );
         }
         println!("\n2. Image Decompression Bomb Security Limits:");
         let limits = ImageSecurityLimits::default();
-        println!("  - Max Dimensions      : {}x{} px", limits.max_width, limits.max_height);
-        println!("  - Max Memory Cap      : {} MB per image", limits.max_decoded_bytes / (1024 * 1024));
-        println!("  - Max Expansion Ratio : {}:1", limits.max_compression_ratio);
+        println!(
+            "  - Max Dimensions      : {}x{} px",
+            limits.max_width, limits.max_height
+        );
+        println!(
+            "  - Max Memory Cap      : {} MB per image",
+            limits.max_decoded_bytes / (1024 * 1024)
+        );
+        println!(
+            "  - Max Expansion Ratio : {}:1",
+            limits.max_compression_ratio
+        );
 
         println!("\n3. Audio/Video Codec & Patent Licensing Matrix:");
         for codec in MediaCodecMatrix::entries() {
-            println!("  - {:<10} ({:<5} / {:<4}) : {:<35} | {}", codec.name, codec.media_type, codec.container, codec.licensing_tier.to_string(), codec.patent_pool_notes);
+            println!(
+                "  - {:<10} ({:<5} / {:<4}) : {:<35} | {}",
+                codec.name,
+                codec.media_type,
+                codec.container,
+                codec.licensing_tier.to_string(),
+                codec.patent_pool_notes
+            );
         }
 
         println!("\n4. GPU Abstraction & Software Fallback (ADR-0003):");
         let gpu = GpuDeviceManager::default();
         println!("  - Active Backend      : {}", gpu.backend());
-        println!("  - Fallback Status     : {}", if gpu.is_fallback_active() { "Active (Headless / CPU Rasterizer)" } else { "Hardware Accelerated" });
+        println!(
+            "  - Fallback Status     : {}",
+            if gpu.is_fallback_active() {
+                "Active (Headless / CPU Rasterizer)"
+            } else {
+                "Hardware Accelerated"
+            }
+        );
         println!("============================================================");
         return;
     }
@@ -394,7 +466,9 @@ fn main() {
         ctx.stroke_rect(180.0, 50.0, 100.0, 100.0);
 
         let out_path = if let Some(out_pos) = args.iter().position(|arg| arg == "--output") {
-            args.get(out_pos + 1).map(|s| s.as_str()).unwrap_or("canvas_render.ppm")
+            args.get(out_pos + 1)
+                .map(|s| s.as_str())
+                .unwrap_or("canvas_render.ppm")
         } else {
             "canvas_render.ppm"
         };
@@ -417,17 +491,43 @@ fn main() {
         println!("  - Active Processes    : {}", coord.active_process_count());
         println!("  - Known Endpoints     : {}", coord.list_processes().len());
         for p in coord.list_processes() {
-            println!("    * PID {:<3} [{:<10}] : Site={:<20} State={}", p.pid, format!("{:?}", p.kind), p.assigned_site.as_deref().unwrap_or("none"), p.state);
+            println!(
+                "    * PID {:<3} [{:<10}] : Site={:<20} State={}",
+                p.pid,
+                format!("{:?}", p.kind),
+                p.assigned_site.as_deref().unwrap_or("none"),
+                p.state
+            );
         }
 
         println!("\n2. Site Isolation Pool & Schemeful Separation:");
         let mut pool = SiteIsolationPool::default();
-        let (pid_a, _) = pool.get_or_create_renderer_for_site("https://example.com", 1000, ProcessExecutionMode::MultiProcess);
-        let (pid_b, _) = pool.get_or_create_renderer_for_site("https://evil.org", 1001, ProcessExecutionMode::MultiProcess);
-        let (pid_a2, reused) = pool.get_or_create_renderer_for_site("https://example.com", 1002, ProcessExecutionMode::MultiProcess);
+        let (pid_a, _) = pool.get_or_create_renderer_for_site(
+            "https://example.com",
+            1000,
+            ProcessExecutionMode::MultiProcess,
+        );
+        let (pid_b, _) = pool.get_or_create_renderer_for_site(
+            "https://evil.org",
+            1001,
+            ProcessExecutionMode::MultiProcess,
+        );
+        let (pid_a2, reused) = pool.get_or_create_renderer_for_site(
+            "https://example.com",
+            1002,
+            ProcessExecutionMode::MultiProcess,
+        );
         println!("  - https://example.com -> Assigned PID {}", pid_a);
-        println!("  - https://evil.org    -> Assigned PID {} (Isolated cross-site: {})", pid_b, pid_a != pid_b);
-        println!("  - https://example.com -> Reused PID {} (Reused: {})", pid_a2, reused && pid_a == pid_a2);
+        println!(
+            "  - https://evil.org    -> Assigned PID {} (Isolated cross-site: {})",
+            pid_b,
+            pid_a != pid_b
+        );
+        println!(
+            "  - https://example.com -> Reused PID {} (Reused: {})",
+            pid_a2,
+            reused && pid_a == pid_a2
+        );
         println!("  - Max Renderers Cap   : {}", pool.max_renderers());
 
         println!("\n3. Task Scheduler & Worker Pool:");
@@ -453,10 +553,14 @@ fn main() {
         println!("Product Identity : {}", CDP_PRODUCT_NAME);
         println!("\nSupported Domain Subset (M011):");
         println!("  - Browser : getVersion, close");
-        println!("  - Target  : getTargets, createTarget, attachToTarget, detachFromTarget, closeTarget");
+        println!(
+            "  - Target  : getTargets, createTarget, attachToTarget, detachFromTarget, closeTarget"
+        );
         println!("  - Page    : enable, navigate, reload, getNavigationHistory");
         println!("  - Runtime : enable, evaluate, getProperties");
-        println!("  - DOM     : enable, getDocument, querySelector, querySelectorAll, getOuterHTML");
+        println!(
+            "  - DOM     : enable, getDocument, querySelector, querySelectorAll, getOuterHTML"
+        );
         println!("  - CSS     : enable, getComputedStyleForNode, getMatchedStylesForNode");
         println!("  - Network : enable, getCookies, setUserAgentOverride");
         println!("  - Log     : enable, clear, entryAdded");
@@ -488,7 +592,14 @@ fn main() {
         if let Some(win) = shell.window_manager.active_window() {
             for tab in win.tab_strip.tabs() {
                 let is_active = Some(tab.id) == shell.active_tab_id();
-                println!("  - Tab #{:<2} [{:<20}] Active={:<5} Loading={:<5} History={}", tab.id, tab.url, is_active, tab.is_loading, tab.history.entries.len());
+                println!(
+                    "  - Tab #{:<2} [{:<20}] Active={:<5} Loading={:<5} History={}",
+                    tab.id,
+                    tab.url,
+                    is_active,
+                    tab.is_loading,
+                    tab.history.entries.len()
+                );
             }
         }
 
@@ -507,8 +618,48 @@ fn main() {
     }
 
     println!("Tulpar Engine v0.1.0");
-    println!("Usage: tulpar-browser [--diagnose | -d] [--cdp-diagnostics] [--ui-shell-diagnostics] [--process-diagnostics] [--graphics-diagnostics] [--render-canvas] [--output \"<out.ppm>\"] [--security-status] [--permissions-dump [origin]] [--fetch \"<url>\"] [--navigate \"<url>\"] [--storage-dump \"<origin>\"] [--clear-data \"<origin>\"] [--parse-html \"<html...>\"] [--parse-css \"<css...>\"] [--layout \"<html...>\" [--css \"<css...>\"]] [--paint \"<html...>\" [--css \"<css...>\"]] [--eval \"<js...>\"] [--eval-dom \"<html...>\" \"<js...>\"] [--version | -v]");
+    println!("Usage: tulpar-browser [--benchmark | -b] [--diagnose | -d] [--cdp-diagnostics] [--ui-shell-diagnostics] [--process-diagnostics] [--graphics-diagnostics] [--render-canvas] [--output \"<out.ppm>\"] [--security-status] [--permissions-dump [origin]] [--fetch \"<url>\"] [--navigate \"<url>\"] [--storage-dump \"<origin>\"] [--clear-data \"<origin>\"] [--parse-html \"<html...>\"] [--parse-css \"<css...>\"] [--layout \"<html...>\" [--css \"<css...>\"]] [--paint \"<html...>\" [--css \"<css...>\"]] [--eval \"<js...>\"] [--eval-dom \"<html...>\" \"<js...>\"] [--version | -v]");
     println!("\nRun with '--diagnose' to view the subsystem capability and conformance matrix.");
+}
+
+fn run_benchmarks() {
+    println!(
+        "========================================================================================="
+    );
+    println!(
+        "                   TULPAR ENGINE PERFORMANCE BENCHMARK SUITE (M012)                     "
+    );
+    println!(
+        "========================================================================================="
+    );
+    println!(
+        "Measuring deterministic runtime execution across core engine subsystems (safe Rust):\n"
+    );
+    println!(
+        "{:<42} | {:<8} | {:<12} | {:<14} | Metric",
+        "Benchmark Name", "Iters", "Avg Time", "Throughput"
+    );
+    println!(
+        "{:-<42}-+-{:-<8}-+-{:-<12}-+-{:-<14}-+---------------------------------",
+        "", "", "", ""
+    );
+
+    let results = BenchmarkSuite::run_all();
+    for res in &results {
+        let time_str = if res.avg_duration_us >= 1000.0 {
+            format!("{:.2} ms", res.avg_duration_us / 1000.0)
+        } else {
+            format!("{:.1} µs", res.avg_duration_us)
+        };
+        let tput_str = format!("{:.0} ops/s", res.throughput_ops_per_sec);
+        println!(
+            "{:<42} | {:<8} | {:<12} | {:<14} | {}",
+            res.name, res.iterations, time_str, tput_str, res.memory_metric
+        );
+    }
+    println!(
+        "========================================================================================="
+    );
 }
 
 fn print_diagnostics() {
@@ -522,11 +673,20 @@ fn print_diagnostics() {
 
     let psl = PublicSuffixList::default();
     let sample_site = get_schemeful_site(&psl, "https", "sub.example.co.uk");
-    println!("Security R-005  : Active PSL (e.g. 'sub.example.co.uk' -> '{}')", sample_site);
-    println!("DevTools M011   : Chrome DevTools Protocol 1.3 Subset (9 Domains) & UI Shell / TabStrip");
-    println!("Process M010    : Multiprocess Coordinator, IPC Channels, Site Isolation Pool & Scheduler");
+    println!(
+        "Security R-005  : Active PSL (e.g. 'sub.example.co.uk' -> '{}')",
+        sample_site
+    );
+    println!(
+        "DevTools M011   : Chrome DevTools Protocol 1.3 Subset (9 Domains) & UI Shell / TabStrip"
+    );
+    println!(
+        "Process M010    : Multiprocess Coordinator, IPC Channels, Site Isolation Pool & Scheduler"
+    );
     println!("OS Sandbox M008 : Broker & OS Isolation (Honest Platform Sandbox Reporting Active)");
-    println!("Graphics M009   : Canvas 2D, BMP/PPM Decoders, Decompression Bomb Defense & Media Matrix");
+    println!(
+        "Graphics M009   : Canvas 2D, BMP/PPM Decoders, Decompression Bomb Defense & Media Matrix"
+    );
     println!("HTML Parser     : Active WHATWG Tokenizer + Tree Construction Engine");
     println!("CSS & Cascade   : Active CSS3 Syntax, Selectors L4 & Cascade L4 Engine");
     println!("Layout Engine   : Active BFC + IFC Box Model & Fragment Tree Engine");
@@ -536,13 +696,22 @@ fn print_diagnostics() {
     println!("Storage Engine  : Active SQLite Origin Partitioning, QuotaManager (5MB) & Cache (ADR-0006)");
     println!();
 
-    println!("{:<14} | {:<32} | {:<30} | Notes", "Subsystem", "Feature", "Status");
-    println!("{:-<14}-+-{:-<32}-+-{:-<30}-+-------------------------", "", "", "");
+    println!(
+        "{:<14} | {:<32} | {:<30} | Notes",
+        "Subsystem", "Feature", "Status"
+    );
+    println!(
+        "{:-<14}-+-{:-<32}-+-{:-<30}-+-------------------------",
+        "", "", ""
+    );
 
     for cap in get_engine_capabilities() {
         println!(
             "{:<14} | {:<32} | {:<30} | {}",
-            cap.subsystem, cap.feature, cap.status.to_string(), cap.notes
+            cap.subsystem,
+            cap.feature,
+            cap.status.to_string(),
+            cap.notes
         );
     }
     println!("============================================================");

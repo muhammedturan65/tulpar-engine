@@ -142,12 +142,16 @@ mod tests {
         let mut conn = Connection::open_in_memory().unwrap();
         migrate(&mut conn).unwrap();
 
-        let v: u32 = conn.query_row("PRAGMA user_version", [], |row| row.get(0)).unwrap();
+        let v: u32 = conn
+            .query_row("PRAGMA user_version", [], |row| row.get(0))
+            .unwrap();
         assert_eq!(v, CURRENT_SCHEMA_VERSION);
 
         // Re-running migrate must be a no-op
         migrate(&mut conn).unwrap();
-        let v2: u32 = conn.query_row("PRAGMA user_version", [], |row| row.get(0)).unwrap();
+        let v2: u32 = conn
+            .query_row("PRAGMA user_version", [], |row| row.get(0))
+            .unwrap();
         assert_eq!(v2, CURRENT_SCHEMA_VERSION);
     }
 
@@ -161,12 +165,16 @@ mod tests {
             tx.commit().unwrap();
         }
 
-        let v1: u32 = conn.query_row("PRAGMA user_version", [], |row| row.get(0)).unwrap();
+        let v1: u32 = conn
+            .query_row("PRAGMA user_version", [], |row| row.get(0))
+            .unwrap();
         assert_eq!(v1, 1);
 
         // Run full migration to upgrade v1 to v2
         migrate(&mut conn).unwrap();
-        let v2: u32 = conn.query_row("PRAGMA user_version", [], |row| row.get(0)).unwrap();
+        let v2: u32 = conn
+            .query_row("PRAGMA user_version", [], |row| row.get(0))
+            .unwrap();
         assert_eq!(v2, CURRENT_SCHEMA_VERSION);
 
         // Check that top_level_site column was added

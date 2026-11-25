@@ -1,9 +1,9 @@
 //! HTTP State Management (Cookies) conforming to RFC 6265bis and PSL site isolation.
 
+use crate::url::TulparUrl;
 use std::fmt;
 use std::time::{SystemTime, UNIX_EPOCH};
 use tulpar_security::PublicSuffixList;
-use crate::url::TulparUrl;
 
 /// Cookie SameSite policy per RFC 6265bis §5.3.7.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -49,9 +49,13 @@ impl fmt::Display for CookieError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::MalformedSetCookie => write!(f, "Malformed Set-Cookie header"),
-            Self::PublicSuffixDomainRejected => write!(f, "Cannot set cookie for a public suffix domain"),
+            Self::PublicSuffixDomainRejected => {
+                write!(f, "Cannot set cookie for a public suffix domain")
+            }
             Self::DomainMismatch => write!(f, "Cookie domain does not match request origin"),
-            Self::SecureFlagOnInsecureOrigin => write!(f, "Cannot set Secure cookie from insecure origin"),
+            Self::SecureFlagOnInsecureOrigin => {
+                write!(f, "Cannot set Secure cookie from insecure origin")
+            }
         }
     }
 }
@@ -68,7 +72,9 @@ impl Cookie {
         let mut parts = header_val.split(';');
 
         let name_value_part = parts.next().ok_or(CookieError::MalformedSetCookie)?.trim();
-        let (name, value) = name_value_part.split_once('=').ok_or(CookieError::MalformedSetCookie)?;
+        let (name, value) = name_value_part
+            .split_once('=')
+            .ok_or(CookieError::MalformedSetCookie)?;
         let name = name.trim().to_string();
         let value = value.trim().to_string();
 
@@ -152,7 +158,11 @@ impl Cookie {
         };
 
         // Secure flag validation: cannot set Secure cookie from non-secure origin
-        if secure && request_url.scheme != "https" && request_host != "localhost" && request_host != "127.0.0.1" {
+        if secure
+            && request_url.scheme != "https"
+            && request_host != "localhost"
+            && request_host != "127.0.0.1"
+        {
             return Err(CookieError::SecureFlagOnInsecureOrigin);
         }
 
@@ -199,10 +209,10 @@ impl Cookie {
         if path == self.path {
             return true;
         }
-        if path.starts_with(&self.path) {
-            if self.path.ends_with('/') || path[self.path.len()..].starts_with('/') {
-                return true;
-            }
+        if path.starts_with(&self.path)
+            && (self.path.ends_with('/') || path[self.path.len()..].starts_with('/'))
+        {
+            return true;
         }
         false
     }
@@ -233,13 +243,17 @@ impl CookieJar {
         // If max_age <= 0, remove matching cookie if exists
         if let Some(ma) = cookie.max_age {
             if ma <= 0 {
-                self.cookies.retain(|c| !(c.name == cookie.name && c.domain == cookie.domain && c.path == cookie.path));
+                self.cookies.retain(|c| {
+                    !(c.name == cookie.name && c.domain == cookie.domain && c.path == cookie.path)
+                });
                 return Ok(true);
             }
         }
 
         // Replace existing matching cookie or insert new
-        if let Some(pos) = self.cookies.iter().position(|c| c.name == cookie.name && c.domain == cookie.domain && c.path == cookie.path) {
+        if let Some(pos) = self.cookies.iter().position(|c| {
+            c.name == cookie.name && c.domain == cookie.domain && c.path == cookie.path
+        }) {
             self.cookies[pos] = cookie;
         } else {
             self.cookies.push(cookie);
@@ -362,7 +376,8 @@ mod tests {
         let mut jar = CookieJar::new();
         let url = TulparUrl::parse("https://example.com/app/index.html").unwrap();
 
-        jar.store_set_cookie("user=alice; Domain=example.com; Path=/app", &url, &psl).unwrap();
+        jar.store_set_cookie("user=alice; Domain=example.com; Path=/app", &url, &psl)
+            .unwrap();
 
         // Matching path
         let hdr = jar.get_cookie_header(&url, false, true);

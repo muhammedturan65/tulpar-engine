@@ -13,6 +13,6 @@ pub use cdp::{
     CDP_PRODUCT_NAME, CDP_PROTOCOL_VERSION,
 };
 pub use shell::{
-    BrowserWindow, InputEvent, InputRouter, NavigationEntry, Omnibox, OmniboxAction, Tab,
-    TabId, TabNavigationHistory, TabStrip, UiShell, WindowId, WindowManager, WindowState,
+    BrowserWindow, InputEvent, InputRouter, NavigationEntry, Omnibox, OmniboxAction, Tab, TabId,
+    TabNavigationHistory, TabStrip, UiShell, WindowId, WindowManager, WindowState,
 };

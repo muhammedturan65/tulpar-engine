@@ -146,7 +146,10 @@ fn test_wpt_pseudo_classes_root_and_child() {
     let p1_style = styles.get(&p1).unwrap();
     let p2_style = styles.get(&p2).unwrap();
 
-    assert_eq!(html_style.custom_properties.get("--global-bg").unwrap(), "#000000");
+    assert_eq!(
+        html_style.custom_properties.get("--global-bg").unwrap(),
+        "#000000"
+    );
     assert_eq!(p1_style.color, Color::BLUE);
     assert_eq!(p2_style.color, Color::RED);
 }
@@ -163,7 +166,8 @@ fn test_wpt_cascade_origin_and_importance() {
     // 2. Author normal style: p { color: blue; }
     let author_sheet = CssParser::parse_stylesheet("p { color: blue; }", OriginKind::Author);
     // 3. User Agent !important: p { color: red !important; }
-    let ua_important = CssParser::parse_stylesheet("p { color: red !important; }", OriginKind::UserAgent);
+    let ua_important =
+        CssParser::parse_stylesheet("p { color: red !important; }", OriginKind::UserAgent);
 
     // Author normal beats UA normal
     let styles1 = StyleResolver::resolve_document(&tree, &[ua_sheet.clone(), author_sheet.clone()]);
@@ -240,7 +244,10 @@ fn test_circular_css_variables_do_not_hang() {
     tree_inline.append_child(doc_inline, html_inline).unwrap();
     tree_inline.append_child(html_inline, body_inline).unwrap();
     tree_inline.append_child(body_inline, div_inline).unwrap();
-    if let Some(elem) = tree_inline.get_mut(div_inline).and_then(|n| n.data.as_element_mut()) {
+    if let Some(elem) = tree_inline
+        .get_mut(div_inline)
+        .and_then(|n| n.data.as_element_mut())
+    {
         elem.set_attribute("style", "color: var(--a, green); --a: var(--a);");
     }
     let styles_inline = StyleResolver::resolve_document(&tree_inline, &[]);

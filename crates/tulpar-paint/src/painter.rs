@@ -61,7 +61,10 @@ impl PaintEngine {
 
         // Fragment belongs to current_sc
         if !is_sc_root {
-            let is_inline = matches!(node.kind, FragmentKind::Inline | FragmentKind::Text | FragmentKind::Line);
+            let is_inline = matches!(
+                node.kind,
+                FragmentKind::Inline | FragmentKind::Text | FragmentKind::Line
+            );
             if is_inline {
                 current_sc.inline_descendants.push(id);
             } else {
@@ -75,18 +78,16 @@ impl PaintEngine {
     }
 
     /// Paints a stacking context according to CSS 2.1 Appendix E order.
-    fn paint_stacking_context(
-        tree: &FragmentTree,
-        sc: &StackingContext,
-        list: &mut DisplayList,
-    ) {
+    fn paint_stacking_context(tree: &FragmentTree, sc: &StackingContext, list: &mut DisplayList) {
         let node = match tree.get(sc.fragment_id) {
             Some(n) => n,
             None => return,
         };
 
         let pushed_opacity = if sc.opacity < 1.0 {
-            list.push(DisplayItem::PushOpacity { opacity: sc.opacity });
+            list.push(DisplayItem::PushOpacity {
+                opacity: sc.opacity,
+            });
             true
         } else {
             false
@@ -101,7 +102,9 @@ impl PaintEngine {
         // 2. Taşan alt öğeler için clip uygula (kendi border ve arkaplanının ardından)
         let pushed_clip = if let Some(ref style) = node.style {
             if style.overflow == Overflow::Hidden {
-                list.push(DisplayItem::PushClip { rect: node.content_bounds });
+                list.push(DisplayItem::PushClip {
+                    rect: node.content_bounds,
+                });
                 true
             } else {
                 false
@@ -148,13 +151,12 @@ impl PaintEngine {
     }
 
     /// Paints a single fragment node respecting its opacity, clipping, background, border, and text.
-    fn paint_fragment_node(
-        node: &tulpar_layout::FragmentNode,
-        list: &mut DisplayList,
-    ) {
+    fn paint_fragment_node(node: &tulpar_layout::FragmentNode, list: &mut DisplayList) {
         let pushed_opacity = if let Some(ref style) = node.style {
             if style.opacity < 1.0 {
-                list.push(DisplayItem::PushOpacity { opacity: style.opacity });
+                list.push(DisplayItem::PushOpacity {
+                    opacity: style.opacity,
+                });
                 true
             } else {
                 false
@@ -171,7 +173,9 @@ impl PaintEngine {
         // 2. Taşan alt öğeler için clip uygula (kendi border ve arkaplanının ardından)
         let pushed_clip = if let Some(ref style) = node.style {
             if style.overflow == Overflow::Hidden {
-                list.push(DisplayItem::PushClip { rect: node.content_bounds });
+                list.push(DisplayItem::PushClip {
+                    rect: node.content_bounds,
+                });
                 true
             } else {
                 false

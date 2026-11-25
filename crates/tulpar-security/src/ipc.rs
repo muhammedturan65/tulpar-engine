@@ -91,7 +91,10 @@ impl IpcSecurityValidator {
     pub fn validate_message(&self, message: &IpcMessage) -> Result<(), IpcSecurityViolation> {
         // Enforce role-based restrictions
         match &message.sender {
-            ProcessRole::Renderer { origin: sender_origin, .. } => {
+            ProcessRole::Renderer {
+                origin: sender_origin,
+                ..
+            } => {
                 // Strict rule 1: Renderers can NEVER open OS files directly
                 if let IpcPayload::OpenFileRequest { .. } = &message.payload {
                     return Err(IpcSecurityViolation::UnauthorizedFileSystemAccess);
@@ -103,7 +106,9 @@ impl IpcSecurityValidator {
                 }
 
                 // Strict rule 3: Renderers can NEVER spawn processes or execute arbitrary commands
-                if let IpcPayload::SpawnProcess { .. } | IpcPayload::ArbitraryCommand { .. } = &message.payload {
+                if let IpcPayload::SpawnProcess { .. } | IpcPayload::ArbitraryCommand { .. } =
+                    &message.payload
+                {
                     return Err(IpcSecurityViolation::PrivilegeEscalationAttempt);
                 }
 
@@ -117,34 +122,31 @@ impl IpcSecurityValidator {
                             });
                         }
                     }
-                    IpcPayload::StorageAccess { origin, .. } => {
-                        if origin != sender_origin {
-                            return Err(IpcSecurityViolation::OriginSpoofingDetected {
-                                expected: sender_origin.clone(),
-                                actual: origin.clone(),
-                            });
-                        }
-                    }
-                    IpcPayload::PermissionRequest { origin, .. } => {
-                        if origin != sender_origin {
-                            return Err(IpcSecurityViolation::OriginSpoofingDetected {
-                                expected: sender_origin.clone(),
-                                actual: origin.clone(),
-                            });
-                        }
+                    IpcPayload::StorageAccess { origin, .. }
+                    | IpcPayload::PermissionRequest { origin, .. }
+                        if origin != sender_origin =>
+                    {
+                        return Err(IpcSecurityViolation::OriginSpoofingDetected {
+                            expected: sender_origin.clone(),
+                            actual: origin.clone(),
+                        });
                     }
                     _ => {}
                 }
             }
             ProcessRole::Network => {
                 // Network process should not access storage or open arbitrary OS files
-                if let IpcPayload::StorageAccess { .. } | IpcPayload::OpenFileRequest { .. } = &message.payload {
+                if let IpcPayload::StorageAccess { .. } | IpcPayload::OpenFileRequest { .. } =
+                    &message.payload
+                {
                     return Err(IpcSecurityViolation::PrivilegeEscalationAttempt);
                 }
             }
             ProcessRole::Storage => {
                 // Storage process should not access network sockets
-                if let IpcPayload::RawSocketConnect { .. } | IpcPayload::FetchRequest { .. } = &message.payload {
+                if let IpcPayload::RawSocketConnect { .. } | IpcPayload::FetchRequest { .. } =
+                    &message.payload
+                {
                     return Err(IpcSecurityViolation::PrivilegeEscalationAttempt);
                 }
             }

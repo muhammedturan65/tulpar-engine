@@ -133,7 +133,8 @@ impl MediaCodecMatrix {
                 licensing_tier: CodecLicensingTier::PatentEncumbered,
                 container: "MP4",
                 status: "Supported via OS platform decoders or Cisco OpenH264 binary",
-                patent_pool_notes: "MPEG LA patent pool; royalty obligations for commercial software dist",
+                patent_pool_notes:
+                    "MPEG LA patent pool; royalty obligations for commercial software dist",
             },
             MediaCodecEntry {
                 name: "AAC",
@@ -223,7 +224,8 @@ impl MediaClock {
 
     pub fn advance_time(&mut self, delta_secs: f64, duration: f64) {
         if !self.is_paused {
-            self.current_time_secs = (self.current_time_secs + delta_secs * self.playback_rate).min(duration);
+            self.current_time_secs =
+                (self.current_time_secs + delta_secs * self.playback_rate).min(duration);
             if self.current_time_secs >= duration {
                 self.is_paused = true;
             }

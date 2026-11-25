@@ -12,7 +12,10 @@ pub struct AccessibleImageDescriptor {
 
 impl AccessibleImageDescriptor {
     pub fn new(alt_text: Option<String>, title: Option<String>) -> Self {
-        let is_decorative = alt_text.as_ref().map(|s| s.trim().is_empty()).unwrap_or(false);
+        let is_decorative = alt_text
+            .as_ref()
+            .map(|s| s.trim().is_empty())
+            .unwrap_or(false);
         Self {
             alt_text,
             is_decorative,

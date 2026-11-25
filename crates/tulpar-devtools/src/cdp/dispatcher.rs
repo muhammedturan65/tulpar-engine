@@ -92,7 +92,11 @@ impl CdpDispatcher {
                     }));
                 }
             }
-            return CdpResponse::success(req.id, json!({ "targetInfos": target_infos }), session_id);
+            return CdpResponse::success(
+                req.id,
+                json!({ "targetInfos": target_infos }),
+                session_id,
+            );
         }
 
         if method == "Target.createTarget" {
@@ -134,13 +138,20 @@ impl CdpDispatcher {
             if !target_exists {
                 return CdpResponse::error(
                     req.id,
-                    CdpError::security_violation(&format!("Target '{}' does not exist or access denied", target_id)),
+                    CdpError::security_violation(&format!(
+                        "Target '{}' does not exist or access denied",
+                        target_id
+                    )),
                     session_id,
                 );
             }
 
             let new_session_id = self.session_manager.attach_to_target(target_id, timestamp);
-            return CdpResponse::success(req.id, json!({ "sessionId": new_session_id }), session_id);
+            return CdpResponse::success(
+                req.id,
+                json!({ "sessionId": new_session_id }),
+                session_id,
+            );
         }
 
         if method == "Target.detachFromTarget" {
@@ -205,7 +216,10 @@ impl CdpDispatcher {
                 }
             };
 
-            let target_url = self.ui_shell.submit_omnibox(url, timestamp).unwrap_or_else(|| url.to_string());
+            let target_url = self
+                .ui_shell
+                .submit_omnibox(url, timestamp)
+                .unwrap_or_else(|| url.to_string());
 
             // Emit frameNavigated event
             self.event_stream.push(CdpEvent {
@@ -305,7 +319,9 @@ impl CdpDispatcher {
             {
                 return CdpResponse::error(
                     req.id,
-                    CdpError::security_violation("Host system execution blocked in Runtime.evaluate"),
+                    CdpError::security_violation(
+                        "Host system execution blocked in Runtime.evaluate",
+                    ),
                     session_id,
                 );
             }

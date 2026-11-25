@@ -2,9 +2,9 @@ use tulpar_security::{
     AttackSurfaceInventory, ContentSecurityPolicy, CspDirective, ExhaustionLimits, IpcMessage,
     IpcPayload, IpcSecurityValidator, IpcSecurityViolation, MixedContentChecker,
     MixedContentDecision, MixedContentType, Origin, PermissionDescriptor, PermissionManager,
-    PermissionPromptDecision, PermissionState, PermissionType, PlatformSandboxReport,
-    ProcessRole, ProcessSandboxPolicy, ProcessSandboxedRole, PublicSuffixList, RiskSeverity,
-    SandboxTier, SensitiveDataRedactor,
+    PermissionPromptDecision, PermissionState, PermissionType, PlatformSandboxReport, ProcessRole,
+    ProcessSandboxPolicy, ProcessSandboxedRole, PublicSuffixList, RiskSeverity, SandboxTier,
+    SensitiveDataRedactor,
 };
 
 #[test]
@@ -20,7 +20,10 @@ fn test_threat_model_inventory_critical_and_high_mitigations() {
         .iter()
         .filter(|t| t.severity == RiskSeverity::Critical)
         .count();
-    assert!(critical_count >= 3, "Expected at least 3 critical threat mitigations documented");
+    assert!(
+        critical_count >= 3,
+        "Expected at least 3 critical threat mitigations documented"
+    );
 }
 
 #[test]
@@ -371,7 +374,10 @@ fn test_sensitive_data_redactor() {
 fn test_sandbox_honest_reporting_and_platform_capabilities() {
     // 1. In unconfined mode, is_sandboxed MUST be false and report must be honest
     let unconfined_report = PlatformSandboxReport::probe(SandboxTier::Unconfined);
-    assert!(!unconfined_report.is_sandboxed, "Unconfined tier must not report sandboxed=true");
+    assert!(
+        !unconfined_report.is_sandboxed,
+        "Unconfined tier must not report sandboxed=true"
+    );
     assert!(
         unconfined_report.is_honest(),
         "Report must be honest and not claim sandbox when unconfined"

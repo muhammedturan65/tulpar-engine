@@ -68,7 +68,8 @@ impl ImageFormatMatrix {
                 mime_type: "image/png",
                 supports_alpha: true,
                 supports_animation: false,
-                decoder_status: "Standard WHATWG baseline, header sniffer and dimension validator active",
+                decoder_status:
+                    "Standard WHATWG baseline, header sniffer and dimension validator active",
                 license_notes: "Open W3C / ISO/IEC standard; royalty-free",
             },
             ImageFormatEntry {
@@ -116,7 +117,8 @@ impl ImageFormatMatrix {
                 mime_type: "image/svg+xml",
                 supports_alpha: true,
                 supports_animation: false,
-                decoder_status: "Safe SVG vector subset parser active with script execution blocked",
+                decoder_status:
+                    "Safe SVG vector subset parser active with script execution blocked",
                 license_notes: "W3C Recommendation; royalty-free",
             },
         ]
@@ -146,9 +148,19 @@ impl Default for ImageSecurityLimits {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ImageDecodeError {
     CorruptedHeader(String),
-    DimensionLimitExceeded { width: usize, height: usize, max: usize },
-    MemoryCapExceeded { requested_bytes: usize, max_bytes: usize },
-    DecompressionBombDetected { ratio: usize, max_ratio: usize },
+    DimensionLimitExceeded {
+        width: usize,
+        height: usize,
+        max: usize,
+    },
+    MemoryCapExceeded {
+        requested_bytes: usize,
+        max_bytes: usize,
+    },
+    DecompressionBombDetected {
+        ratio: usize,
+        max_ratio: usize,
+    },
     UnsupportedFormat(String),
     TruncatedData,
 }
@@ -158,13 +170,28 @@ impl fmt::Display for ImageDecodeError {
         match self {
             Self::CorruptedHeader(s) => write!(f, "Corrupted image header: {}", s),
             Self::DimensionLimitExceeded { width, height, max } => {
-                write!(f, "Image dimensions {}x{} exceed maximum limit {}px", width, height, max)
+                write!(
+                    f,
+                    "Image dimensions {}x{} exceed maximum limit {}px",
+                    width, height, max
+                )
             }
-            Self::MemoryCapExceeded { requested_bytes, max_bytes } => {
-                write!(f, "Decoded buffer size {} bytes exceeds memory cap {} bytes", requested_bytes, max_bytes)
+            Self::MemoryCapExceeded {
+                requested_bytes,
+                max_bytes,
+            } => {
+                write!(
+                    f,
+                    "Decoded buffer size {} bytes exceeds memory cap {} bytes",
+                    requested_bytes, max_bytes
+                )
             }
             Self::DecompressionBombDetected { ratio, max_ratio } => {
-                write!(f, "Decompression bomb detected: expansion ratio {}:1 exceeds threshold {}:1", ratio, max_ratio)
+                write!(
+                    f,
+                    "Decompression bomb detected: expansion ratio {}:1 exceeds threshold {}:1",
+                    ratio, max_ratio
+                )
             }
             Self::UnsupportedFormat(s) => write!(f, "Unsupported image format: {}", s),
             Self::TruncatedData => write!(f, "Unexpected end of image data"),
@@ -194,7 +221,11 @@ pub fn sniff_image_format(data: &[u8]) -> ImageFormat {
     if data.len() >= 2 && (&data[0..2] == b"P6" || &data[0..2] == b"P3") {
         return ImageFormat::Ppm;
     }
-    let trimmed = data.iter().take(256).map(|&b| b as char).collect::<String>();
+    let trimmed = data
+        .iter()
+        .take(256)
+        .map(|&b| b as char)
+        .collect::<String>();
     let lower = trimmed.to_ascii_lowercase();
     if lower.contains("<svg") || (lower.contains("<?xml") && lower.contains("<svg")) {
         return ImageFormat::Svg;
@@ -203,7 +234,10 @@ pub fn sniff_image_format(data: &[u8]) -> ImageFormat {
 }
 
 /// Decodes image data into a SoftwareSurface with strict dimension and decompression bomb enforcement.
-pub fn decode_image(data: &[u8], limits: &ImageSecurityLimits) -> Result<SoftwareSurface, ImageDecodeError> {
+pub fn decode_image(
+    data: &[u8],
+    limits: &ImageSecurityLimits,
+) -> Result<SoftwareSurface, ImageDecodeError> {
     if data.is_empty() {
         return Err(ImageDecodeError::TruncatedData);
     }
@@ -216,7 +250,9 @@ pub fn decode_image(data: &[u8], limits: &ImageSecurityLimits) -> Result<Softwar
         ImageFormat::Svg => Err(ImageDecodeError::UnsupportedFormat(
             "SVG requires vector rasterizer pipeline (use SvgDocument::render)".to_string(),
         )),
-        ImageFormat::Unknown => Err(ImageDecodeError::UnsupportedFormat("Unknown image magic bytes".to_string())),
+        ImageFormat::Unknown => Err(ImageDecodeError::UnsupportedFormat(
+            "Unknown image magic bytes".to_string(),
+        )),
         other => Err(ImageDecodeError::UnsupportedFormat(format!(
             "Decoder for {:?} is pending hardware/platform codec delegation",
             other
@@ -225,24 +261,33 @@ pub fn decode_image(data: &[u8], limits: &ImageSecurityLimits) -> Result<Softwar
 }
 
 /// Full decoder for Windows Bitmap (BMP) 24-bit and 32-bit images.
-fn decode_bmp(data: &[u8], limits: &ImageSecurityLimits) -> Result<SoftwareSurface, ImageDecodeError> {
+fn decode_bmp(
+    data: &[u8],
+    limits: &ImageSecurityLimits,
+) -> Result<SoftwareSurface, ImageDecodeError> {
     if data.len() < 54 {
         return Err(ImageDecodeError::TruncatedData);
     }
     if &data[0..2] != b"BM" {
-        return Err(ImageDecodeError::CorruptedHeader("Invalid BMP magic bytes".to_string()));
+        return Err(ImageDecodeError::CorruptedHeader(
+            "Invalid BMP magic bytes".to_string(),
+        ));
     }
 
     let pixel_offset = u32::from_le_bytes([data[10], data[11], data[12], data[13]]) as usize;
     let dib_header_size = u32::from_le_bytes([data[14], data[15], data[16], data[17]]) as usize;
     if dib_header_size < 40 {
-        return Err(ImageDecodeError::CorruptedHeader("Unsupported DIB header size".to_string()));
+        return Err(ImageDecodeError::CorruptedHeader(
+            "Unsupported DIB header size".to_string(),
+        ));
     }
 
     let width_i32 = i32::from_le_bytes([data[18], data[19], data[20], data[21]]);
     let height_i32 = i32::from_le_bytes([data[22], data[23], data[24], data[25]]);
     if width_i32 <= 0 || height_i32 == 0 {
-        return Err(ImageDecodeError::CorruptedHeader("Invalid BMP dimensions".to_string()));
+        return Err(ImageDecodeError::CorruptedHeader(
+            "Invalid BMP dimensions".to_string(),
+        ));
     }
 
     let width = width_i32 as usize;
@@ -254,11 +299,16 @@ fn decode_bmp(data: &[u8], limits: &ImageSecurityLimits) -> Result<SoftwareSurfa
     let bpp = u16::from_le_bytes([data[28], data[29]]);
     let compression = u32::from_le_bytes([data[30], data[31], data[32], data[33]]);
     if compression != 0 {
-        return Err(ImageDecodeError::UnsupportedFormat("Compressed BMP is not supported (BI_RGB only)".to_string()));
+        return Err(ImageDecodeError::UnsupportedFormat(
+            "Compressed BMP is not supported (BI_RGB only)".to_string(),
+        ));
     }
 
     if bpp != 24 && bpp != 32 {
-        return Err(ImageDecodeError::UnsupportedFormat(format!("BMP bit depth {} is not supported (24/32 bpp only)", bpp)));
+        return Err(ImageDecodeError::UnsupportedFormat(format!(
+            "BMP bit depth {} is not supported (24/32 bpp only)",
+            bpp
+        )));
     }
 
     let bytes_per_pixel = (bpp / 8) as usize;
@@ -278,7 +328,11 @@ fn decode_bmp(data: &[u8], limits: &ImageSecurityLimits) -> Result<SoftwareSurfa
             let b = data[px_offset];
             let g = data[px_offset + 1];
             let r = data[px_offset + 2];
-            let a = if bytes_per_pixel == 4 { data[px_offset + 3] } else { 255 };
+            let a = if bytes_per_pixel == 4 {
+                data[px_offset + 3]
+            } else {
+                255
+            };
 
             surface.set_pixel(x, dest_y, Color::rgba(r, g, b, a));
         }
@@ -290,7 +344,10 @@ fn decode_bmp(data: &[u8], limits: &ImageSecurityLimits) -> Result<SoftwareSurfa
 }
 
 /// Full decoder for Netpbm PPM (P6 binary and P3 ASCII).
-fn decode_ppm(data: &[u8], limits: &ImageSecurityLimits) -> Result<SoftwareSurface, ImageDecodeError> {
+fn decode_ppm(
+    data: &[u8],
+    limits: &ImageSecurityLimits,
+) -> Result<SoftwareSurface, ImageDecodeError> {
     if data.len() < 3 {
         return Err(ImageDecodeError::TruncatedData);
     }
@@ -298,7 +355,9 @@ fn decode_ppm(data: &[u8], limits: &ImageSecurityLimits) -> Result<SoftwareSurfa
     let is_binary = data[0..2] == *b"P6";
     let is_ascii = data[0..2] == *b"P3";
     if !is_binary && !is_ascii {
-        return Err(ImageDecodeError::CorruptedHeader("Not a PPM image".to_string()));
+        return Err(ImageDecodeError::CorruptedHeader(
+            "Not a PPM image".to_string(),
+        ));
     }
 
     // Tokenize whitespace separated header tokens
@@ -330,15 +389,25 @@ fn decode_ppm(data: &[u8], limits: &ImageSecurityLimits) -> Result<SoftwareSurfa
     }
 
     if tokens.len() < 3 {
-        return Err(ImageDecodeError::CorruptedHeader("Malformed PPM header tokens".to_string()));
+        return Err(ImageDecodeError::CorruptedHeader(
+            "Malformed PPM header tokens".to_string(),
+        ));
     }
 
-    let width: usize = tokens[0].parse().map_err(|_| ImageDecodeError::CorruptedHeader("Invalid PPM width".to_string()))?;
-    let height: usize = tokens[1].parse().map_err(|_| ImageDecodeError::CorruptedHeader("Invalid PPM height".to_string()))?;
-    let maxval: usize = tokens[2].parse().map_err(|_| ImageDecodeError::CorruptedHeader("Invalid PPM maxval".to_string()))?;
+    let width: usize = tokens[0]
+        .parse()
+        .map_err(|_| ImageDecodeError::CorruptedHeader("Invalid PPM width".to_string()))?;
+    let height: usize = tokens[1]
+        .parse()
+        .map_err(|_| ImageDecodeError::CorruptedHeader("Invalid PPM height".to_string()))?;
+    let maxval: usize = tokens[2]
+        .parse()
+        .map_err(|_| ImageDecodeError::CorruptedHeader("Invalid PPM maxval".to_string()))?;
 
     if maxval == 0 || maxval > 255 {
-        return Err(ImageDecodeError::UnsupportedFormat("PPM with maxval != 255 is not supported".to_string()));
+        return Err(ImageDecodeError::UnsupportedFormat(
+            "PPM with maxval != 255 is not supported".to_string(),
+        ));
     }
 
     validate_security_limits(width, height, data.len(), limits)?;
@@ -384,13 +453,18 @@ fn decode_ppm(data: &[u8], limits: &ImageSecurityLimits) -> Result<SoftwareSurfa
 }
 
 /// PNG chunk inspector & surface generator for baseline compliance.
-fn decode_png_metadata_and_surface(data: &[u8], limits: &ImageSecurityLimits) -> Result<SoftwareSurface, ImageDecodeError> {
+fn decode_png_metadata_and_surface(
+    data: &[u8],
+    limits: &ImageSecurityLimits,
+) -> Result<SoftwareSurface, ImageDecodeError> {
     if data.len() < 24 {
         return Err(ImageDecodeError::TruncatedData);
     }
     // Inspect IHDR chunk
     if &data[12..16] != b"IHDR" {
-        return Err(ImageDecodeError::CorruptedHeader("Missing IHDR chunk in PNG".to_string()));
+        return Err(ImageDecodeError::CorruptedHeader(
+            "Missing IHDR chunk in PNG".to_string(),
+        ));
     }
 
     let width = u32::from_be_bytes([data[16], data[17], data[18], data[19]]) as usize;
@@ -426,8 +500,7 @@ fn validate_security_limits(
         });
     }
 
-    if compressed_bytes_len > 0 {
-        let expansion_ratio = requested_bytes / compressed_bytes_len;
+    if let Some(expansion_ratio) = requested_bytes.checked_div(compressed_bytes_len) {
         if expansion_ratio > limits.max_compression_ratio {
             return Err(ImageDecodeError::DecompressionBombDetected {
                 ratio: expansion_ratio,

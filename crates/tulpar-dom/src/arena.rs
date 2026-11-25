@@ -73,7 +73,8 @@ impl DocumentTree {
     }
 
     pub fn document_id(&self) -> NodeId {
-        self.document_id.expect("DocumentTree must have a document node")
+        self.document_id
+            .expect("DocumentTree must have a document node")
     }
 
     pub fn len(&self) -> usize {
@@ -91,11 +92,15 @@ impl DocumentTree {
     }
 
     pub fn get(&self, id: NodeId) -> Option<&Node> {
-        self.nodes.get(id.as_u64() as usize).and_then(|n| n.as_ref())
+        self.nodes
+            .get(id.as_u64() as usize)
+            .and_then(|n| n.as_ref())
     }
 
     pub fn get_mut(&mut self, id: NodeId) -> Option<&mut Node> {
-        self.nodes.get_mut(id.as_u64() as usize).and_then(|n| n.as_mut())
+        self.nodes
+            .get_mut(id.as_u64() as usize)
+            .and_then(|n| n.as_mut())
     }
 
     // Factory methods
@@ -146,7 +151,9 @@ impl DocumentTree {
 
     /// Disconnects a node from its current parent and siblings.
     pub fn detach(&mut self, child_id: NodeId) -> Result<(), DomError> {
-        let child = self.get(child_id).ok_or(DomError::InvalidNodeId(child_id))?;
+        let child = self
+            .get(child_id)
+            .ok_or(DomError::InvalidNodeId(child_id))?;
         let parent_id = match child.parent {
             Some(p) => p,
             None => return Ok(()), // Already detached
@@ -219,11 +226,15 @@ impl DocumentTree {
         }
 
         // Node type validation for parent
-        let parent = self.get(parent_id).ok_or(DomError::InvalidNodeId(parent_id))?;
+        let parent = self
+            .get(parent_id)
+            .ok_or(DomError::InvalidNodeId(parent_id))?;
         match &parent.data {
             NodeData::Document => {
                 // Document can only contain DocumentType, Element, Comment
-                let child = self.get(child_id).ok_or(DomError::InvalidNodeId(child_id))?;
+                let child = self
+                    .get(child_id)
+                    .ok_or(DomError::InvalidNodeId(child_id))?;
                 match &child.data {
                     NodeData::Text(_) => {
                         return Err(DomError::HierarchyRequestError(
@@ -263,7 +274,9 @@ impl DocumentTree {
             }
             NodeData::Element(_) => {
                 // Elements can contain Element, Text, Comment (not Document, not DocumentType)
-                let child = self.get(child_id).ok_or(DomError::InvalidNodeId(child_id))?;
+                let child = self
+                    .get(child_id)
+                    .ok_or(DomError::InvalidNodeId(child_id))?;
                 if child.data.is_document() || child.data.is_document_type() {
                     return Err(DomError::HierarchyRequestError(
                         "Cannot insert Document or DocumentType into an Element",
@@ -345,7 +358,9 @@ impl DocumentTree {
 
     /// Removes a child from a parent node.
     pub fn remove_child(&mut self, parent_id: NodeId, child_id: NodeId) -> Result<(), DomError> {
-        let child = self.get(child_id).ok_or(DomError::InvalidNodeId(child_id))?;
+        let child = self
+            .get(child_id)
+            .ok_or(DomError::InvalidNodeId(child_id))?;
         if child.parent != Some(parent_id) {
             return Err(DomError::NotFoundError(
                 "The node to be removed is not a child of this parent",

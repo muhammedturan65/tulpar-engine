@@ -86,8 +86,10 @@ impl CrashSupervisor {
 
     /// Reloads a crashed tab and reassigns it to a clean replacement process PID.
     pub fn reload_tab(&mut self, tab_id: u32, new_pid: ProcessId) -> bool {
-        if self.tab_to_process.contains_key(&tab_id) {
-            self.tab_to_process.insert(tab_id, new_pid);
+        if let std::collections::hash_map::Entry::Occupied(mut e) =
+            self.tab_to_process.entry(tab_id)
+        {
+            e.insert(new_pid);
             self.tab_states.insert(tab_id, TabHealthState::Healthy);
             true
         } else {

@@ -22,7 +22,11 @@ impl fmt::Display for IpcChannelError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::BackpressureLimitReached { pending, capacity } => {
-                write!(f, "IPC backpressure limit reached: {} messages pending >= capacity {}", pending, capacity)
+                write!(
+                    f,
+                    "IPC backpressure limit reached: {} messages pending >= capacity {}",
+                    pending, capacity
+                )
             }
             Self::ChannelClosed => write!(f, "IPC channel is closed"),
             Self::ProtocolViolation(e) => write!(f, "IPC protocol violation: {}", e),

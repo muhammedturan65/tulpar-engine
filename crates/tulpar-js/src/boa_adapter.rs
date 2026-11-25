@@ -73,7 +73,11 @@ fn tulpar_to_boa(val: &JsValue, registry: &Rc<RefCell<HashMap<u64, JsObject>>>) 
 fn convert_boa_error(err: boa_engine::JsError) -> JsError {
     let full = err.to_string();
     let lower = full.to_lowercase();
-    if lower.contains("runtimelimit") || lower.contains("runtime limit") || lower.contains("loop iteration") || lower.contains("recursion") {
+    if lower.contains("runtimelimit")
+        || lower.contains("runtime limit")
+        || lower.contains("loop iteration")
+        || lower.contains("recursion")
+    {
         JsError::range_error(format!("Runtime limit exceeded: {}", full))
     } else if let Some((name, msg)) = full.split_once(':') {
         JsError::new(name.trim(), msg.trim())
@@ -160,7 +164,11 @@ impl JsRuntime for BoaRuntimeAdapter {
             Ok(res) => {
                 // HTML Living Standard: Perform microtask checkpoint at end of script execution
                 let _ = self.context.run_jobs();
-                Ok(boa_to_tulpar(&res, &self.object_registry, &self.next_handle))
+                Ok(boa_to_tulpar(
+                    &res,
+                    &self.object_registry,
+                    &self.next_handle,
+                ))
             }
             Err(err) => Err(convert_boa_error(err)),
         }
@@ -186,9 +194,10 @@ impl JsRuntime for BoaRuntimeAdapter {
                 match func_rc(&tulpar_args) {
                     Ok(ret) => Ok(tulpar_to_boa(&ret, &registry_clone)),
                     Err(err) => {
-                        let js_err = boa_engine::JsError::from_opaque(
-                            BoaJsValue::from(js_string!(err.message.as_str()))
-                        );
+                        let js_err =
+                            boa_engine::JsError::from_opaque(BoaJsValue::from(js_string!(err
+                                .message
+                                .as_str())));
                         Err(js_err)
                     }
                 }
@@ -223,7 +232,11 @@ impl JsRuntime for BoaRuntimeAdapter {
             .get(js_name, &mut self.context)
             .map_err(convert_boa_error)?;
 
-        Ok(boa_to_tulpar(&val, &self.object_registry, &self.next_handle))
+        Ok(boa_to_tulpar(
+            &val,
+            &self.object_registry,
+            &self.next_handle,
+        ))
     }
 
     fn create_object(&mut self) -> Result<u64, JsError> {
@@ -231,7 +244,12 @@ impl JsRuntime for BoaRuntimeAdapter {
         Ok(self.register_object(obj))
     }
 
-    fn set_object_property(&mut self, handle: u64, name: &str, value: JsValue) -> Result<(), JsError> {
+    fn set_object_property(
+        &mut self,
+        handle: u64,
+        name: &str,
+        value: JsValue,
+    ) -> Result<(), JsError> {
         let obj = self.get_object(handle)?;
         let js_name = js_string!(name);
         let boa_val = tulpar_to_boa(&value, &self.object_registry);
@@ -250,7 +268,11 @@ impl JsRuntime for BoaRuntimeAdapter {
             .get(js_name, &mut self.context)
             .map_err(convert_boa_error)?;
 
-        Ok(boa_to_tulpar(&val, &self.object_registry, &self.next_handle))
+        Ok(boa_to_tulpar(
+            &val,
+            &self.object_registry,
+            &self.next_handle,
+        ))
     }
 
     fn define_object_accessor(
@@ -266,11 +288,11 @@ impl JsRuntime for BoaRuntimeAdapter {
 
         // SAFETY: Closure captures Rust Rc and does not contain Boa GC-managed types.
         let getter_fn = unsafe {
-            NativeFunction::from_closure(move |_this, _args, _context| {
-                match getter_rc() {
-                    Ok(val) => Ok(tulpar_to_boa(&val, &reg_getter)),
-                    Err(e) => Err(boa_engine::JsError::from_opaque(BoaJsValue::from(js_string!(e.message.as_str())))),
-                }
+            NativeFunction::from_closure(move |_this, _args, _context| match getter_rc() {
+                Ok(val) => Ok(tulpar_to_boa(&val, &reg_getter)),
+                Err(e) => Err(boa_engine::JsError::from_opaque(BoaJsValue::from(
+                    js_string!(e.message.as_str()),
+                ))),
             })
         };
 
@@ -291,12 +313,15 @@ impl JsRuntime for BoaRuntimeAdapter {
                         None => JsValue::Undefined,
                     };
                     setter_rc(val).map_err(|e| {
-                        boa_engine::JsError::from_opaque(BoaJsValue::from(js_string!(e.message.as_str())))
+                        boa_engine::JsError::from_opaque(BoaJsValue::from(js_string!(e
+                            .message
+                            .as_str())))
                     })?;
                     Ok(BoaJsValue::undefined())
                 })
             };
-            desc_builder = desc_builder.set(FunctionObjectBuilder::new(self.context.realm(), setter_fn).build());
+            desc_builder = desc_builder
+                .set(FunctionObjectBuilder::new(self.context.realm(), setter_fn).build());
         }
 
         let desc = desc_builder.build();
@@ -328,7 +353,9 @@ impl JsRuntime for BoaRuntimeAdapter {
 
                 match method_rc(&tulpar_args) {
                     Ok(ret) => Ok(tulpar_to_boa(&ret, &reg_method)),
-                    Err(e) => Err(boa_engine::JsError::from_opaque(BoaJsValue::from(js_string!(e.message.as_str())))),
+                    Err(e) => Err(boa_engine::JsError::from_opaque(BoaJsValue::from(
+                        js_string!(e.message.as_str()),
+                    ))),
                 }
             })
         };
@@ -353,9 +380,16 @@ impl JsRuntime for BoaRuntimeAdapter {
             None => BoaJsValue::undefined(),
         };
 
-        let boa_args: Vec<BoaJsValue> = args.iter().map(|a| tulpar_to_boa(a, &self.object_registry)).collect();
+        let boa_args: Vec<BoaJsValue> = args
+            .iter()
+            .map(|a| tulpar_to_boa(a, &self.object_registry))
+            .collect();
         match func_obj.call(&this_val, &boa_args, &mut self.context) {
-            Ok(ret) => Ok(boa_to_tulpar(&ret, &self.object_registry, &self.next_handle)),
+            Ok(ret) => Ok(boa_to_tulpar(
+                &ret,
+                &self.object_registry,
+                &self.next_handle,
+            )),
             Err(e) => Err(convert_boa_error(e)),
         }
     }
@@ -376,10 +410,16 @@ impl JsRuntime for BoaRuntimeAdapter {
     fn set_instruction_limit(&mut self, limit: Option<u64>) {
         self.instruction_limit = limit;
         if let Some(l) = limit {
-            self.context.runtime_limits_mut().set_loop_iteration_limit(l);
-            self.context.runtime_limits_mut().set_recursion_limit(l.min(512) as usize);
+            self.context
+                .runtime_limits_mut()
+                .set_loop_iteration_limit(l);
+            self.context
+                .runtime_limits_mut()
+                .set_recursion_limit(l.min(512) as usize);
         } else {
-            self.context.runtime_limits_mut().set_loop_iteration_limit(u64::MAX);
+            self.context
+                .runtime_limits_mut()
+                .set_loop_iteration_limit(u64::MAX);
             self.context.runtime_limits_mut().set_recursion_limit(512);
         }
     }

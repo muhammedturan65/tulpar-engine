@@ -21,9 +21,16 @@ impl fmt::Display for ShmemError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::SizeExceedsMaximum { requested, max } => {
-                write!(f, "Requested shared buffer size {} exceeds maximum allowed {}", requested, max)
+                write!(
+                    f,
+                    "Requested shared buffer size {} exceeds maximum allowed {}",
+                    requested, max
+                )
             }
-            Self::BufferAlreadyConsumed => write!(f, "Shared memory buffer has already been consumed / transferred"),
+            Self::BufferAlreadyConsumed => write!(
+                f,
+                "Shared memory buffer has already been consumed / transferred"
+            ),
             Self::AccessViolation => write!(f, "Shared memory buffer access violation"),
         }
     }

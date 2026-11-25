@@ -57,9 +57,10 @@ impl LayoutEngine {
     ) -> Option<FragmentId> {
         let node = tree.get(node_id)?;
         let elem = node.data.as_element()?;
-        let style = styles.get(&node_id).cloned().unwrap_or_else(|| {
-            ComputedStyle::default_for_tag(&elem.tag_name)
-        });
+        let style = styles
+            .get(&node_id)
+            .cloned()
+            .unwrap_or_else(|| ComputedStyle::default_for_tag(&elem.tag_name));
 
         // display: none generates no fragments
         if style.display == Display::None {
@@ -125,9 +126,10 @@ impl LayoutEngine {
         let has_block_child = children.iter().any(|&cid| {
             if let Some(cnode) = tree.get(cid) {
                 if let Some(celem) = cnode.data.as_element() {
-                    let cstyle = styles.get(&cid).cloned().unwrap_or_else(|| {
-                        ComputedStyle::default_for_tag(&celem.tag_name)
-                    });
+                    let cstyle = styles
+                        .get(&cid)
+                        .cloned()
+                        .unwrap_or_else(|| ComputedStyle::default_for_tag(&celem.tag_name));
                     return cstyle.display == Display::Block;
                 }
             }
@@ -177,19 +179,25 @@ impl LayoutEngine {
                 };
 
                 if let Some(child_elem) = child_node.data.as_element() {
-                    let child_style = styles.get(&child_id).cloned().unwrap_or_else(|| {
-                        ComputedStyle::default_for_tag(&child_elem.tag_name)
-                    });
+                    let child_style = styles
+                        .get(&child_id)
+                        .cloned()
+                        .unwrap_or_else(|| ComputedStyle::default_for_tag(&child_elem.tag_name));
 
                     if child_style.display == Display::None {
                         continue;
                     }
 
                     // Handle positioning
-                    let is_out_of_flow = matches!(child_style.position, Position::Absolute | Position::Fixed);
+                    let is_out_of_flow =
+                        matches!(child_style.position, Position::Absolute | Position::Fixed);
 
-                    let child_margin_top = inner_cb.resolve_vertical(&child_style.margin.top, font_size, root_font_size).unwrap_or(0.0);
-                    let child_margin_bottom = inner_cb.resolve_vertical(&child_style.margin.bottom, font_size, root_font_size).unwrap_or(0.0);
+                    let child_margin_top = inner_cb
+                        .resolve_vertical(&child_style.margin.top, font_size, root_font_size)
+                        .unwrap_or(0.0);
+                    let child_margin_bottom = inner_cb
+                        .resolve_vertical(&child_style.margin.bottom, font_size, root_font_size)
+                        .unwrap_or(0.0);
 
                     // Vertical margin collapse between adjacent in-flow sibling blocks
                     let collapsed_margin = if is_out_of_flow {
@@ -200,11 +208,20 @@ impl LayoutEngine {
 
                     let child_origin = if is_out_of_flow {
                         // Positioned relative to containing block
-                        let left = inner_cb.resolve_horizontal(&child_style.left, font_size, root_font_size);
-                        let top = inner_cb.resolve_vertical(&child_style.top, font_size, root_font_size).unwrap_or(0.0);
+                        let left = inner_cb.resolve_horizontal(
+                            &child_style.left,
+                            font_size,
+                            root_font_size,
+                        );
+                        let top = inner_cb
+                            .resolve_vertical(&child_style.top, font_size, root_font_size)
+                            .unwrap_or(0.0);
                         Point::new(content_x + left, content_y + top)
                     } else {
-                        Point::new(content_x, content_y + cursor_y + (collapsed_margin - child_margin_top))
+                        Point::new(
+                            content_x,
+                            content_y + cursor_y + (collapsed_margin - child_margin_top),
+                        )
                     };
 
                     if let Some(child_frag_id) = Self::layout_element(
@@ -247,7 +264,11 @@ impl LayoutEngine {
                         };
                         let lines = metrics.break_lines(txt, available_for_line.max(content_width));
                         for (idx, line) in lines.iter().enumerate() {
-                            if idx > 0 || (line_x + line.width > content_width && content_width > 0.0 && line_x > 0.0) {
+                            if idx > 0
+                                || (line_x + line.width > content_width
+                                    && content_width > 0.0
+                                    && line_x > 0.0)
+                            {
                                 // Flush current line
                                 cursor_y += line_height;
                                 line_x = 0.0;
@@ -277,9 +298,10 @@ impl LayoutEngine {
                         }
                     }
                     NodeData::Element(celem) => {
-                        let cstyle = styles.get(&child_id).cloned().unwrap_or_else(|| {
-                            ComputedStyle::default_for_tag(&celem.tag_name)
-                        });
+                        let cstyle = styles
+                            .get(&child_id)
+                            .cloned()
+                            .unwrap_or_else(|| ComputedStyle::default_for_tag(&celem.tag_name));
 
                         if cstyle.display == Display::None {
                             continue;
@@ -360,7 +382,9 @@ impl LayoutEngine {
         // Relative positioning: offset bounds without moving normal flow
         if style.position == Position::Relative {
             let left_offset = cb.resolve_horizontal(&style.left, font_size, root_font_size);
-            let top_offset = cb.resolve_vertical(&style.top, font_size, root_font_size).unwrap_or(0.0);
+            let top_offset = cb
+                .resolve_vertical(&style.top, font_size, root_font_size)
+                .unwrap_or(0.0);
             border_box.origin.x += left_offset;
             border_box.origin.y += top_offset;
             dims.content.origin.x += left_offset;
@@ -411,7 +435,8 @@ mod tests {
         tree.append_child(html, body).unwrap();
         tree.append_child(body, div).unwrap();
 
-        let css = "body { margin: 0; } div { width: 400px; height: 100px; margin: 10px; padding: 5px; }";
+        let css =
+            "body { margin: 0; } div { width: 400px; height: 100px; margin: 10px; padding: 5px; }";
         let sheet = CssParser::parse_stylesheet(css, OriginKind::Author);
         let styles = StyleResolver::resolve_document(&tree, &[sheet]);
 

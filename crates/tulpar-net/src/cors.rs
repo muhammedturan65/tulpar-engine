@@ -1,8 +1,8 @@
 //! Cross-Origin Resource Sharing (CORS) validation per WHATWG Fetch Standard.
 
-use std::fmt;
 use crate::headers::{HeaderMap, HeaderName};
 use crate::url::Origin;
+use std::fmt;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum CorsError {
@@ -18,7 +18,10 @@ impl fmt::Display for CorsError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::MissingAllowOriginHeader => {
-                write!(f, "No 'Access-Control-Allow-Origin' header is present on the requested resource")
+                write!(
+                    f,
+                    "No 'Access-Control-Allow-Origin' header is present on the requested resource"
+                )
             }
             Self::DisallowedOrigin(origin) => {
                 write!(f, "The 'Access-Control-Allow-Origin' header has a value that does not match origin '{}'", origin)
@@ -30,10 +33,18 @@ impl fmt::Display for CorsError {
                 write!(f, "'Access-Control-Allow-Credentials' must be 'true' when credentials mode is 'include'")
             }
             Self::DisallowedMethod(method) => {
-                write!(f, "Method '{}' is not allowed by 'Access-Control-Allow-Methods'", method)
+                write!(
+                    f,
+                    "Method '{}' is not allowed by 'Access-Control-Allow-Methods'",
+                    method
+                )
             }
             Self::DisallowedHeader(hdr) => {
-                write!(f, "Request header '{}' is not allowed by 'Access-Control-Allow-Headers'", hdr)
+                write!(
+                    f,
+                    "Request header '{}' is not allowed by 'Access-Control-Allow-Headers'",
+                    hdr
+                )
             }
         }
     }
@@ -53,7 +64,12 @@ pub fn is_cors_safelisted_header(name: &HeaderName, value: &str) -> bool {
     match n {
         "accept" | "accept-language" | "content-language" => true,
         "content-type" => {
-            let v_clean = value.split(';').next().unwrap_or("").trim().to_ascii_lowercase();
+            let v_clean = value
+                .split(';')
+                .next()
+                .unwrap_or("")
+                .trim()
+                .to_ascii_lowercase();
             matches!(
                 v_clean.as_str(),
                 "application/x-www-form-urlencoded" | "multipart/form-data" | "text/plain"

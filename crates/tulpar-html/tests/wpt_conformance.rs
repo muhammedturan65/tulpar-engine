@@ -12,7 +12,10 @@ fn test_wpt_tokenizer_entities() {
         ("Price: &#36;100", "Price: $100"),
         ("Hex: &#x24;", "Hex: $"),
         ("Euro: &euro; or &#8364; or &#x20AC;", "Euro: € or € or €"),
-        ("Missing semicolon: &amp and &gt", "Missing semicolon: & and >"),
+        (
+            "Missing semicolon: &amp and &gt",
+            "Missing semicolon: & and >",
+        ),
         ("Null byte entity: &#0;", "Null byte entity: \u{FFFD}"),
     ];
 
@@ -42,7 +45,11 @@ fn test_wpt_tokenizer_malformed_tags() {
     for (html, expected_attr) in test_cases {
         let tree = HtmlParser::parse(html);
         let debug = tree.to_debug_string(tree.document_id(), 0);
-        assert!(debug.contains("<div"), "Tree must contain div for: {}", html);
+        assert!(
+            debug.contains("<div"),
+            "Tree must contain div for: {}",
+            html
+        );
         if !expected_attr.is_empty() {
             assert!(
                 debug.contains(expected_attr),

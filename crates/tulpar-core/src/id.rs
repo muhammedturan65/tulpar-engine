@@ -28,8 +28,14 @@ macro_rules! define_id {
     };
 }
 
-define_id!(NodeId, "A unique identifier for a DOM Node within a document.");
-define_id!(FrameId, "A unique identifier for a browsing context / frame.");
+define_id!(
+    NodeId,
+    "A unique identifier for a DOM Node within a document."
+);
+define_id!(
+    FrameId,
+    "A unique identifier for a browsing context / frame."
+);
 define_id!(PageId, "A unique identifier for a Web Page instance.");
 define_id!(TabId, "A unique identifier for a Browser tab.");
 define_id!(ProcessId, "An identifier for an isolated engine process.");

@@ -47,10 +47,7 @@ impl Origin {
     pub fn is_secure(&self) -> bool {
         match self {
             Self::SchemeHostPort { scheme, host, .. } => {
-                scheme == "https"
-                    || host == "localhost"
-                    || host == "127.0.0.1"
-                    || host == "::1"
+                scheme == "https" || host == "localhost" || host == "127.0.0.1" || host == "::1"
             }
             Self::Opaque(_) => false,
         }
@@ -158,18 +155,17 @@ impl TulparUrl {
             .ok_or(UrlParseError::MissingScheme)?;
 
         let scheme = scheme_raw.to_lowercase();
-        if !scheme.chars().all(|c| c.is_ascii_alphanumeric() || c == '+' || c == '-' || c == '.') {
+        if !scheme
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '+' || c == '-' || c == '.')
+        {
             return Err(UrlParseError::InvalidScheme);
         }
 
         // Special schemes: http, https, ws, wss, ftp, file
         let is_special = matches!(scheme.as_str(), "http" | "https" | "ws" | "wss" | "ftp");
 
-        let authority_and_path = if after_scheme.starts_with("//") {
-            &after_scheme[2..]
-        } else {
-            after_scheme
-        };
+        let authority_and_path = after_scheme.strip_prefix("//").unwrap_or(after_scheme);
 
         let (authority, path_raw) = match authority_and_path.find('/') {
             Some(idx) => (&authority_and_path[..idx], &authority_and_path[idx..]),
@@ -203,7 +199,11 @@ impl TulparUrl {
             let ipv6_str = &host_port[1..close_bracket];
             let after_bracket = &host_port[close_bracket + 1..];
             let port = if let Some(p_str) = after_bracket.strip_prefix(':') {
-                Some(p_str.parse::<u16>().map_err(|_| UrlParseError::InvalidPort)?)
+                Some(
+                    p_str
+                        .parse::<u16>()
+                        .map_err(|_| UrlParseError::InvalidPort)?,
+                )
             } else {
                 None
             };
@@ -211,7 +211,9 @@ impl TulparUrl {
         } else {
             match host_port.split_once(':') {
                 Some((h, p_str)) => {
-                    let port = p_str.parse::<u16>().map_err(|_| UrlParseError::InvalidPort)?;
+                    let port = p_str
+                        .parse::<u16>()
+                        .map_err(|_| UrlParseError::InvalidPort)?;
                     (h.to_lowercase(), Some(port))
                 }
                 None => (host_port.to_lowercase(), None),
@@ -253,7 +255,12 @@ impl TulparUrl {
         }
 
         // If relative URL has its own scheme, parse it directly
-        if rel.contains("://") || (rel.contains(':') && !rel.starts_with('/') && !rel.starts_with('#') && !rel.starts_with('?')) {
+        if rel.contains("://")
+            || (rel.contains(':')
+                && !rel.starts_with('/')
+                && !rel.starts_with('#')
+                && !rel.starts_with('?'))
+        {
             if let Ok(u) = Self::parse(rel) {
                 return Ok(u);
             }

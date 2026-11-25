@@ -88,7 +88,10 @@ fn test_wpt_bfc_vertical_stacking_and_margin_collapse() {
     if let Some(e) = tree.get_mut(top_box).and_then(|n| n.data.as_element_mut()) {
         e.set_attribute("id", "top");
     }
-    if let Some(e) = tree.get_mut(bottom_box).and_then(|n| n.data.as_element_mut()) {
+    if let Some(e) = tree
+        .get_mut(bottom_box)
+        .and_then(|n| n.data.as_element_mut())
+    {
         e.set_attribute("id", "bottom");
     }
 
@@ -156,7 +159,8 @@ fn test_wpt_ifc_text_measurement_and_line_wrapping() {
     let styles = StyleResolver::resolve_document(&tree, &[sheet]);
     let layout = LayoutEngine::layout_document(&tree, &styles, Size::new(800.0, 600.0));
 
-    let f_p = find_fragment_by_node_id(&layout, layout.root().unwrap(), p).expect("p fragment must exist");
+    let f_p = find_fragment_by_node_id(&layout, layout.root().unwrap(), p)
+        .expect("p fragment must exist");
 
     // The paragraph has multiple text child lines
     assert!(f_p.children.len() >= 2);
@@ -174,7 +178,10 @@ fn test_wpt_positioning_relative_and_absolute() {
     let rel_box = tree.create_element("div", Namespace::Html);
     let abs_box = tree.create_element("div", Namespace::Html);
 
-    if let Some(e) = tree.get_mut(container).and_then(|n| n.data.as_element_mut()) {
+    if let Some(e) = tree
+        .get_mut(container)
+        .and_then(|n| n.data.as_element_mut())
+    {
         e.set_attribute("id", "container");
     }
     if let Some(e) = tree.get_mut(rel_box).and_then(|n| n.data.as_element_mut()) {
@@ -239,10 +246,16 @@ fn test_wpt_display_none_generates_no_fragment() {
     let visible_div = tree.create_element("div", Namespace::Html);
     let hidden_div = tree.create_element("div", Namespace::Html);
 
-    if let Some(e) = tree.get_mut(visible_div).and_then(|n| n.data.as_element_mut()) {
+    if let Some(e) = tree
+        .get_mut(visible_div)
+        .and_then(|n| n.data.as_element_mut())
+    {
         e.set_attribute("id", "visible");
     }
-    if let Some(e) = tree.get_mut(hidden_div).and_then(|n| n.data.as_element_mut()) {
+    if let Some(e) = tree
+        .get_mut(hidden_div)
+        .and_then(|n| n.data.as_element_mut())
+    {
         e.set_attribute("id", "hidden");
     }
 
@@ -344,7 +357,10 @@ fn test_wpt_percentage_margins_relative_to_width() {
     let container = tree.create_element("div", Namespace::Html);
     let inner = tree.create_element("div", Namespace::Html);
 
-    if let Some(e) = tree.get_mut(container).and_then(|n| n.data.as_element_mut()) {
+    if let Some(e) = tree
+        .get_mut(container)
+        .and_then(|n| n.data.as_element_mut())
+    {
         e.set_attribute("id", "container");
     }
     if let Some(e) = tree.get_mut(inner).and_then(|n| n.data.as_element_mut()) {
@@ -396,11 +412,11 @@ fn find_fragment_by_tag_or_id<'a>(
     None
 }
 
-fn find_fragment_by_node_id<'a>(
-    tree: &'a FragmentTree,
+fn find_fragment_by_node_id(
+    tree: &FragmentTree,
     current_id: tulpar_layout::FragmentId,
     target_node_id: NodeId,
-) -> Option<&'a tulpar_layout::FragmentNode> {
+) -> Option<&tulpar_layout::FragmentNode> {
     let node = tree.get(current_id)?;
     if node.node_id == Some(target_node_id) {
         return Some(node);

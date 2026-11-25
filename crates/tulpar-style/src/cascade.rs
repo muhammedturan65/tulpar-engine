@@ -28,14 +28,53 @@ impl MatchedProperty {
     }
 }
 
+#[derive(Debug, Clone)]
+pub struct CompiledRule {
+    pub selectors: Vec<tulpar_css::ComplexSelector>,
+    pub declarations: Vec<tulpar_css::Declaration>,
+    pub origin: OriginKind,
+}
+
 pub struct Cascade;
 
 impl Cascade {
+    /// Compiles stylesheets into pre-parsed selector rules for fast resolution across multiple elements.
+    pub fn compile_stylesheets(stylesheets: &[StyleSheet]) -> Vec<CompiledRule> {
+        let mut compiled = Vec::new();
+        for sheet in stylesheets {
+            if sheet.disabled {
+                continue;
+            }
+            for rule in &sheet.rules {
+                if let Rule::Qualified(q) = rule {
+                    let selectors = tulpar_css::CssParser::parse_selectors(&q.selector_str);
+                    compiled.push(CompiledRule {
+                        selectors,
+                        declarations: q.declarations.clone(),
+                        origin: sheet.origin,
+                    });
+                }
+            }
+        }
+        compiled
+    }
+
     /// Collects and cascades all applicable stylesheet rules for a DOM element.
     pub fn resolve_for_element(
         node_id: NodeId,
         tree: &DocumentTree,
         stylesheets: &[StyleSheet],
+        parent_style: Option<&ComputedStyle>,
+    ) -> ComputedStyle {
+        let compiled = Self::compile_stylesheets(stylesheets);
+        Self::resolve_for_element_compiled(node_id, tree, &compiled, parent_style)
+    }
+
+    /// Fast-path resolution using pre-compiled stylesheet rules.
+    pub fn resolve_for_element_compiled(
+        node_id: NodeId,
+        tree: &DocumentTree,
+        rules: &[CompiledRule],
         parent_style: Option<&ComputedStyle>,
     ) -> ComputedStyle {
         let tag_name = tree
@@ -52,37 +91,28 @@ impl Cascade {
         let mut matched_props: HashMap<String, MatchedProperty> = HashMap::new();
         let mut source_order = 0;
 
-        for sheet in stylesheets {
-            if sheet.disabled {
-                continue;
-            }
+        for rule in rules {
+            for sel in &rule.selectors {
+                if sel.matches(node_id, tree) {
+                    let spec = sel.specificity();
+                    for decl in &rule.declarations {
+                        source_order += 1;
+                        let origin_weight = compute_origin_weight(rule.origin, decl.important);
+                        let candidate = MatchedProperty {
+                            name: decl.name.clone(),
+                            value_str: decl.value_str.clone(),
+                            origin_weight,
+                            specificity: spec,
+                            source_order,
+                        };
 
-            for rule in &sheet.rules {
-                if let Rule::Qualified(q) = rule {
-                    let selectors = tulpar_css::CssParser::parse_selectors(&q.selector_str);
-                    for sel in selectors {
-                        if sel.matches(node_id, tree) {
-                            let spec = sel.specificity();
-                            for decl in &q.declarations {
-                                source_order += 1;
-                                let origin_weight = compute_origin_weight(sheet.origin, decl.important);
-                                let candidate = MatchedProperty {
-                                    name: decl.name.clone(),
-                                    value_str: decl.value_str.clone(),
-                                    origin_weight,
-                                    specificity: spec,
-                                    source_order,
-                                };
+                        let should_replace = match matched_props.get(&decl.name) {
+                            Some(existing) => candidate.is_higher_precedence(existing),
+                            None => true,
+                        };
 
-                                let should_replace = match matched_props.get(&decl.name) {
-                                    Some(existing) => candidate.is_higher_precedence(existing),
-                                    None => true,
-                                };
-
-                                if should_replace {
-                                    matched_props.insert(decl.name.clone(), candidate);
-                                }
-                            }
+                        if should_replace {
+                            matched_props.insert(decl.name.clone(), candidate);
                         }
                     }
                 }
@@ -93,7 +123,8 @@ impl Cascade {
         if let Some(elem) = tree.get(node_id).and_then(|n| n.data.as_element()) {
             if let Some(inline_style) = elem.get_attribute("style") {
                 let inline_css = format!("* {{ {} }}", inline_style);
-                let inline_sheet = tulpar_css::CssParser::parse_stylesheet(&inline_css, OriginKind::Author);
+                let inline_sheet =
+                    tulpar_css::CssParser::parse_stylesheet(&inline_css, OriginKind::Author);
                 for rule in &inline_sheet.rules {
                     if let Rule::Qualified(q) = rule {
                         for decl in &q.declarations {

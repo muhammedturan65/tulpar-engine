@@ -71,9 +71,9 @@ impl BrowserCoordinator {
         schemeful_site: &str,
         timestamp: u64,
     ) -> (ProcessId, bool) {
-        let (pid, reused) = self
-            .pool
-            .get_or_create_renderer_for_site(schemeful_site, timestamp, self.mode);
+        let (pid, reused) =
+            self.pool
+                .get_or_create_renderer_for_site(schemeful_site, timestamp, self.mode);
 
         if !reused {
             self.channels.insert(pid, IpcChannel::default());

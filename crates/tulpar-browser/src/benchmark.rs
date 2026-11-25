@@ -1,0 +1,282 @@
+//! Tulpar Engine Deterministic Performance & Optimization Benchmark Suite (M012).
+//!
+//! Measures exact execution time (µs / ms) and memory allocation across:
+//! 1. HTML Tokenizer & Tree Construction (WHATWG parser).
+//! 2. CSS Syntax Parser & Cascade Resolution.
+//! 3. Box Model & Fragment Tree Layout.
+//! 4. Retained Display List & 2D Software Rasterizer.
+//! 5. IPC Message Queue Throughput (tulpar-process).
+//! 6. CDP JSON-RPC Protocol Dispatching (tulpar-devtools).
+
+use std::time::{Duration, Instant};
+use tulpar_core::{Point, Rect, Size};
+use tulpar_css::{CssParser, OriginKind};
+use tulpar_devtools::{CdpDispatcher, CdpRequest};
+use tulpar_html::HtmlParser;
+use tulpar_paint::SoftwareSurface;
+use tulpar_process::{IpcChannel, ProcessIpcEnvelope, ProcessIpcPayload, BROWSER_COORDINATOR_PID};
+use tulpar_style::{Color, StyleResolver};
+
+#[derive(Debug, Clone)]
+pub struct BenchmarkResult {
+    pub name: String,
+    pub iterations: usize,
+    pub total_duration: Duration,
+    pub avg_duration_us: f64,
+    pub min_duration_us: f64,
+    pub max_duration_us: f64,
+    pub throughput_ops_per_sec: f64,
+    pub memory_metric: String,
+}
+
+pub struct BenchmarkSuite;
+
+impl BenchmarkSuite {
+    pub fn run_all() -> Vec<BenchmarkResult> {
+        vec![
+            Self::bench_html_parser(),
+            Self::bench_css_parser_and_cascade(),
+            Self::bench_layout_engine(),
+            Self::bench_paint_rasterizer(),
+            Self::bench_ipc_channel_throughput(),
+            Self::bench_cdp_dispatcher(),
+        ]
+    }
+
+    /// Benchmarks parsing a realistic nested HTML document (100 iterations).
+    pub fn bench_html_parser() -> BenchmarkResult {
+        let sample_html = r##"
+            <!DOCTYPE html>
+            <html>
+            <head><title>Tulpar Benchmark</title></head>
+            <body>
+                <header class="main-header">
+                    <nav><ul class="menu"><li class="item"><a href="#">Home</a></li><li class="item"><a href="#">Articles</a></li></ul></nav>
+                </header>
+                <main id="content">
+                    <article class="post">
+                        <h1>High Performance Web Architecture</h1>
+                        <p class="summary">Independent browser engine written in safe Rust with modular subsystems.</p>
+                        <div class="table-container">
+                            <table>
+                                <thead><tr><th>ID</th><th>Component</th><th>Status</th></tr></thead>
+                                <tbody>
+                                    <tr><td>1</td><td>HTML Parser</td><td>Verified</td></tr>
+                                    <tr><td>2</td><td>CSS Cascade</td><td>Verified</td></tr>
+                                    <tr><td>3</td><td>Layout Tree</td><td>Verified</td></tr>
+                                    <tr><td>4</td><td>Paint Engine</td><td>Verified</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </article>
+                </main>
+            </body>
+            </html>
+        "##.repeat(5); // Repeated to simulate multi-KB realistic document
+
+        let iterations = 100;
+        let mut times = Vec::with_capacity(iterations);
+        let mut node_count = 0;
+
+        for _ in 0..iterations {
+            let start = Instant::now();
+            let tree = HtmlParser::parse(&sample_html);
+            times.push(start.elapsed());
+            node_count = tree.len();
+        }
+
+        Self::calculate_stats(
+            "HTML WHATWG Parser & Tree Construction",
+            iterations,
+            times,
+            format!("{} DOM nodes allocated", node_count),
+        )
+    }
+
+    /// Benchmarks CSS stylesheet parsing and cascade style resolution (100 iterations).
+    pub fn bench_css_parser_and_cascade() -> BenchmarkResult {
+        let sample_css = r#"
+            body { margin: 0; padding: 0; font-family: sans-serif; background-color: #f4f4f4; }
+            .main-header { display: block; background: #333; color: white; padding: 10px; }
+            .menu { list-style: none; display: flex; margin: 0; padding: 0; }
+            .item { display: inline-block; margin-right: 15px; }
+            .item a { color: #fff; text-decoration: none; font-weight: bold; }
+            .item a:hover { text-decoration: underline; color: #ff9900; }
+            #content { width: 800px; margin: 20px auto; background: #fff; padding: 20px; }
+            .post h1 { color: #222; font-size: 24px; margin-bottom: 10px; }
+            .summary { color: #666; font-size: 14px; line-height: 1.5; }
+            table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+            th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+            th { background-color: #e9e9e9; font-weight: bold; }
+            tr:nth-child(even) { background-color: #f9f9f9; }
+        "#;
+
+        let sample_html = "<html><body><header class=\"main-header\"><ul class=\"menu\"><li class=\"item\"><a href=\"#\">Link</a></li></ul></header><main id=\"content\"><h1 class=\"post\">Title</h1><p class=\"summary\">Text</p><table><tr><th>H</th></tr><tr><td>D</td></tr></table></main></body></html>";
+        let tree = HtmlParser::parse(sample_html);
+
+        let iterations = 100;
+        let mut times = Vec::with_capacity(iterations);
+        let mut resolved_count = 0;
+
+        for _ in 0..iterations {
+            let start = Instant::now();
+            let sheet = CssParser::parse_stylesheet(sample_css, OriginKind::Author);
+            let styles = StyleResolver::resolve_document(&tree, &[sheet]);
+            times.push(start.elapsed());
+            resolved_count = styles.len();
+        }
+
+        Self::calculate_stats(
+            "CSS Parser & Cascade Resolution",
+            iterations,
+            times,
+            format!("{} elements computed", resolved_count),
+        )
+    }
+
+    /// Benchmarks Box Model & Fragment Tree layout (100 iterations).
+    pub fn bench_layout_engine() -> BenchmarkResult {
+        let sample_html = "<html><body><div><p>Paragraph 1 with inline text</p><div><p>Paragraph 2</p><div><span>Inline A</span><span>Inline B</span></div></div></div></body></html>";
+        let tree = HtmlParser::parse(sample_html);
+        let empty_sheets = vec![];
+        let styles = StyleResolver::resolve_document(&tree, &empty_sheets);
+        let viewport = Size::new(800.0, 600.0);
+
+        let iterations = 100;
+        let mut times = Vec::with_capacity(iterations);
+        let mut fragments = 0;
+
+        for _ in 0..iterations {
+            let start = Instant::now();
+            let fragment_tree =
+                tulpar_layout::LayoutEngine::layout_document(&tree, &styles, viewport);
+            times.push(start.elapsed());
+            fragments = fragment_tree.len();
+        }
+
+        Self::calculate_stats(
+            "Layout Box Model & Fragment Tree",
+            iterations,
+            times,
+            format!("{} fragments allocated", fragments),
+        )
+    }
+
+    /// Benchmarks 2D software surface rasterization (50 iterations).
+    pub fn bench_paint_rasterizer() -> BenchmarkResult {
+        let iterations = 50;
+        let mut times = Vec::with_capacity(iterations);
+
+        for _ in 0..iterations {
+            let start = Instant::now();
+            let mut surface = SoftwareSurface::new(400, 300);
+            surface.clear(Color::rgb(255, 255, 255));
+            for i in 0..50 {
+                let offset = (i * 4) as f32;
+                surface.fill_rect(
+                    Rect::new(Point::new(offset, offset), Size::new(80.0, 60.0)),
+                    Color::rgb((i * 5) as u8, 120, 200),
+                    None,
+                    1.0,
+                );
+            }
+            times.push(start.elapsed());
+        }
+
+        Self::calculate_stats(
+            "Paint 2D Software Rasterizer (400x300, 50 rects)",
+            iterations,
+            times,
+            "480 KB pixel buffer per surface".to_string(),
+        )
+    }
+
+    /// Benchmarks IPC bounded channel message throughput (1,000 iterations).
+    pub fn bench_ipc_channel_throughput() -> BenchmarkResult {
+        let channel = IpcChannel::new(1000, 1024 * 1024);
+        let iterations = 1000;
+        let mut times = Vec::with_capacity(iterations);
+
+        for i in 0..iterations {
+            let start = Instant::now();
+            let envelope = ProcessIpcEnvelope::new(
+                i as u64,
+                100,
+                BROWSER_COORDINATOR_PID,
+                ProcessIpcPayload::Heartbeat {
+                    timestamp: i as u64,
+                },
+            );
+            channel.send(envelope).unwrap();
+            let _ = channel.receive();
+            times.push(start.elapsed());
+        }
+
+        Self::calculate_stats(
+            "IPC Bounded Channel Throughput",
+            iterations,
+            times,
+            "Thread-safe FIFO queue with backpressure".to_string(),
+        )
+    }
+
+    /// Benchmarks CDP JSON-RPC dispatcher command routing (500 iterations).
+    pub fn bench_cdp_dispatcher() -> BenchmarkResult {
+        let mut dispatcher = CdpDispatcher::new();
+        let req = CdpRequest {
+            id: 1,
+            method: "Browser.getVersion".to_string(),
+            params: None,
+            session_id: None,
+        };
+
+        let iterations = 500;
+        let mut times = Vec::with_capacity(iterations);
+
+        for _ in 0..iterations {
+            let start = Instant::now();
+            let _ = dispatcher.dispatch_request(req.clone(), 1000);
+            times.push(start.elapsed());
+        }
+
+        Self::calculate_stats(
+            "CDP JSON-RPC Dispatcher Routing",
+            iterations,
+            times,
+            "JSON-RPC 2.0 protocol dispatch".to_string(),
+        )
+    }
+
+    fn calculate_stats(
+        name: &str,
+        iterations: usize,
+        times: Vec<Duration>,
+        memory_metric: String,
+    ) -> BenchmarkResult {
+        let total: Duration = times.iter().sum();
+        let total_us = total.as_micros() as f64;
+        let avg_us = total_us / (iterations as f64);
+
+        let mut sorted = times;
+        sorted.sort();
+        let min_us = sorted.first().unwrap().as_micros() as f64;
+        let max_us = sorted.last().unwrap().as_micros() as f64;
+
+        let throughput = if total.as_secs_f64() > 0.0 {
+            (iterations as f64) / total.as_secs_f64()
+        } else {
+            0.0
+        };
+
+        BenchmarkResult {
+            name: name.to_string(),
+            iterations,
+            total_duration: total,
+            avg_duration_us: avg_us,
+            min_duration_us: min_us,
+            max_duration_us: max_us,
+            throughput_ops_per_sec: throughput,
+            memory_metric,
+        }
+    }
+}

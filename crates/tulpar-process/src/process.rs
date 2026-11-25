@@ -53,7 +53,9 @@ impl fmt::Display for ProcessState {
             Self::Spawning => write!(f, "Spawning"),
             Self::Ready => write!(f, "Ready"),
             Self::Busy => write!(f, "Busy"),
-            Self::Crashed { exit_code, reason } => write!(f, "Crashed(code: {}, reason: {})", exit_code, reason),
+            Self::Crashed { exit_code, reason } => {
+                write!(f, "Crashed(code: {}, reason: {})", exit_code, reason)
+            }
             Self::Terminated => write!(f, "Terminated"),
         }
     }
@@ -73,7 +75,9 @@ impl fmt::Display for ProcessExecutionMode {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::MultiProcess => write!(f, "Multi-Process (Kernel/IPC Isolated)"),
-            Self::SingleProcessFallback => write!(f, "Single-Process Fallback (No OS Process Boundary)"),
+            Self::SingleProcessFallback => {
+                write!(f, "Single-Process Fallback (No OS Process Boundary)")
+            }
         }
     }
 }

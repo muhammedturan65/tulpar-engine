@@ -2,32 +2,62 @@ use tulpar_paint::{
     decode_image, linear_to_srgb, sniff_image_format, srgb_to_linear, AccessibleImageDescriptor,
     AccessibleMediaControlDescriptor, CanvasRenderingContext2D, CodecLicensingTier, ColorSpace,
     DeviceLostReason, GpuBackendType, GpuDeviceManager, HighDpiManager, ImageDecodeError,
-    ImageFormat, ImageFormatMatrix, ImageSecurityLimits, MediaCodecMatrix,
-    MediaContainerFormat, MediaElement, SvgDocument, SvgSecurityPolicy, SvgSecurityViolation,
+    ImageFormat, ImageFormatMatrix, ImageSecurityLimits, MediaCodecMatrix, MediaContainerFormat,
+    MediaElement, SvgDocument, SvgSecurityPolicy, SvgSecurityViolation,
 };
 use tulpar_style::Color;
 
 #[test]
 fn test_image_format_matrix_and_sniffing() {
     let matrix = ImageFormatMatrix::entries();
-    assert!(matrix.len() >= 6, "Expected at least 6 image formats documented in matrix");
+    assert!(
+        matrix.len() >= 6,
+        "Expected at least 6 image formats documented in matrix"
+    );
 
-    let png_entry = matrix.iter().find(|e| e.format == ImageFormat::Png).unwrap();
+    let png_entry = matrix
+        .iter()
+        .find(|e| e.format == ImageFormat::Png)
+        .unwrap();
     assert!(png_entry.supports_alpha);
     assert_eq!(png_entry.mime_type, "image/png");
 
-    let bmp_entry = matrix.iter().find(|e| e.format == ImageFormat::Bmp).unwrap();
+    let bmp_entry = matrix
+        .iter()
+        .find(|e| e.format == ImageFormat::Bmp)
+        .unwrap();
     assert_eq!(bmp_entry.mime_type, "image/bmp");
 
     // Magic bytes sniffing
-    assert_eq!(sniff_image_format(b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"), ImageFormat::Png);
-    assert_eq!(sniff_image_format(b"\xff\xd8\xff\xe0\x00\x10JFIF"), ImageFormat::Jpeg);
-    assert_eq!(sniff_image_format(b"GIF89a\x01\x00\x01\x00"), ImageFormat::Gif);
-    assert_eq!(sniff_image_format(b"RIFF\x20\x00\x00\x00WEBPVP8 "), ImageFormat::WebP);
-    assert_eq!(sniff_image_format(b"BM\x36\x00\x00\x00\x00\x00"), ImageFormat::Bmp);
+    assert_eq!(
+        sniff_image_format(b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"),
+        ImageFormat::Png
+    );
+    assert_eq!(
+        sniff_image_format(b"\xff\xd8\xff\xe0\x00\x10JFIF"),
+        ImageFormat::Jpeg
+    );
+    assert_eq!(
+        sniff_image_format(b"GIF89a\x01\x00\x01\x00"),
+        ImageFormat::Gif
+    );
+    assert_eq!(
+        sniff_image_format(b"RIFF\x20\x00\x00\x00WEBPVP8 "),
+        ImageFormat::WebP
+    );
+    assert_eq!(
+        sniff_image_format(b"BM\x36\x00\x00\x00\x00\x00"),
+        ImageFormat::Bmp
+    );
     assert_eq!(sniff_image_format(b"P6\n2 2\n255\n"), ImageFormat::Ppm);
-    assert_eq!(sniff_image_format(b"<svg width=\"100\" height=\"100\"></svg>"), ImageFormat::Svg);
-    assert_eq!(sniff_image_format(b"RANDOM_UNKNOWN_BYTES"), ImageFormat::Unknown);
+    assert_eq!(
+        sniff_image_format(b"<svg width=\"100\" height=\"100\"></svg>"),
+        ImageFormat::Svg
+    );
+    assert_eq!(
+        sniff_image_format(b"RANDOM_UNKNOWN_BYTES"),
+        ImageFormat::Unknown
+    );
 }
 
 #[test]
@@ -43,16 +73,16 @@ fn test_bmp_decoder_24bit_rgb_and_dimensions() {
 
     // 2. DIB Header (BITMAPINFOHEADER - 40 bytes)
     bmp_data.extend_from_slice(&(40u32).to_le_bytes()); // Header size
-    bmp_data.extend_from_slice(&(2i32).to_le_bytes());  // Width: 2
-    bmp_data.extend_from_slice(&(2i32).to_le_bytes());  // Height: 2 (bottom-up)
-    bmp_data.extend_from_slice(&(1u16).to_le_bytes());  // Color planes: 1
+    bmp_data.extend_from_slice(&(2i32).to_le_bytes()); // Width: 2
+    bmp_data.extend_from_slice(&(2i32).to_le_bytes()); // Height: 2 (bottom-up)
+    bmp_data.extend_from_slice(&(1u16).to_le_bytes()); // Color planes: 1
     bmp_data.extend_from_slice(&(24u16).to_le_bytes()); // Bits per pixel: 24
-    bmp_data.extend_from_slice(&(0u32).to_le_bytes());  // Compression: BI_RGB (0)
+    bmp_data.extend_from_slice(&(0u32).to_le_bytes()); // Compression: BI_RGB (0)
     bmp_data.extend_from_slice(&(16u32).to_le_bytes()); // Image size: 16 bytes
     bmp_data.extend_from_slice(&(2835u32).to_le_bytes()); // H-res
     bmp_data.extend_from_slice(&(2835u32).to_le_bytes()); // V-res
-    bmp_data.extend_from_slice(&(0u32).to_le_bytes());    // Colors in palette
-    bmp_data.extend_from_slice(&(0u32).to_le_bytes());    // Important colors
+    bmp_data.extend_from_slice(&(0u32).to_le_bytes()); // Colors in palette
+    bmp_data.extend_from_slice(&(0u32).to_le_bytes()); // Important colors
 
     // 3. Pixel data: Bottom-up 2 rows, each row has 2 pixels (BGR) + 2 bytes padding to align to 4 bytes
     // Bottom row (y=1): Pixel (0,1)=Red (BGR: 0, 0, 255), Pixel (1,1)=Green (BGR: 0, 255, 0) + 2 padding
@@ -120,14 +150,17 @@ fn test_decompression_bomb_and_memory_cap_rejection() {
     let wide_limits = ImageSecurityLimits {
         max_width: 5000,
         max_height: 5000,
-        max_decoded_bytes: 1 * 1024 * 1024, // 1 MB cap
+        max_decoded_bytes: 1024 * 1024, // 1 MB cap
         max_compression_ratio: 10000,
     };
     let oom_ppm = b"P6\n2000 2000\n255\n";
     let res_mem = decode_image(oom_ppm, &wide_limits);
     assert!(res_mem.is_err());
     match res_mem.unwrap_err() {
-        ImageDecodeError::MemoryCapExceeded { requested_bytes, max_bytes } => {
+        ImageDecodeError::MemoryCapExceeded {
+            requested_bytes,
+            max_bytes,
+        } => {
             assert_eq!(requested_bytes, 2000 * 2000 * 4);
             assert_eq!(max_bytes, 1024 * 1024);
         }
@@ -157,7 +190,10 @@ fn test_image_corpus_fuzzing_and_malformed_inputs() {
     let limits = ImageSecurityLimits::default();
 
     // 1. Empty buffer
-    assert_eq!(decode_image(&[], &limits), Err(ImageDecodeError::TruncatedData));
+    assert_eq!(
+        decode_image(&[], &limits),
+        Err(ImageDecodeError::TruncatedData)
+    );
 
     // 2. Corrupted BMP header
     assert!(decode_image(b"BM\x00\x00", &limits).is_err());
@@ -216,7 +252,10 @@ fn test_canvas_2d_paths_transform_and_image_data() {
     ctx.set_fill_style(Color::rgb(100, 200, 50));
     ctx.fill_rect(0.0, 0.0, 5.0, 5.0);
 
-    assert_eq!(ctx.surface().get_pixel(15, 15), Some(Color::rgb(100, 200, 50)));
+    assert_eq!(
+        ctx.surface().get_pixel(15, 15),
+        Some(Color::rgb(100, 200, 50))
+    );
     assert_eq!(ctx.surface().get_pixel(5, 5), Some(Color::TRANSPARENT));
 
     // 2. ImageData roundtrip (getImageData / putImageData)
@@ -228,7 +267,10 @@ fn test_canvas_2d_paths_transform_and_image_data() {
     // Put image data into another location (30, 30)
     ctx.reset_transform();
     ctx.put_image_data(&img_data, 30, 30);
-    assert_eq!(ctx.surface().get_pixel(35, 35), Some(Color::rgb(100, 200, 50)));
+    assert_eq!(
+        ctx.surface().get_pixel(35, 35),
+        Some(Color::rgb(100, 200, 50))
+    );
 
     // 3. Path construction (beginPath, moveTo, lineTo, stroke)
     ctx.begin_path();
@@ -236,7 +278,10 @@ fn test_canvas_2d_paths_transform_and_image_data() {
     ctx.move_to(0.0, 0.0);
     ctx.line_to(10.0, 0.0);
     ctx.stroke();
-    assert_eq!(ctx.surface().get_pixel(5, 0), Some(Color::rgb(255, 255, 255)));
+    assert_eq!(
+        ctx.surface().get_pixel(5, 0),
+        Some(Color::rgb(255, 255, 255))
+    );
 }
 
 #[test]
@@ -303,7 +348,10 @@ fn test_svg_vector_rendering_and_security_policy() {
 #[test]
 fn test_media_codec_matrix_and_licensing_assessment() {
     let entries = MediaCodecMatrix::entries();
-    assert!(entries.len() >= 8, "Expected at least 8 codec entries documented in matrix");
+    assert!(
+        entries.len() >= 8,
+        "Expected at least 8 codec entries documented in matrix"
+    );
 
     // Open & Royalty-Free codecs
     let vp9 = entries.iter().find(|e| e.name == "VP9").unwrap();
@@ -350,7 +398,10 @@ fn test_media_element_lifecycle_and_clock_synchronization() {
     // 5. Play to end of media (duration cap & auto-pause)
     video.tick(20.0);
     assert_eq!(video.current_time(), 60.0);
-    assert!(video.is_paused(), "Media must automatically pause at end of stream");
+    assert!(
+        video.is_paused(),
+        "Media must automatically pause at end of stream"
+    );
 }
 
 #[test]
@@ -364,7 +415,10 @@ fn test_gpu_device_loss_and_cpu_fallback() {
     // 2. Trigger Device Loss (driver crash)
     gpu_mgr.trigger_device_loss(DeviceLostReason::DriverCrash);
     assert!(gpu_mgr.is_device_lost());
-    assert_eq!(gpu_mgr.device_lost_reason(), Some(DeviceLostReason::DriverCrash));
+    assert_eq!(
+        gpu_mgr.device_lost_reason(),
+        Some(DeviceLostReason::DriverCrash)
+    );
 
     // 3. Seamless fallback to CPU Software Rasterizer (ADR-0003 compliance)
     assert!(gpu_mgr.is_fallback_active());
@@ -381,7 +435,10 @@ fn test_color_management_and_hidpi_scaling() {
     let orig_byte = 128u8;
     let linear = srgb_to_linear(orig_byte);
     let roundtrip_byte = linear_to_srgb(linear);
-    assert_eq!(orig_byte, roundtrip_byte, "Gamma roundtrip conversion must be lossless for midpoint");
+    assert_eq!(
+        orig_byte, roundtrip_byte,
+        "Gamma roundtrip conversion must be lossless for midpoint"
+    );
 
     assert_eq!(ColorSpace::Srgb.name(), "srgb");
     assert_eq!(ColorSpace::DisplayP3.name(), "display-p3");
