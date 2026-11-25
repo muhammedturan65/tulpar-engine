@@ -23,3 +23,9 @@ coverage/
 *.profraw
 *.profdata
 lcov.info
+
+# SQLite databases & WAL files
+*.db
+*.db-wal
+*.db-shm
+tulpar_storage.db
