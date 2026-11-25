@@ -173,5 +173,35 @@ pub fn get_engine_capabilities() -> Vec<SubsystemCapability> {
             CapabilityStatus::ImplementedAndTested,
             "wgpu hardware abstraction with automatic seamless fallback to SoftwareSurface on device loss (ADR-0003)",
         ),
+        SubsystemCapability::new(
+            "Process & IPC",
+            "Browser Coordinator & Channel Brokerage",
+            CapabilityStatus::ImplementedAndTested,
+            "Authoritative PID 1 coordinator, bounded IPC channel queues with backpressure, versioned protocol (v1)",
+        ),
+        SubsystemCapability::new(
+            "Process & IPC",
+            "Site Isolation & Schemeful Process Pool",
+            CapabilityStatus::ImplementedAndTested,
+            "Strict schemeful site separation, renderer process pool, cross-site colocation prevention",
+        ),
+        SubsystemCapability::new(
+            "Process & IPC",
+            "Shared Memory Zero-Copy Buffer Transfer",
+            CapabilityStatus::ImplementedAndTested,
+            "SharedMemoryBuffer with exclusive take_data ownership transfer and allocation caps",
+        ),
+        SubsystemCapability::new(
+            "Process & IPC",
+            "Crash Supervisor & Tab Recovery",
+            CapabilityStatus::ImplementedAndTested,
+            "Sanitized crash reports, tab health states, automated tab recovery, GPU crash recovery",
+        ),
+        SubsystemCapability::new(
+            "Process & IPC",
+            "Prioritized Task Scheduler",
+            CapabilityStatus::ImplementedAndTested,
+            "Preemptive prioritized scheduling (Input/Nav > Compositing > Default > Idle) with worker thread pool",
+        ),
     ]
 }

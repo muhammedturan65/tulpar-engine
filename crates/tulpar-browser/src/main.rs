@@ -12,6 +12,9 @@ use tulpar_paint::{
     CanvasRenderingContext2D, GpuDeviceManager, ImageFormatMatrix, ImageSecurityLimits,
     MediaCodecMatrix, PaintEngine, SoftwareSurface,
 };
+use tulpar_process::{
+    BrowserCoordinator, ProcessExecutionMode, SiteIsolationPool, TaskScheduler,
+};
 use tulpar_security::{get_schemeful_site, PublicSuffixList};
 use tulpar_style::{Color, StyleResolver};
 use tulpar_net::{FetchEngine, FetchRequest, NavigationController, RequestMode, TulparUrl};
@@ -400,13 +403,52 @@ fn main() {
         return;
     }
 
+    if args.iter().any(|arg| arg == "--process-diagnostics") {
+        println!("============================================================");
+        println!("      TULPAR ENGINE MULTIPROCESS & IPC ARCHITECTURE (M010)  ");
+        println!("============================================================");
+        let mut coord = BrowserCoordinator::default();
+        coord.assign_renderer_for_site(1, "https://example.com", 1000);
+        println!("1. Authoritative Coordinator (PID 1):");
+        println!("  - Execution Mode      : {}", coord.execution_mode());
+        println!("  - Active Processes    : {}", coord.active_process_count());
+        println!("  - Known Endpoints     : {}", coord.list_processes().len());
+        for p in coord.list_processes() {
+            println!("    * PID {:<3} [{:<10}] : Site={:<20} State={}", p.pid, format!("{:?}", p.kind), p.assigned_site.as_deref().unwrap_or("none"), p.state);
+        }
+
+        println!("\n2. Site Isolation Pool & Schemeful Separation:");
+        let mut pool = SiteIsolationPool::default();
+        let (pid_a, _) = pool.get_or_create_renderer_for_site("https://example.com", 1000, ProcessExecutionMode::MultiProcess);
+        let (pid_b, _) = pool.get_or_create_renderer_for_site("https://evil.org", 1001, ProcessExecutionMode::MultiProcess);
+        let (pid_a2, reused) = pool.get_or_create_renderer_for_site("https://example.com", 1002, ProcessExecutionMode::MultiProcess);
+        println!("  - https://example.com -> Assigned PID {}", pid_a);
+        println!("  - https://evil.org    -> Assigned PID {} (Isolated cross-site: {})", pid_b, pid_a != pid_b);
+        println!("  - https://example.com -> Reused PID {} (Reused: {})", pid_a2, reused && pid_a == pid_a2);
+        println!("  - Max Renderers Cap   : {}", pool.max_renderers());
+
+        println!("\n3. Task Scheduler & Worker Pool:");
+        let scheduler = TaskScheduler::new(4);
+        println!("  - Worker Threads      : {}", scheduler.worker_count());
+        println!("  - Prioritization      : InputAndNavigation (Highest) > CompositingAndAnimation > DefaultExecution > IdleAndGarbageCollection");
+
+        println!("\n4. Honest Platform Process Claims:");
+        if coord.execution_mode() == ProcessExecutionMode::SingleProcessFallback {
+            println!("  [HONEST REPORTING] SingleProcessFallback active. No real OS process separation; capability-based sandbox emulation.");
+        } else {
+            println!("  [HONEST REPORTING] Real OS process isolation active.");
+        }
+        println!("============================================================");
+        return;
+    }
+
     if args.iter().any(|arg| arg == "--version" || arg == "-v") {
         println!("Tulpar Engine v0.1.0 (Independent Rust Web Browser Engine)");
         return;
     }
 
     println!("Tulpar Engine v0.1.0");
-    println!("Usage: tulpar-browser [--diagnose | -d] [--graphics-diagnostics] [--render-canvas] [--output \"<out.ppm>\"] [--security-status] [--permissions-dump [origin]] [--fetch \"<url>\"] [--navigate \"<url>\"] [--storage-dump \"<origin>\"] [--clear-data \"<origin>\"] [--parse-html \"<html...>\"] [--parse-css \"<css...>\"] [--layout \"<html...>\" [--css \"<css...>\"]] [--paint \"<html...>\" [--css \"<css...>\"]] [--eval \"<js...>\"] [--eval-dom \"<html...>\" \"<js...>\"] [--version | -v]");
+    println!("Usage: tulpar-browser [--diagnose | -d] [--process-diagnostics] [--graphics-diagnostics] [--render-canvas] [--output \"<out.ppm>\"] [--security-status] [--permissions-dump [origin]] [--fetch \"<url>\"] [--navigate \"<url>\"] [--storage-dump \"<origin>\"] [--clear-data \"<origin>\"] [--parse-html \"<html...>\"] [--parse-css \"<css...>\"] [--layout \"<html...>\" [--css \"<css...>\"]] [--paint \"<html...>\" [--css \"<css...>\"]] [--eval \"<js...>\"] [--eval-dom \"<html...>\" \"<js...>\"] [--version | -v]");
     println!("\nRun with '--diagnose' to view the subsystem capability and conformance matrix.");
 }
 
@@ -415,13 +457,14 @@ fn print_diagnostics() {
     println!("               TULPAR ENGINE DIAGNOSTICS                    ");
     println!("============================================================");
     println!("Engine Identity : Independent Rust Web Browser Engine");
-    println!("Milestone Phase : M009 (Graphics, Images, Canvas & Media Pipeline)");
+    println!("Milestone Phase : M010 (Multiprocess Architecture, IPC & Site Isolation)");
     println!("License         : Apache-2.0");
     println!("Target OS       : Windows, Linux, macOS\n");
 
     let psl = PublicSuffixList::default();
     let sample_site = get_schemeful_site(&psl, "https", "sub.example.co.uk");
     println!("Security R-005  : Active PSL (e.g. 'sub.example.co.uk' -> '{}')", sample_site);
+    println!("Process M010    : Multiprocess Coordinator, IPC Channels, Site Isolation Pool & Scheduler");
     println!("OS Sandbox M008 : Broker & OS Isolation (Honest Platform Sandbox Reporting Active)");
     println!("Graphics M009   : Canvas 2D, BMP/PPM Decoders, Decompression Bomb Defense & Media Matrix");
     println!("HTML Parser     : Active WHATWG Tokenizer + Tree Construction Engine");

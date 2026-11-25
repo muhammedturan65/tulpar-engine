@@ -17,3 +17,4 @@ tulpar-paint = { workspace = true }
 tulpar-js = { workspace = true }
 tulpar-net = { workspace = true }
 tulpar-storage = { workspace = true }
+tulpar-process = { workspace = true }

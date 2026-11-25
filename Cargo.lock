@@ -1350,6 +1350,7 @@ dependencies = [
  "tulpar-layout",
  "tulpar-net",
  "tulpar-paint",
+ "tulpar-process",
  "tulpar-security",
  "tulpar-storage",
  "tulpar-style",
@@ -1429,6 +1430,15 @@ dependencies = [
  "tulpar-html",
  "tulpar-layout",
  "tulpar-style",
+]
+
+[[package]]
+name = "tulpar-process"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tulpar-security",
 ]
 
 [[package]]
