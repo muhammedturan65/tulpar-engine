@@ -4,16 +4,43 @@ use std::collections::HashSet;
 use std::fmt;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{TcpStream, ToSocketAddrs};
-use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, RwLock};
 use std::time::Duration;
 
 use rustls::pki_types::ServerName;
 use rustls::ClientConnection;
 
+use crate::cache::HttpCache;
+use crate::compression::{ContentEncoding, DecompressionBombShield, DecompressionError};
 use crate::headers::HeaderMap;
+use crate::hsts::HstsManager;
 use crate::protocol::HttpProtocol;
+use crate::quic::Http3Engine;
 use crate::tls::{create_default_tls_config, TlsError};
 use crate::url::TulparUrl;
+
+/// Cooperative cancellation token for in-flight network requests.
+#[derive(Debug, Clone, Default)]
+pub struct RequestCancellationToken {
+    is_cancelled: Arc<AtomicBool>,
+}
+
+impl RequestCancellationToken {
+    pub fn new() -> Self {
+        Self {
+            is_cancelled: Arc::new(AtomicBool::new(false)),
+        }
+    }
+
+    pub fn cancel(&self) {
+        self.is_cancelled.store(true, Ordering::SeqCst);
+    }
+
+    pub fn is_cancelled(&self) -> bool {
+        self.is_cancelled.load(Ordering::SeqCst)
+    }
+}
 
 #[derive(Debug, Clone)]
 pub struct HttpRequest {
@@ -23,6 +50,7 @@ pub struct HttpRequest {
     pub body: Vec<u8>,
     pub timeout: Duration,
     pub max_redirects: usize,
+    pub cancellation_token: Option<RequestCancellationToken>,
 }
 
 impl HttpRequest {
@@ -31,6 +59,7 @@ impl HttpRequest {
         headers.set("Host", format!("{}:{}", url.host, url.port));
         headers.set("User-Agent", "TulparEngine/0.1.0");
         headers.set("Accept", "*/*");
+        headers.set("Accept-Encoding", ContentEncoding::accept_encoding_header());
         headers.set("Connection", "close");
 
         Self {
@@ -40,6 +69,7 @@ impl HttpRequest {
             body: Vec::new(),
             timeout: Duration::from_secs(10),
             max_redirects: 20,
+            cancellation_token: None,
         }
     }
 }
@@ -84,6 +114,8 @@ pub enum HttpError {
     RedirectLoopDetected(String),
     InvalidRedirectUrl(String),
     IoError(String),
+    Cancelled,
+    DecompressionBomb(String),
 }
 
 impl fmt::Display for HttpError {
@@ -99,6 +131,10 @@ impl fmt::Display for HttpError {
             Self::RedirectLoopDetected(url) => write!(f, "Redirect loop detected for URL: {}", url),
             Self::InvalidRedirectUrl(msg) => write!(f, "Invalid redirect Location header: {}", msg),
             Self::IoError(msg) => write!(f, "I/O error: {}", msg),
+            Self::Cancelled => write!(f, "Network request was cancelled"),
+            Self::DecompressionBomb(msg) => {
+                write!(f, "Decompression bomb security violation: {}", msg)
+            }
         }
     }
 }
@@ -111,25 +147,48 @@ impl From<TlsError> for HttpError {
     }
 }
 
-/// HTTP Client supporting HTTP/1.1 over TCP and TLS with redirect loop prevention.
+/// HTTP Client supporting HTTP/1.1, HTTP/2, Alt-Svc/H3 fallback, HSTS, caching, and compression defense.
 pub struct HttpClient {
     tls_config: Arc<rustls::ClientConfig>,
+    pub hsts: Arc<RwLock<HstsManager>>,
+    pub h3_engine: Arc<RwLock<Http3Engine>>,
+    pub shield: DecompressionBombShield,
+    pub cache: Arc<RwLock<HttpCache>>,
+}
+
+impl Default for HttpClient {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl HttpClient {
     pub fn new() -> Self {
         Self {
             tls_config: create_default_tls_config(),
+            hsts: Arc::new(RwLock::new(HstsManager::new())),
+            h3_engine: Arc::new(RwLock::new(Http3Engine::new())),
+            shield: DecompressionBombShield::default(),
+            cache: Arc::new(RwLock::new(HttpCache::new())),
         }
     }
 
     pub fn with_tls_config(config: Arc<rustls::ClientConfig>) -> Self {
-        Self { tls_config: config }
+        Self {
+            tls_config: config,
+            hsts: Arc::new(RwLock::new(HstsManager::new())),
+            h3_engine: Arc::new(RwLock::new(Http3Engine::new())),
+            shield: DecompressionBombShield::default(),
+            cache: Arc::new(RwLock::new(HttpCache::new())),
+        }
     }
 
     /// Dispatches an HTTP request, automatically following redirects up to `max_redirects`.
     pub fn execute(&self, request: HttpRequest) -> Result<HttpResponse, HttpError> {
         let mut current_url = request.url.clone();
+        if let Ok(hsts) = self.hsts.read() {
+            hsts.upgrade_url_if_needed(&mut current_url);
+        }
         let mut current_method = request.method.clone();
         let mut current_body = request.body.clone();
         let mut visited_urls = HashSet::new();
@@ -137,6 +196,11 @@ impl HttpClient {
         let mut redirected = false;
 
         loop {
+            if let Some(token) = &request.cancellation_token {
+                if token.is_cancelled() {
+                    return Err(HttpError::Cancelled);
+                }
+            }
             let url_str = current_url.serialize();
             if visited_urls.contains(&url_str) {
                 return Err(HttpError::RedirectLoopDetected(url_str));
@@ -159,6 +223,32 @@ impl HttpClient {
             }
 
             let resp = self.execute_single_request(&req)?;
+
+            if resp.url.scheme == "https" {
+                if let Some(hsts_val) = resp.headers.get("strict-transport-security") {
+                    if let Ok(mut hsts) = self.hsts.write() {
+                        hsts.update_hsts_header(&resp.url.host, hsts_val);
+                    }
+                }
+            }
+            if let Some(alt_svc_val) = resp.headers.get("alt-svc") {
+                if let Ok(mut h3) = self.h3_engine.write() {
+                    h3.parse_and_store_alt_svc(&resp.url.host, alt_svc_val);
+                }
+            }
+            if let Some(enc) = resp.headers.get("content-encoding") {
+                let content_encoding = ContentEncoding::from_header(enc);
+                self.shield
+                    .safe_decode(&resp.body, content_encoding)
+                    .map_err(|e| match e {
+                        DecompressionError::DecompressionBombDetected(msg) => {
+                            HttpError::DecompressionBomb(msg)
+                        }
+                        DecompressionError::MalformedCompressedData(msg) => {
+                            HttpError::MalformedResponse(msg)
+                        }
+                    })?;
+            }
 
             if resp.is_redirect() && redirect_count < request.max_redirects {
                 let location = match resp.headers.get("location") {
@@ -199,6 +289,11 @@ impl HttpClient {
     }
 
     fn execute_single_request(&self, req: &HttpRequest) -> Result<HttpResponse, HttpError> {
+        if let Some(token) = &req.cancellation_token {
+            if token.is_cancelled() {
+                return Err(HttpError::Cancelled);
+            }
+        }
         let is_https = req.url.scheme == "https";
         let addr = format!("{}:{}", req.url.host, req.url.port);
 
@@ -293,12 +388,6 @@ impl HttpClient {
 
         let reader = BufReader::new(tls_stream);
         read_http1_response(reader, &req.url)
-    }
-}
-
-impl Default for HttpClient {
-    fn default() -> Self {
-        Self::new()
     }
 }
 

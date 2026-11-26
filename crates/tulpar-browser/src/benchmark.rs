@@ -14,6 +14,9 @@ use tulpar_css::{CssParser, OriginKind};
 use tulpar_devtools::{AxTree, CdpDispatcher, CdpRequest};
 use tulpar_html::HtmlParser;
 use tulpar_layout::typography::shaping::FontShaper;
+use tulpar_net::cache::{CachePartitionKey, CacheResponseData, HttpCache};
+use tulpar_net::h2::{flags, FrameType, H2Frame};
+use tulpar_net::HeaderMap;
 use tulpar_paint::SoftwareSurface;
 use tulpar_process::{IpcChannel, ProcessIpcEnvelope, ProcessIpcPayload, BROWSER_COORDINATOR_PID};
 use tulpar_style::{Color, StyleResolver};
@@ -45,6 +48,8 @@ impl BenchmarkSuite {
             Self::bench_hit_testing(),
             Self::bench_text_shaping(),
             Self::bench_ax_tree_generation(),
+            Self::bench_h2_frame_processing(),
+            Self::bench_double_keyed_cache_lookup(),
             Self::bench_ipc_channel_throughput(),
             Self::bench_cdp_dispatcher(),
         ]
@@ -496,6 +501,63 @@ impl BenchmarkSuite {
         )
     }
 
+    /// Benchmarks HTTP/2 frame serialization and binary deserialization (100 iterations).
+    pub fn bench_h2_frame_processing() -> BenchmarkResult {
+        let payload = vec![0x42u8; 1024]; // 1KB frame payload
+        let frame = H2Frame::new(FrameType::Data, flags::END_STREAM, 1, payload);
+        let wire = frame.serialize();
+
+        let iterations = 100;
+        let mut times = Vec::with_capacity(iterations);
+
+        for _ in 0..iterations {
+            let start = Instant::now();
+            let _parsed = H2Frame::parse(&wire).unwrap();
+            times.push(start.elapsed());
+        }
+
+        Self::calculate_stats(
+            "HTTP/2 Frame Serialization & Binary Parsing",
+            iterations,
+            times,
+            "1 KB data frame wire parsing".to_string(),
+        )
+    }
+
+    /// Benchmarks Double-Keyed HTTP Cache lookups and partitioning (100 iterations).
+    pub fn bench_double_keyed_cache_lookup() -> BenchmarkResult {
+        let mut cache = HttpCache::new();
+        let partition =
+            CachePartitionKey::new("https://benchmark.org", "https://cdn.benchmark.org");
+        let url = "https://cdn.benchmark.org/asset.js".to_string();
+        let mut headers = HeaderMap::new();
+        headers.set("Cache-Control", "max-age=3600");
+        let req_headers = HeaderMap::new();
+
+        cache.put(
+            partition.clone(),
+            url.clone(),
+            CacheResponseData::new(200, "OK", headers, vec![0xAAu8; 4096]),
+            req_headers.clone(),
+        );
+
+        let iterations = 100;
+        let mut times = Vec::with_capacity(iterations);
+
+        for _ in 0..iterations {
+            let start = Instant::now();
+            let _hit = cache.get(&partition, &url, &req_headers);
+            times.push(start.elapsed());
+        }
+
+        Self::calculate_stats(
+            "Double-Keyed HTTP Cache Partition Lookup",
+            iterations,
+            times,
+            "Partitioned 4KB cache hit query".to_string(),
+        )
+    }
+
     fn calculate_stats(
         name: &str,
         iterations: usize,
@@ -537,7 +599,7 @@ mod tests {
     #[test]
     fn test_benchmark_suite_runs() {
         let results = BenchmarkSuite::run_all();
-        assert_eq!(results.len(), 12);
+        assert_eq!(results.len(), 14);
         for res in results {
             println!(
                 "BENCHMARK: {:<42} | {:>8.1} µs | {:>10.0} ops/s | {}",

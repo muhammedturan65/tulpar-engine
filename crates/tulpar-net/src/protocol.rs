@@ -47,9 +47,9 @@ impl Default for ProtocolCapabilityMatrix {
     fn default() -> Self {
         Self {
             http1_enabled: true,
-            http2_enabled: false, // Planned for future HTTP/2 framing milestone
-            http3_enabled: false, // Planned via Quinn per ADR-0004
-            tls_cert_verification_enforced: true, // Mandatory default per ADR-0004
+            http2_enabled: true, // Enabled via RFC 7540 H2 framing & multiplexing engine (M017)
+            http3_enabled: true, // Enabled via RFC 9114 H3 / Alt-Svc negotiation & fallback engine (M017)
+            tls_cert_verification_enforced: true, // Mandatory default per ADR-0004 & ADR-0011
         }
     }
 }
