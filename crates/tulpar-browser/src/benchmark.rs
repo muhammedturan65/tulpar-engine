@@ -18,7 +18,11 @@ use tulpar_net::cache::{CachePartitionKey, CacheResponseData, HttpCache};
 use tulpar_net::h2::{flags, FrameType, H2Frame};
 use tulpar_net::HeaderMap;
 use tulpar_paint::SoftwareSurface;
-use tulpar_process::{IpcChannel, ProcessIpcEnvelope, ProcessIpcPayload, BROWSER_COORDINATOR_PID};
+use tulpar_process::{
+    ChildFrameParams, FrameTree, IpcChannel, ProcessExecutionMode, ProcessIpcEnvelope,
+    ProcessIpcPayload, SiteIsolationPool, BROWSER_COORDINATOR_PID,
+};
+use tulpar_security::CorbEngine;
 use tulpar_style::{Color, StyleResolver};
 
 #[derive(Debug, Clone)]
@@ -50,6 +54,8 @@ impl BenchmarkSuite {
             Self::bench_ax_tree_generation(),
             Self::bench_h2_frame_processing(),
             Self::bench_double_keyed_cache_lookup(),
+            Self::bench_oopif_frame_tree_navigation_swap(),
+            Self::bench_corb_security_inspection(),
             Self::bench_ipc_channel_throughput(),
             Self::bench_cdp_dispatcher(),
         ]
@@ -558,6 +564,102 @@ impl BenchmarkSuite {
         )
     }
 
+    /// Benchmarks OOPIF FrameTree construction, child addition, and process swap (100 iterations).
+    pub fn bench_oopif_frame_tree_navigation_swap() -> BenchmarkResult {
+        let iterations = 100;
+        let mut times = Vec::with_capacity(iterations);
+
+        for i in 0..iterations {
+            let start = Instant::now();
+            let mut pool = SiteIsolationPool::new(16);
+            let mut tree = FrameTree::new(
+                "https://main-app.com",
+                "https://main-app.com/",
+                (0.0, 0.0, 1024.0, 768.0),
+                &mut pool,
+                i as u64,
+                ProcessExecutionMode::MultiProcess,
+            );
+            let (child_id, _) = tree
+                .add_child_frame(
+                    ChildFrameParams::new(
+                        tree.root_frame_id,
+                        "https://plugin-service.org",
+                        "https://plugin-service.org/embed",
+                        (10.0, 10.0, 300.0, 200.0),
+                    ),
+                    &mut pool,
+                    (i + 1) as u64,
+                    ProcessExecutionMode::MultiProcess,
+                )
+                .unwrap();
+            let _swap = tree.navigate_frame(
+                child_id,
+                "https://swapped-destination.net",
+                "https://swapped-destination.net/page",
+                &mut pool,
+                (i + 2) as u64,
+                ProcessExecutionMode::MultiProcess,
+            );
+            times.push(start.elapsed());
+        }
+
+        Self::calculate_stats(
+            "OOPIF FrameTree Lifecycle & Process Swap",
+            iterations,
+            times,
+            "Root + OOPIF FrameTree process allocation".to_string(),
+        )
+    }
+
+    /// Benchmarks CORB (Cross-Origin Read Blocking) security inspection (1000 iterations).
+    pub fn bench_corb_security_inspection() -> BenchmarkResult {
+        let iterations = 1000;
+        let mut times = Vec::with_capacity(iterations);
+
+        let origins = [
+            (
+                "https://site-a.com",
+                "https://site-b.com",
+                "application/json",
+                false,
+            ),
+            (
+                "https://site-a.com",
+                "https://site-a.com",
+                "text/html",
+                false,
+            ),
+            (
+                "https://site-a.com",
+                "https://site-c.org",
+                "image/png",
+                false,
+            ),
+            (
+                "https://site-a.com",
+                "https://site-d.net",
+                "text/html",
+                true,
+            ),
+        ];
+
+        for _ in 0..iterations {
+            let start = Instant::now();
+            for &(req_o, resp_o, mime, cors) in &origins {
+                let _blocked = CorbEngine::should_block_response(req_o, resp_o, mime, cors);
+            }
+            times.push(start.elapsed());
+        }
+
+        Self::calculate_stats(
+            "CORB Cross-Origin Read Blocking Filter",
+            iterations,
+            times,
+            "4 origin/MIME combinations inspected".to_string(),
+        )
+    }
+
     fn calculate_stats(
         name: &str,
         iterations: usize,
@@ -599,7 +701,7 @@ mod tests {
     #[test]
     fn test_benchmark_suite_runs() {
         let results = BenchmarkSuite::run_all();
-        assert_eq!(results.len(), 14);
+        assert_eq!(results.len(), 16);
         for res in results {
             println!(
                 "BENCHMARK: {:<42} | {:>8.1} µs | {:>10.0} ops/s | {}",

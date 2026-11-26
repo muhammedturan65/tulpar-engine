@@ -19,4 +19,8 @@ pub use protocol::{
 };
 pub use scheduler::{ScheduledTask, TaskPriority, TaskScheduler};
 pub use shmem::{SharedMemoryBuffer, ShmemError, MAX_SHMEM_BUFFER_BYTES};
-pub use site_isolation::{SiteIsolationPool, DEFAULT_MAX_RENDERERS};
+pub use site_isolation::{
+    ChildFrameParams, CrashContainmentReport, FrameId, FrameState, FrameTree, FrameTreeNode,
+    PostMessageError, ProcessSwapResult, RenderFrameHost, SiteIsolationPool, SurfaceId,
+    DEFAULT_MAX_RENDERERS,
+};
