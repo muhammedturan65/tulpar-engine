@@ -13,7 +13,9 @@ pub use cdp::{
     CDP_PRODUCT_NAME, CDP_PROTOCOL_VERSION,
 };
 pub use shell::{
-    BrowserWindow, HeadlessPlatformWindow, InputEvent, InputRouter, NavigationEntry, Omnibox,
-    OmniboxAction, PlatformWindow, Tab, TabId, TabNavigationHistory, TabStrip, UiShell, WindowId,
-    WindowManager, WindowState,
+    AccessibilitySupportMatrix, AxNode, AxRole, AxState, AxTree, BrowserWindow, ButtonType,
+    FormControl, FormControlType, FormManager, HeadlessPlatformWindow, ImeState, InputEvent,
+    InputRouter, LinuxAtSpiBridge, MacOsAccessibilityBridge, NavigationEntry, Omnibox,
+    OmniboxAction, PlatformAccessibilityBridge, PlatformWindow, Tab, TabId, TabNavigationHistory,
+    TabStrip, TextInputType, UiShell, WindowId, WindowManager, WindowState, WindowsUiaBridge,
 };

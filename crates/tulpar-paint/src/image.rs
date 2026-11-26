@@ -3,9 +3,279 @@
 //! Provides image format detection, decompression bomb protection (memory & dimension caps),
 //! and safe decoding into RGBA software surfaces.
 
+use crate::color::ColorSpace;
 use crate::rasterizer::SoftwareSurface;
 use std::fmt;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
 use tulpar_style::Color;
+
+/// Cooperative decode cancellation token for large image decoders.
+#[derive(Debug, Clone, Default)]
+pub struct DecodeCancellationToken {
+    cancelled: Arc<AtomicBool>,
+}
+
+impl DecodeCancellationToken {
+    pub fn new() -> Self {
+        Self {
+            cancelled: Arc::new(AtomicBool::new(false)),
+        }
+    }
+
+    pub fn cancel(&self) {
+        self.cancelled.store(true, Ordering::SeqCst);
+    }
+
+    pub fn is_cancelled(&self) -> bool {
+        self.cancelled.load(Ordering::SeqCst)
+    }
+}
+
+/// ICC Color Profile header metadata.
+#[derive(Debug, Clone, PartialEq)]
+pub struct IccProfileMetadata {
+    pub profile_name: String,
+    pub color_space: ColorSpace,
+    pub profile_size: usize,
+}
+
+/// EXIF Orientation Tag values (1 to 8) per TIFF 6.0 and EXIF 2.3 standards.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum ExifOrientation {
+    #[default]
+    TopLeft = 1, // Normal (0 deg)
+    TopRight = 2,    // Flipped horizontally
+    BottomRight = 3, // Rotated 180 deg
+    BottomLeft = 4,  // Flipped vertically
+    LeftTop = 5,     // Transposed
+    RightTop = 6,    // Rotated 90 deg clockwise
+    RightBottom = 7, // Transversed
+    LeftBottom = 8,  // Rotated 270 deg clockwise
+}
+
+impl ExifOrientation {
+    pub fn from_u16(val: u16) -> Option<Self> {
+        match val {
+            1 => Some(Self::TopLeft),
+            2 => Some(Self::TopRight),
+            3 => Some(Self::BottomRight),
+            4 => Some(Self::BottomLeft),
+            5 => Some(Self::LeftTop),
+            6 => Some(Self::RightTop),
+            7 => Some(Self::RightBottom),
+            8 => Some(Self::LeftBottom),
+            _ => None,
+        }
+    }
+}
+
+/// Parses EXIF orientation metadata from JPEG APP1 or TIFF headers.
+pub fn parse_exif_orientation(data: &[u8]) -> Option<ExifOrientation> {
+    if data.len() < 14 {
+        return None;
+    }
+
+    // Check for JPEG container
+    if data.starts_with(b"\xff\xd8") {
+        let mut idx = 2;
+        while idx + 4 <= data.len() {
+            if data[idx] != 0xff {
+                break;
+            }
+            let marker = data[idx + 1];
+            if marker == 0xda || marker == 0xd9 {
+                // Start of scan or end of image
+                break;
+            }
+            let seg_len = u16::from_be_bytes([data[idx + 2], data[idx + 3]]) as usize;
+            if marker == 0xe1 && idx + 4 + seg_len <= data.len() {
+                // APP1 segment
+                let app1_data = &data[idx + 4..idx + 2 + seg_len];
+                if app1_data.starts_with(b"Exif\0\0") && app1_data.len() > 14 {
+                    let tiff = &app1_data[6..];
+                    return parse_tiff_orientation(tiff);
+                }
+            }
+            idx += 2 + seg_len;
+        }
+    } else {
+        // Direct TIFF stream
+        return parse_tiff_orientation(data);
+    }
+
+    None
+}
+
+fn parse_tiff_orientation(tiff: &[u8]) -> Option<ExifOrientation> {
+    if tiff.len() < 8 {
+        return None;
+    }
+    let is_little_endian = match &tiff[0..2] {
+        b"II" => true,
+        b"MM" => false,
+        _ => return None,
+    };
+
+    let read_u16 = |buf: &[u8], offset: usize| -> Option<u16> {
+        if offset + 2 <= buf.len() {
+            if is_little_endian {
+                Some(u16::from_le_bytes([buf[offset], buf[offset + 1]]))
+            } else {
+                Some(u16::from_be_bytes([buf[offset], buf[offset + 1]]))
+            }
+        } else {
+            None
+        }
+    };
+
+    let read_u32 = |buf: &[u8], offset: usize| -> Option<u32> {
+        if offset + 4 <= buf.len() {
+            if is_little_endian {
+                Some(u32::from_le_bytes([
+                    buf[offset],
+                    buf[offset + 1],
+                    buf[offset + 2],
+                    buf[offset + 3],
+                ]))
+            } else {
+                Some(u32::from_be_bytes([
+                    buf[offset],
+                    buf[offset + 1],
+                    buf[offset + 2],
+                    buf[offset + 3],
+                ]))
+            }
+        } else {
+            None
+        }
+    };
+
+    let magic = read_u16(tiff, 2)?;
+    if magic != 42 {
+        return None;
+    }
+
+    let ifd_offset = read_u32(tiff, 4)? as usize;
+    if ifd_offset + 2 > tiff.len() {
+        return None;
+    }
+
+    let num_entries = read_u16(tiff, ifd_offset)? as usize;
+    let mut entry_offset = ifd_offset + 2;
+
+    for _ in 0..num_entries {
+        if entry_offset + 12 > tiff.len() {
+            break;
+        }
+        let tag = read_u16(tiff, entry_offset)?;
+        if tag == 0x0112 {
+            // Orientation tag
+            let orientation_val = read_u16(tiff, entry_offset + 8)?;
+            return ExifOrientation::from_u16(orientation_val);
+        }
+        entry_offset += 12;
+    }
+
+    None
+}
+
+/// Applies an EXIF orientation transformation onto a SoftwareSurface.
+pub fn apply_exif_orientation(
+    surface: &SoftwareSurface,
+    orientation: ExifOrientation,
+) -> SoftwareSurface {
+    let w = surface.width;
+    let h = surface.height;
+
+    match orientation {
+        ExifOrientation::TopLeft => surface.clone(),
+        ExifOrientation::TopRight => {
+            // Flip horizontal
+            let mut result = SoftwareSurface::new(w, h);
+            for y in 0..h {
+                for x in 0..w {
+                    if let Some(px) = surface.get_pixel(x, y) {
+                        result.set_pixel(w - 1 - x, y, px);
+                    }
+                }
+            }
+            result
+        }
+        ExifOrientation::BottomRight => {
+            // Rotate 180 deg
+            let mut result = SoftwareSurface::new(w, h);
+            for y in 0..h {
+                for x in 0..w {
+                    if let Some(px) = surface.get_pixel(x, y) {
+                        result.set_pixel(w - 1 - x, h - 1 - y, px);
+                    }
+                }
+            }
+            result
+        }
+        ExifOrientation::BottomLeft => {
+            // Flip vertical
+            let mut result = SoftwareSurface::new(w, h);
+            for y in 0..h {
+                for x in 0..w {
+                    if let Some(px) = surface.get_pixel(x, y) {
+                        result.set_pixel(x, h - 1 - y, px);
+                    }
+                }
+            }
+            result
+        }
+        ExifOrientation::RightTop => {
+            // Rotate 90 deg clockwise
+            let mut result = SoftwareSurface::new(h, w);
+            for y in 0..h {
+                for x in 0..w {
+                    if let Some(px) = surface.get_pixel(x, y) {
+                        result.set_pixel(h - 1 - y, x, px);
+                    }
+                }
+            }
+            result
+        }
+        ExifOrientation::LeftBottom => {
+            // Rotate 270 deg clockwise (90 deg CCW)
+            let mut result = SoftwareSurface::new(h, w);
+            for y in 0..h {
+                for x in 0..w {
+                    if let Some(px) = surface.get_pixel(x, y) {
+                        result.set_pixel(y, w - 1 - x, px);
+                    }
+                }
+            }
+            result
+        }
+        ExifOrientation::LeftTop => {
+            // Transpose (flip along main diagonal)
+            let mut result = SoftwareSurface::new(h, w);
+            for y in 0..h {
+                for x in 0..w {
+                    if let Some(px) = surface.get_pixel(x, y) {
+                        result.set_pixel(y, x, px);
+                    }
+                }
+            }
+            result
+        }
+        ExifOrientation::RightBottom => {
+            // Transverse
+            let mut result = SoftwareSurface::new(h, w);
+            for y in 0..h {
+                for x in 0..w {
+                    if let Some(px) = surface.get_pixel(x, y) {
+                        result.set_pixel(h - 1 - y, w - 1 - x, px);
+                    }
+                }
+            }
+            result
+        }
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ImageFormat {
@@ -13,6 +283,7 @@ pub enum ImageFormat {
     Jpeg,
     Gif,
     WebP,
+    Avif,
     Bmp,
     Ppm,
     Svg,
@@ -26,6 +297,7 @@ impl ImageFormat {
             Self::Jpeg => "image/jpeg",
             Self::Gif => "image/gif",
             Self::WebP => "image/webp",
+            Self::Avif => "image/avif",
             Self::Bmp => "image/bmp",
             Self::Ppm => "image/x-portable-pixmap",
             Self::Svg => "image/svg+xml",
@@ -39,6 +311,7 @@ impl ImageFormat {
             Self::Jpeg => "jpg",
             Self::Gif => "gif",
             Self::WebP => "webp",
+            Self::Avif => "avif",
             Self::Bmp => "bmp",
             Self::Ppm => "ppm",
             Self::Svg => "svg",
@@ -95,6 +368,14 @@ impl ImageFormatMatrix {
                 supports_animation: true,
                 decoder_status: "RIFF/WEBP header sniffer active",
                 license_notes: "Google royalty-free specification",
+            },
+            ImageFormatEntry {
+                format: ImageFormat::Avif,
+                mime_type: "image/avif",
+                supports_alpha: true,
+                supports_animation: true,
+                decoder_status: "ISO/IEC 23000-22 ftyp avif box sniffer active",
+                license_notes: "AOMedia royalty-free specification",
             },
             ImageFormatEntry {
                 format: ImageFormat::Bmp,
@@ -214,6 +495,12 @@ pub fn sniff_image_format(data: &[u8]) -> ImageFormat {
     }
     if data.len() >= 12 && &data[0..4] == b"RIFF" && &data[8..12] == b"WEBP" {
         return ImageFormat::WebP;
+    }
+    if data.len() >= 12
+        && &data[4..8] == b"ftyp"
+        && (&data[8..12] == b"avif" || &data[8..12] == b"avis")
+    {
+        return ImageFormat::Avif;
     }
     if data.len() >= 2 && &data[0..2] == b"BM" {
         return ImageFormat::Bmp;

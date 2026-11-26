@@ -32,8 +32,9 @@ pub use gpu_compositor::{
 };
 pub use hit_test::{HitTestOptions, HitTestResult, HitTester};
 pub use image::{
-    decode_image, sniff_image_format, ImageDecodeError, ImageFormat, ImageFormatEntry,
-    ImageFormatMatrix, ImageSecurityLimits,
+    apply_exif_orientation, decode_image, parse_exif_orientation, sniff_image_format,
+    DecodeCancellationToken, ExifOrientation, IccProfileMetadata, ImageDecodeError, ImageFormat,
+    ImageFormatEntry, ImageFormatMatrix, ImageSecurityLimits,
 };
 pub use media::{
     CodecLicensingTier, MediaClock, MediaCodecEntry, MediaCodecMatrix, MediaContainerFormat,

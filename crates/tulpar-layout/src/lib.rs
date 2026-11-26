@@ -10,6 +10,7 @@ pub mod fragment;
 pub mod grid;
 pub mod table;
 pub mod text;
+pub mod typography;
 
 pub use box_model::{Dimensions, EdgeDimensions};
 pub use context::{ContainingBlock, FormattingContext};
@@ -19,3 +20,7 @@ pub use fragment::{FragmentId, FragmentKind, FragmentNode, FragmentTree};
 pub use grid::GridFormattingContext;
 pub use table::TableFormattingContext;
 pub use text::{FontMetrics, TextLine};
+pub use typography::{
+    ArabicJoiningForm, ArabicShaper, BidiSegmenter, CaretCalculator, CaretGeometry, Direction,
+    FontCache, FontFace, FontFormat, FontShaper, Glyph, GlyphRun, Script, TextSelection,
+};

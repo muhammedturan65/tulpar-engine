@@ -11,8 +11,9 @@
 use std::time::{Duration, Instant};
 use tulpar_core::{Point, Rect, Size};
 use tulpar_css::{CssParser, OriginKind};
-use tulpar_devtools::{CdpDispatcher, CdpRequest};
+use tulpar_devtools::{AxTree, CdpDispatcher, CdpRequest};
 use tulpar_html::HtmlParser;
+use tulpar_layout::typography::shaping::FontShaper;
 use tulpar_paint::SoftwareSurface;
 use tulpar_process::{IpcChannel, ProcessIpcEnvelope, ProcessIpcPayload, BROWSER_COORDINATOR_PID};
 use tulpar_style::{Color, StyleResolver};
@@ -42,6 +43,8 @@ impl BenchmarkSuite {
             Self::bench_paint_rasterizer(),
             Self::bench_gpu_compositor(),
             Self::bench_hit_testing(),
+            Self::bench_text_shaping(),
+            Self::bench_ax_tree_generation(),
             Self::bench_ipc_channel_throughput(),
             Self::bench_cdp_dispatcher(),
         ]
@@ -425,6 +428,74 @@ impl BenchmarkSuite {
         )
     }
 
+    /// Benchmarks multilingual text shaping (LTR, RTL, Arabic contextual joins, CJK, Emoji) (100 iterations).
+    pub fn bench_text_shaping() -> BenchmarkResult {
+        let texts = [
+            "Tulpar Engine v2 Fast Typography",
+            "مرحبا بكم في محرك تولبار",
+            "Tulpar Engine v2 は高速なレンダリングエンジンです。",
+            "🚀 Firefox & Chrome compatibility mode 🔥",
+        ];
+        let iterations = 100;
+        let mut times = Vec::with_capacity(iterations);
+        let mut total_glyphs = 0;
+
+        for _ in 0..iterations {
+            let start = Instant::now();
+            let mut glyph_count = 0;
+            for text in &texts {
+                let runs = FontShaper::shape_text(text, 16.0);
+                for run in runs {
+                    glyph_count += run.glyphs.len();
+                }
+            }
+            times.push(start.elapsed());
+            total_glyphs = glyph_count;
+        }
+
+        Self::calculate_stats(
+            "Multilingual Text Shaping (BiDi/Arabic/CJK)",
+            iterations,
+            times,
+            format!("{} glyphs across 4 scripts", total_glyphs),
+        )
+    }
+
+    /// Benchmarks accessibility tree construction and deterministic snapshot generation (100 iterations).
+    pub fn bench_ax_tree_generation() -> BenchmarkResult {
+        let sample_html = r##"
+            <main role="main">
+                <header><h1>Accessibility Landmark</h1><nav><a href="#">Link 1</a><a href="#">Link 2</a></nav></header>
+                <section>
+                    <form>
+                        <label>Username</label><input type="text" value="Tulpar User" />
+                        <label>Remember</label><input type="checkbox" checked />
+                        <button disabled>Submit</button>
+                    </form>
+                </section>
+            </main>
+        "##;
+        let dom = HtmlParser::parse(sample_html);
+        let iterations = 100;
+        let mut times = Vec::with_capacity(iterations);
+        let mut ax_nodes = 0;
+
+        for _ in 0..iterations {
+            let start = Instant::now();
+            let ax_tree = AxTree::build_from_dom(&dom);
+            let _snapshot = ax_tree.snapshot();
+            times.push(start.elapsed());
+            ax_nodes = ax_tree.len();
+        }
+
+        Self::calculate_stats(
+            "Accessibility Tree Construction & Snapshot",
+            iterations,
+            times,
+            format!("{} AX nodes generated", ax_nodes),
+        )
+    }
+
     fn calculate_stats(
         name: &str,
         iterations: usize,
@@ -466,7 +537,7 @@ mod tests {
     #[test]
     fn test_benchmark_suite_runs() {
         let results = BenchmarkSuite::run_all();
-        assert_eq!(results.len(), 10);
+        assert_eq!(results.len(), 12);
         for res in results {
             println!(
                 "BENCHMARK: {:<42} | {:>8.1} µs | {:>10.0} ops/s | {}",
