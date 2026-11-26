@@ -43,7 +43,8 @@ impl ContainingBlock {
             Length::Em(v) => *v * font_size,
             Length::Rem(v) => *v * root_font_size,
             Length::Percent(p) => self.available_width * (p / 100.0),
-            Length::Auto => 0.0,
+            Length::CalcMixed { percent, px } => self.available_width * (percent / 100.0) + px,
+            Length::Auto | Length::MinContent | Length::MaxContent | Length::FitContent => 0.0,
         }
     }
 
@@ -59,7 +60,10 @@ impl ContainingBlock {
             Length::Em(v) => Some(*v * font_size),
             Length::Rem(v) => Some(*v * root_font_size),
             Length::Percent(p) => self.available_height.map(|h| h * (p / 100.0)),
-            Length::Auto => None,
+            Length::CalcMixed { percent, px } => {
+                self.available_height.map(|h| h * (percent / 100.0) + px)
+            }
+            Length::Auto | Length::MinContent | Length::MaxContent | Length::FitContent => None,
         }
     }
 

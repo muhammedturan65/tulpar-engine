@@ -27,6 +27,10 @@ pub enum FragmentKind {
     Text,
     /// Anonymous block or inline generated for layout structural normalization.
     Anonymous,
+    /// Flex container box.
+    Flex,
+    /// Grid container box.
+    Grid,
 }
 
 /// A single node in the fragment tree.
@@ -134,6 +138,20 @@ impl FragmentTree {
         self.arena.is_empty()
     }
 
+    /// Finds the first fragment matching the specified id attribute.
+    pub fn find_by_id(&self, id: &str) -> Option<&FragmentNode> {
+        self.arena
+            .iter()
+            .find(|frag| frag.id_attr.as_deref() == Some(id))
+    }
+
+    /// Finds the first fragment matching the specified tag name.
+    pub fn find_by_tag(&self, tag: &str) -> Option<&FragmentNode> {
+        self.arena
+            .iter()
+            .find(|frag| frag.tag_name.as_deref() == Some(tag))
+    }
+
     /// Generates a human-readable visual string representation of the fragment tree.
     pub fn to_debug_string(&self, id: FragmentId, indent_level: usize) -> String {
         let node = match self.get(id) {
@@ -154,6 +172,8 @@ impl FragmentTree {
             FragmentKind::Line => "Line",
             FragmentKind::Text => "Text",
             FragmentKind::Anonymous => "Anon",
+            FragmentKind::Flex => "Flex",
+            FragmentKind::Grid => "Grid",
         };
 
         let mut out = format!(

@@ -448,6 +448,7 @@ impl TreeBuilder {
             },
 
             InsertionMode::InTableBody => match token {
+                Token::Character(c) if c.is_ascii_whitespace() => {}
                 Token::StartTag(ref tag) if tag.name == "tr" => {
                     self.insert_element(tag, Namespace::Html);
                     self.mode = InsertionMode::InRow;
@@ -465,6 +466,7 @@ impl TreeBuilder {
             },
 
             InsertionMode::InRow => match token {
+                Token::Character(c) if c.is_ascii_whitespace() => {}
                 Token::StartTag(ref tag) if tag.name == "td" || tag.name == "th" => {
                     self.insert_element(tag, Namespace::Html);
                     self.mode = InsertionMode::InCell;

@@ -1,6 +1,10 @@
 //! Computed style representation containing fully resolved CSS properties.
 
-use crate::values::{BoxSizing, Color, Display, Length, Overflow, Position, RectLengths};
+use crate::values::{
+    AlignContent, AlignItems, AlignSelf, BoxSizing, Clear, Color, Display, FlexDirection, FlexWrap,
+    Float, GridAutoFlow, GridPlacement, GridTrack, JustifyContent, Length, Overflow, Position,
+    RectLengths,
+};
 use std::collections::HashMap;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -28,6 +32,33 @@ pub struct ComputedStyle {
     pub opacity: f32,
     pub z_index: Option<i32>,
     pub custom_properties: HashMap<String, String>,
+
+    // Flexbox
+    pub flex_direction: FlexDirection,
+    pub flex_wrap: FlexWrap,
+    pub justify_content: JustifyContent,
+    pub align_items: AlignItems,
+    pub align_self: AlignSelf,
+    pub align_content: AlignContent,
+    pub flex_grow: f32,
+    pub flex_shrink: f32,
+    pub flex_basis: Length,
+    pub row_gap: Length,
+    pub column_gap: Length,
+    pub order: i32,
+
+    // Grid
+    pub grid_template_columns: Vec<GridTrack>,
+    pub grid_template_rows: Vec<GridTrack>,
+    pub grid_auto_flow: GridAutoFlow,
+    pub grid_column_start: GridPlacement,
+    pub grid_column_end: GridPlacement,
+    pub grid_row_start: GridPlacement,
+    pub grid_row_end: GridPlacement,
+
+    // Float & Clear
+    pub float: Float,
+    pub clear: Clear,
 }
 
 impl Default for ComputedStyle {
@@ -56,6 +87,33 @@ impl Default for ComputedStyle {
             opacity: 1.0,
             z_index: None,
             custom_properties: HashMap::new(),
+
+            // Flexbox defaults
+            flex_direction: FlexDirection::Row,
+            flex_wrap: FlexWrap::NoWrap,
+            justify_content: JustifyContent::FlexStart,
+            align_items: AlignItems::Stretch,
+            align_self: AlignSelf::Auto,
+            align_content: AlignContent::Stretch,
+            flex_grow: 0.0,
+            flex_shrink: 1.0,
+            flex_basis: Length::Auto,
+            row_gap: Length::Px(0.0),
+            column_gap: Length::Px(0.0),
+            order: 0,
+
+            // Grid defaults
+            grid_template_columns: Vec::new(),
+            grid_template_rows: Vec::new(),
+            grid_auto_flow: GridAutoFlow::Row,
+            grid_column_start: GridPlacement::Auto,
+            grid_column_end: GridPlacement::Auto,
+            grid_row_start: GridPlacement::Auto,
+            grid_row_end: GridPlacement::Auto,
+
+            // Float & Clear defaults
+            float: Float::None,
+            clear: Clear::None,
         }
     }
 }
@@ -73,7 +131,7 @@ impl ComputedStyle {
                 style.margin = RectLengths::uniform(Length::Px(8.0));
             }
             "div" | "p" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "ul" | "ol" | "li"
-            | "section" | "article" | "nav" | "header" | "footer" | "main" | "table" => {
+            | "section" | "article" | "nav" | "header" | "footer" | "main" => {
                 style.display = Display::Block;
                 if tag == "h1" {
                     style.font_size = 32.0;
@@ -91,6 +149,16 @@ impl ComputedStyle {
                         right: Length::Px(0.0),
                     };
                 }
+            }
+            "table" => {
+                style.display = Display::Table;
+            }
+            "tr" => {
+                style.display = Display::TableRow;
+            }
+            "td" | "th" => {
+                style.display = Display::TableCell;
+                style.padding = RectLengths::uniform(Length::Px(1.0));
             }
             "head" | "script" | "style" | "title" | "meta" | "link" => {
                 style.display = Display::None;

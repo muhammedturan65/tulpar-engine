@@ -2,7 +2,10 @@
 
 use crate::box_model::Dimensions;
 use crate::context::ContainingBlock;
+use crate::flex::FlexFormattingContext;
 use crate::fragment::{FragmentId, FragmentKind, FragmentTree};
+use crate::grid::GridFormattingContext;
+use crate::table::TableFormattingContext;
 use crate::text::FontMetrics;
 use std::collections::HashMap;
 use tulpar_core::{NodeId, Point, Rect, Size};
@@ -47,13 +50,26 @@ impl LayoutEngine {
     }
 
     /// Lays out a single DOM element and its sub-tree.
-    fn layout_element(
+    pub(crate) fn layout_element(
         node_id: NodeId,
         tree: &DocumentTree,
         styles: &HashMap<NodeId, ComputedStyle>,
         cb: &ContainingBlock,
         fragment_tree: &mut FragmentTree,
         origin: Point<f32>,
+    ) -> Option<FragmentId> {
+        Self::layout_element_with_cb(node_id, tree, styles, cb, fragment_tree, origin, None)
+    }
+
+    /// Lays out a single DOM element with optional explicit target sizes (e.g. from flex or grid tracks).
+    pub(crate) fn layout_element_with_cb(
+        node_id: NodeId,
+        tree: &DocumentTree,
+        styles: &HashMap<NodeId, ComputedStyle>,
+        cb: &ContainingBlock,
+        fragment_tree: &mut FragmentTree,
+        origin: Point<f32>,
+        explicit_size: Option<Size<f32>>,
     ) -> Option<FragmentId> {
         let node = tree.get(node_id)?;
         let elem = node.data.as_element()?;
@@ -76,36 +92,51 @@ impl LayoutEngine {
         let margin = cb.resolve_edges(&style.margin, font_size, root_font_size);
 
         // Determine content width
-        let mut content_width = match style.width {
-            Length::Px(px) => {
-                if style.box_sizing == BoxSizing::BorderBox {
-                    (px - padding.horizontal_sum() - border.horizontal_sum()).max(0.0)
-                } else {
-                    px.max(0.0)
+        let mut content_width = if let Some(sz) = explicit_size {
+            sz.width
+        } else {
+            match style.width {
+                Length::Px(px) => {
+                    if style.box_sizing == BoxSizing::BorderBox {
+                        (px - padding.horizontal_sum() - border.horizontal_sum()).max(0.0)
+                    } else {
+                        px.max(0.0)
+                    }
                 }
-            }
-            Length::Percent(p) => {
-                let total_w = cb.available_width * (p / 100.0);
-                if style.box_sizing == BoxSizing::BorderBox {
-                    (total_w - padding.horizontal_sum() - border.horizontal_sum()).max(0.0)
-                } else {
-                    total_w.max(0.0)
+                Length::Percent(p) => {
+                    let total_w = cb.available_width * (p / 100.0);
+                    if style.box_sizing == BoxSizing::BorderBox {
+                        (total_w - padding.horizontal_sum() - border.horizontal_sum()).max(0.0)
+                    } else {
+                        total_w.max(0.0)
+                    }
                 }
-            }
-            Length::Em(em) => em * font_size,
-            Length::Rem(rem) => rem * root_font_size,
-            Length::Auto => {
-                if style.display == Display::Block {
-                    // Fill available space minus horizontal margins, paddings, borders
-                    (cb.available_width
-                        - margin.horizontal_sum()
-                        - padding.horizontal_sum()
-                        - border.horizontal_sum())
-                    .max(0.0)
-                } else {
-                    // Inline shrink-to-fit initially
-                    0.0
+                Length::CalcMixed { percent, px } => {
+                    let total_w = cb.available_width * (percent / 100.0) + px;
+                    if style.box_sizing == BoxSizing::BorderBox {
+                        (total_w - padding.horizontal_sum() - border.horizontal_sum()).max(0.0)
+                    } else {
+                        total_w.max(0.0)
+                    }
                 }
+                Length::Em(em) => em * font_size,
+                Length::Rem(rem) => rem * root_font_size,
+                Length::Auto => {
+                    if matches!(
+                        style.display,
+                        Display::Block | Display::Flex | Display::Grid | Display::Table
+                    ) {
+                        (cb.available_width
+                            - margin.horizontal_sum()
+                            - padding.horizontal_sum()
+                            - border.horizontal_sum())
+                        .max(0.0)
+                    } else {
+                        // Inline shrink-to-fit initially
+                        0.0
+                    }
+                }
+                Length::MinContent | Length::MaxContent | Length::FitContent => 0.0,
             }
         };
 
@@ -121,44 +152,40 @@ impl LayoutEngine {
         let content_x = origin.x + margin.left + border.left + padding.left;
         let content_y = origin.y + margin.top + border.top + padding.top;
 
-        // Determine if this element's children are block or inline
-        let children = tree.children(node_id);
-        let has_block_child = children.iter().any(|&cid| {
-            if let Some(cnode) = tree.get(cid) {
-                if let Some(celem) = cnode.data.as_element() {
-                    let cstyle = styles
-                        .get(&cid)
-                        .cloned()
-                        .unwrap_or_else(|| ComputedStyle::default_for_tag(&celem.tag_name));
-                    return cstyle.display == Display::Block;
-                }
+        // If parent or explicit size has definite height, propagate it
+        let parent_definite_height = if let Some(sz) = explicit_size {
+            if sz.height > 0.0 {
+                Some(sz.height)
+            } else {
+                None
             }
-            false
-        });
-
-        let mut child_fragments = Vec::new();
-        let mut cursor_y = 0.0;
-        let mut max_inline_width: f32 = 0.0;
-        let mut prev_margin_bottom: f32 = 0.0;
-
-        // If parent has definite height (Px or resolved Percent), propagate it to inner containing block
-        let parent_definite_height = match style.height {
-            Length::Px(px) => {
-                if style.box_sizing == BoxSizing::BorderBox {
-                    Some((px - padding.vertical_sum() - border.vertical_sum()).max(0.0))
-                } else {
-                    Some(px.max(0.0))
+        } else {
+            match style.height {
+                Length::Px(px) => {
+                    if style.box_sizing == BoxSizing::BorderBox {
+                        Some((px - padding.vertical_sum() - border.vertical_sum()).max(0.0))
+                    } else {
+                        Some(px.max(0.0))
+                    }
                 }
+                Length::Percent(p) => cb.available_height.map(|h| {
+                    let total_h = h * (p / 100.0);
+                    if style.box_sizing == BoxSizing::BorderBox {
+                        (total_h - padding.vertical_sum() - border.vertical_sum()).max(0.0)
+                    } else {
+                        total_h.max(0.0)
+                    }
+                }),
+                Length::CalcMixed { percent, px } => cb.available_height.map(|h| {
+                    let total_h = h * (percent / 100.0) + px;
+                    if style.box_sizing == BoxSizing::BorderBox {
+                        (total_h - padding.vertical_sum() - border.vertical_sum()).max(0.0)
+                    } else {
+                        total_h.max(0.0)
+                    }
+                }),
+                _ => None,
             }
-            Length::Percent(p) => cb.available_height.map(|h| {
-                let total_h = h * (p / 100.0);
-                if style.box_sizing == BoxSizing::BorderBox {
-                    (total_h - padding.vertical_sum() - border.vertical_sum()).max(0.0)
-                } else {
-                    total_h.max(0.0)
-                }
-            }),
-            _ => None,
         };
 
         let inner_cb = ContainingBlock {
@@ -170,145 +197,131 @@ impl LayoutEngine {
             available_height: parent_definite_height,
         };
 
-        if has_block_child {
-            // Block Formatting Context (BFC)
-            for child_id in children {
-                let child_node = match tree.get(child_id) {
-                    Some(n) => n,
-                    None => continue,
-                };
+        let mut child_fragments = Vec::new();
+        let mut cursor_y = 0.0;
+        let mut max_inline_width: f32 = 0.0;
+        let mut modern_layout_size: Option<Size<f32>> = None;
 
-                if let Some(child_elem) = child_node.data.as_element() {
-                    let child_style = styles
-                        .get(&child_id)
-                        .cloned()
-                        .unwrap_or_else(|| ComputedStyle::default_for_tag(&child_elem.tag_name));
-
-                    if child_style.display == Display::None {
-                        continue;
-                    }
-
-                    // Handle positioning
-                    let is_out_of_flow =
-                        matches!(child_style.position, Position::Absolute | Position::Fixed);
-
-                    let child_margin_top = inner_cb
-                        .resolve_vertical(&child_style.margin.top, font_size, root_font_size)
-                        .unwrap_or(0.0);
-                    let child_margin_bottom = inner_cb
-                        .resolve_vertical(&child_style.margin.bottom, font_size, root_font_size)
-                        .unwrap_or(0.0);
-
-                    // Vertical margin collapse between adjacent in-flow sibling blocks
-                    let collapsed_margin = if is_out_of_flow {
-                        0.0
-                    } else {
-                        prev_margin_bottom.max(child_margin_top)
-                    };
-
-                    let child_origin = if is_out_of_flow {
-                        // Positioned relative to containing block
-                        let left = inner_cb.resolve_horizontal(
-                            &child_style.left,
-                            font_size,
-                            root_font_size,
-                        );
-                        let top = inner_cb
-                            .resolve_vertical(&child_style.top, font_size, root_font_size)
-                            .unwrap_or(0.0);
-                        Point::new(content_x + left, content_y + top)
-                    } else {
-                        Point::new(
-                            content_x,
-                            content_y + cursor_y + (collapsed_margin - child_margin_top),
-                        )
-                    };
-
-                    if let Some(child_frag_id) = Self::layout_element(
-                        child_id,
-                        tree,
-                        styles,
-                        &inner_cb,
-                        fragment_tree,
-                        child_origin,
-                    ) {
-                        child_fragments.push(child_frag_id);
-
-                        if !is_out_of_flow {
-                            if let Some(cfr) = fragment_tree.get(child_frag_id) {
-                                cursor_y += collapsed_margin + cfr.bounds.size.height;
-                                prev_margin_bottom = child_margin_bottom;
-                            }
-                        }
-                    }
-                }
-            }
+        if style.display == Display::Flex {
+            // Flex Formatting Context (FFC)
+            let (frags, sz) = FlexFormattingContext::layout_flex_container(
+                node_id,
+                tree,
+                styles,
+                &style,
+                &inner_cb,
+                fragment_tree,
+                Point::new(content_x, content_y),
+                content_width,
+                parent_definite_height,
+            );
+            child_fragments = frags;
+            modern_layout_size = Some(sz);
+        } else if style.display == Display::Grid {
+            // Grid Formatting Context (GFC)
+            let (frags, sz) = GridFormattingContext::layout_grid_container(
+                node_id,
+                tree,
+                styles,
+                &style,
+                &inner_cb,
+                fragment_tree,
+                Point::new(content_x, content_y),
+                content_width,
+                parent_definite_height,
+            );
+            child_fragments = frags;
+            modern_layout_size = Some(sz);
+        } else if style.display == Display::Table {
+            // Table Formatting Context (TFC)
+            let (frags, sz) = TableFormattingContext::layout_table_container(
+                node_id,
+                tree,
+                styles,
+                &style,
+                &inner_cb,
+                fragment_tree,
+                Point::new(content_x, content_y),
+                content_width,
+                parent_definite_height,
+            );
+            child_fragments = frags;
+            modern_layout_size = Some(sz);
         } else {
-            // Inline Formatting Context (IFC)
-            let metrics = FontMetrics::from_font_size(font_size);
-            let mut line_x = 0.0;
-            let mut line_height = metrics.line_height;
-
-            for child_id in children {
-                let child_node = match tree.get(child_id) {
-                    Some(n) => n,
-                    None => continue,
-                };
-
-                match &child_node.data {
-                    NodeData::Text(txt) => {
-                        let available_for_line = if content_width > 0.0 {
-                            content_width - line_x
-                        } else {
-                            0.0
-                        };
-                        let lines = metrics.break_lines(txt, available_for_line.max(content_width));
-                        for (idx, line) in lines.iter().enumerate() {
-                            if idx > 0
-                                || (line_x + line.width > content_width
-                                    && content_width > 0.0
-                                    && line_x > 0.0)
-                            {
-                                // Flush current line
-                                cursor_y += line_height;
-                                line_x = 0.0;
-                            }
-
-                            let text_frag_id = fragment_tree.alloc(
-                                Some(child_id),
-                                FragmentKind::Text,
-                                Rect::new(
-                                    Point::new(content_x + line_x, content_y + cursor_y),
-                                    Size::new(line.width, line.height),
-                                ),
-                                Rect::new(
-                                    Point::new(content_x + line_x, content_y + cursor_y),
-                                    Size::new(line.width, line.height),
-                                ),
-                                Some(line.text.clone()),
-                                None,
-                                None,
-                                Some(style.clone()),
-                            );
-                            child_fragments.push(text_frag_id);
-
-                            line_x += line.width;
-                            max_inline_width = max_inline_width.max(line_x);
-                            line_height = line_height.max(line.height);
-                        }
-                    }
-                    NodeData::Element(celem) => {
+            // Determine if this element's children are block or inline
+            let children = tree.children(node_id);
+            let has_block_child = children.iter().any(|&cid| {
+                if let Some(cnode) = tree.get(cid) {
+                    if let Some(celem) = cnode.data.as_element() {
                         let cstyle = styles
-                            .get(&child_id)
+                            .get(&cid)
                             .cloned()
                             .unwrap_or_else(|| ComputedStyle::default_for_tag(&celem.tag_name));
+                        return matches!(
+                            cstyle.display,
+                            Display::Block | Display::Flex | Display::Grid | Display::Table
+                        );
+                    }
+                }
+                false
+            });
 
-                        if cstyle.display == Display::None {
+            let mut prev_margin_bottom: f32 = 0.0;
+
+            if has_block_child {
+                // Block Formatting Context (BFC)
+                for child_id in children {
+                    let child_node = match tree.get(child_id) {
+                        Some(n) => n,
+                        None => continue,
+                    };
+
+                    if let Some(child_elem) = child_node.data.as_element() {
+                        let child_style = styles.get(&child_id).cloned().unwrap_or_else(|| {
+                            ComputedStyle::default_for_tag(&child_elem.tag_name)
+                        });
+
+                        if child_style.display == Display::None {
                             continue;
                         }
 
-                        let child_origin = Point::new(content_x + line_x, content_y + cursor_y);
-                        if let Some(c_frag) = Self::layout_element(
+                        // Handle positioning
+                        let is_out_of_flow =
+                            matches!(child_style.position, Position::Absolute | Position::Fixed);
+
+                        let child_margin_top = inner_cb
+                            .resolve_vertical(&child_style.margin.top, font_size, root_font_size)
+                            .unwrap_or(0.0);
+                        let child_margin_bottom = inner_cb
+                            .resolve_vertical(&child_style.margin.bottom, font_size, root_font_size)
+                            .unwrap_or(0.0);
+
+                        // Vertical margin collapse between adjacent in-flow sibling blocks
+                        let collapsed_margin = if is_out_of_flow {
+                            0.0
+                        } else {
+                            prev_margin_bottom.max(child_margin_top)
+                        };
+
+                        let child_origin = if is_out_of_flow {
+                            // Positioned relative to containing block
+                            let left = inner_cb.resolve_horizontal(
+                                &child_style.left,
+                                font_size,
+                                root_font_size,
+                            );
+                            let top = inner_cb
+                                .resolve_vertical(&child_style.top, font_size, root_font_size)
+                                .unwrap_or(0.0);
+                            Point::new(content_x + left, content_y + top)
+                        } else {
+                            Point::new(
+                                content_x,
+                                content_y + cursor_y + (collapsed_margin - child_margin_top),
+                            )
+                        };
+
+                        if let Some(child_frag_id) = Self::layout_element(
                             child_id,
                             tree,
                             styles,
@@ -316,21 +329,106 @@ impl LayoutEngine {
                             fragment_tree,
                             child_origin,
                         ) {
-                            child_fragments.push(c_frag);
-                            if let Some(cf) = fragment_tree.get(c_frag) {
-                                line_x += cf.bounds.size.width;
-                                max_inline_width = max_inline_width.max(line_x);
-                                line_height = line_height.max(cf.bounds.size.height);
+                            child_fragments.push(child_frag_id);
+
+                            if !is_out_of_flow {
+                                if let Some(cfr) = fragment_tree.get(child_frag_id) {
+                                    cursor_y += collapsed_margin + cfr.bounds.size.height;
+                                    prev_margin_bottom = child_margin_bottom;
+                                }
                             }
                         }
                     }
-                    _ => {}
+                }
+            } else {
+                // Inline Formatting Context (IFC)
+                let metrics = FontMetrics::from_font_size(font_size);
+                let mut line_x = 0.0;
+                let mut line_height = metrics.line_height;
+
+                for child_id in children {
+                    let child_node = match tree.get(child_id) {
+                        Some(n) => n,
+                        None => continue,
+                    };
+
+                    match &child_node.data {
+                        NodeData::Text(txt) => {
+                            let available_for_line = if content_width > 0.0 {
+                                (content_width - line_x).max(0.0)
+                            } else {
+                                f32::INFINITY
+                            };
+
+                            let lines = metrics.break_lines(txt, available_for_line);
+                            for (line_idx, text_line) in lines.into_iter().enumerate() {
+                                if line_idx > 0 {
+                                    cursor_y += line_height;
+                                    line_x = 0.0;
+                                }
+
+                                let text_frag_id = fragment_tree.alloc(
+                                    Some(child_id),
+                                    FragmentKind::Text,
+                                    Rect::new(
+                                        Point::new(content_x + line_x, content_y + cursor_y),
+                                        Size::new(text_line.width, metrics.line_height),
+                                    ),
+                                    Rect::new(
+                                        Point::new(content_x + line_x, content_y + cursor_y),
+                                        Size::new(text_line.width, metrics.line_height),
+                                    ),
+                                    Some(text_line.text),
+                                    None,
+                                    None,
+                                    Some(style.clone()),
+                                );
+                                child_fragments.push(text_frag_id);
+
+                                line_x += text_line.width;
+                                max_inline_width = max_inline_width.max(line_x);
+                            }
+                        }
+                        NodeData::Element(celem) => {
+                            let child_style = styles
+                                .get(&child_id)
+                                .cloned()
+                                .unwrap_or_else(|| ComputedStyle::default_for_tag(&celem.tag_name));
+
+                            if child_style.display == Display::None {
+                                continue;
+                            }
+
+                            if let Some(child_frag_id) = Self::layout_element(
+                                child_id,
+                                tree,
+                                styles,
+                                &inner_cb,
+                                fragment_tree,
+                                Point::new(content_x + line_x, content_y + cursor_y),
+                            ) {
+                                child_fragments.push(child_frag_id);
+                                if let Some(cfr) = fragment_tree.get(child_frag_id) {
+                                    line_x += cfr.bounds.size.width;
+                                    line_height = line_height.max(cfr.bounds.size.height);
+                                    max_inline_width = max_inline_width.max(line_x);
+                                }
+                            }
+                        }
+                        _ => {}
+                    }
+                }
+
+                if line_x > 0.0 || !child_fragments.is_empty() {
+                    cursor_y += line_height;
                 }
             }
+        }
 
-            if line_x > 0.0 || !child_fragments.is_empty() {
-                cursor_y += line_height;
-            }
+        // Apply modern layout computed size if present
+        if let Some(sz) = modern_layout_size {
+            content_width = sz.width;
+            cursor_y = sz.height;
         }
 
         // If auto-width and inline, shrink to fit content
@@ -356,9 +454,18 @@ impl LayoutEngine {
                     total_h.max(0.0)
                 }
             }
+            Length::CalcMixed { percent, px } => {
+                let parent_h = cb.available_height.unwrap_or(0.0);
+                let total_h = parent_h * (percent / 100.0) + px;
+                if style.box_sizing == BoxSizing::BorderBox {
+                    (total_h - padding.vertical_sum() - border.vertical_sum()).max(0.0)
+                } else {
+                    total_h.max(0.0)
+                }
+            }
             Length::Em(em) => em * font_size,
             Length::Rem(rem) => rem * root_font_size,
-            Length::Auto => cursor_y,
+            Length::Auto | Length::MinContent | Length::MaxContent | Length::FitContent => cursor_y,
         };
 
         // Clamp height
@@ -379,8 +486,8 @@ impl LayoutEngine {
 
         let mut border_box = dims.border_box();
 
-        // Relative positioning: offset bounds without moving normal flow
-        if style.position == Position::Relative {
+        // Relative or Sticky positioning: offset bounds without moving normal flow
+        if style.position == Position::Relative || style.position == Position::Sticky {
             let left_offset = cb.resolve_horizontal(&style.left, font_size, root_font_size);
             let top_offset = cb
                 .resolve_vertical(&style.top, font_size, root_font_size)
@@ -392,7 +499,11 @@ impl LayoutEngine {
         }
 
         let kind = match style.display {
-            Display::Block => FragmentKind::Block,
+            Display::Flex => FragmentKind::Flex,
+            Display::Grid => FragmentKind::Grid,
+            Display::Block | Display::Table | Display::TableRow | Display::TableCell => {
+                FragmentKind::Block
+            }
             Display::Inline => FragmentKind::Inline,
             _ => FragmentKind::Block,
         };

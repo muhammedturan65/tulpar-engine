@@ -1,7 +1,11 @@
 //! CSS Cascade and property application according to CSS Cascading and Inheritance Level 4.
 
 use crate::computed::ComputedStyle;
-use crate::values::{BoxSizing, Color, Display, Length, Overflow, Position, RectLengths};
+use crate::values::{
+    AlignContent, AlignItems, AlignSelf, BoxSizing, Clear, Color, Display, FlexDirection, FlexWrap,
+    Float, GridAutoFlow, GridPlacement, GridTrack, JustifyContent, Length, Overflow, Position,
+    RectLengths,
+};
 use std::collections::HashMap;
 use tulpar_core::NodeId;
 use tulpar_css::{OriginKind, Rule, Specificity, StyleSheet};
@@ -298,6 +302,9 @@ fn apply_property(
             "inline-block" => style.display = Display::InlineBlock,
             "flex" => style.display = Display::Flex,
             "grid" => style.display = Display::Grid,
+            "table" => style.display = Display::Table,
+            "table-row" => style.display = Display::TableRow,
+            "table-cell" => style.display = Display::TableCell,
             _ => {}
         },
         "position" => match val.trim().to_ascii_lowercase().as_str() {
@@ -460,6 +467,189 @@ fn apply_property(
         "z-index" => {
             style.z_index = val.trim().parse::<i32>().ok();
         }
+        "flex-direction" => match val.trim().to_ascii_lowercase().as_str() {
+            "row" => style.flex_direction = FlexDirection::Row,
+            "row-reverse" => style.flex_direction = FlexDirection::RowReverse,
+            "column" => style.flex_direction = FlexDirection::Column,
+            "column-reverse" => style.flex_direction = FlexDirection::ColumnReverse,
+            _ => {}
+        },
+        "flex-wrap" => match val.trim().to_ascii_lowercase().as_str() {
+            "nowrap" => style.flex_wrap = FlexWrap::NoWrap,
+            "wrap" => style.flex_wrap = FlexWrap::Wrap,
+            "wrap-reverse" => style.flex_wrap = FlexWrap::WrapReverse,
+            _ => {}
+        },
+        "justify-content" => match val.trim().to_ascii_lowercase().as_str() {
+            "flex-start" | "start" => style.justify_content = JustifyContent::FlexStart,
+            "flex-end" | "end" => style.justify_content = JustifyContent::FlexEnd,
+            "center" => style.justify_content = JustifyContent::Center,
+            "space-between" => style.justify_content = JustifyContent::SpaceBetween,
+            "space-around" => style.justify_content = JustifyContent::SpaceAround,
+            "space-evenly" => style.justify_content = JustifyContent::SpaceEvenly,
+            _ => {}
+        },
+        "align-items" => match val.trim().to_ascii_lowercase().as_str() {
+            "stretch" => style.align_items = AlignItems::Stretch,
+            "flex-start" | "start" => style.align_items = AlignItems::FlexStart,
+            "flex-end" | "end" => style.align_items = AlignItems::FlexEnd,
+            "center" => style.align_items = AlignItems::Center,
+            "baseline" => style.align_items = AlignItems::Baseline,
+            _ => {}
+        },
+        "align-self" => match val.trim().to_ascii_lowercase().as_str() {
+            "auto" => style.align_self = AlignSelf::Auto,
+            "stretch" => style.align_self = AlignSelf::Stretch,
+            "flex-start" | "start" => style.align_self = AlignSelf::FlexStart,
+            "flex-end" | "end" => style.align_self = AlignSelf::FlexEnd,
+            "center" => style.align_self = AlignSelf::Center,
+            "baseline" => style.align_self = AlignSelf::Baseline,
+            _ => {}
+        },
+        "align-content" => match val.trim().to_ascii_lowercase().as_str() {
+            "stretch" => style.align_content = AlignContent::Stretch,
+            "flex-start" | "start" => style.align_content = AlignContent::FlexStart,
+            "flex-end" | "end" => style.align_content = AlignContent::FlexEnd,
+            "center" => style.align_content = AlignContent::Center,
+            "space-between" => style.align_content = AlignContent::SpaceBetween,
+            "space-around" => style.align_content = AlignContent::SpaceAround,
+            _ => {}
+        },
+        "flex-grow" => {
+            if let Ok(v) = val.trim().parse::<f32>() {
+                if v >= 0.0 {
+                    style.flex_grow = v;
+                }
+            }
+        }
+        "flex-shrink" => {
+            if let Ok(v) = val.trim().parse::<f32>() {
+                if v >= 0.0 {
+                    style.flex_shrink = v;
+                }
+            }
+        }
+        "flex-basis" => {
+            if let Some(l) = Length::parse(val) {
+                style.flex_basis = l;
+            }
+        }
+        "flex" => {
+            let tokens: Vec<&str> = val.split_whitespace().collect();
+            if tokens.len() == 1 {
+                if let Ok(g) = tokens[0].parse::<f32>() {
+                    style.flex_grow = g;
+                    style.flex_shrink = 1.0;
+                    style.flex_basis = Length::Px(0.0);
+                } else if let Some(b) = Length::parse(tokens[0]) {
+                    style.flex_basis = b;
+                }
+            } else if tokens.len() == 2 {
+                if let Ok(g) = tokens[0].parse::<f32>() {
+                    style.flex_grow = g;
+                }
+                if let Ok(s) = tokens[1].parse::<f32>() {
+                    style.flex_shrink = s;
+                } else if let Some(b) = Length::parse(tokens[1]) {
+                    style.flex_basis = b;
+                }
+            } else if tokens.len() >= 3 {
+                if let Ok(g) = tokens[0].parse::<f32>() {
+                    style.flex_grow = g;
+                }
+                if let Ok(s) = tokens[1].parse::<f32>() {
+                    style.flex_shrink = s;
+                }
+                if let Some(b) = Length::parse(tokens[2]) {
+                    style.flex_basis = b;
+                }
+            }
+        }
+        "gap" | "grid-gap" => {
+            let tokens: Vec<&str> = val.split_whitespace().collect();
+            if tokens.len() == 1 {
+                if let Some(l) = Length::parse(tokens[0]) {
+                    style.row_gap = l;
+                    style.column_gap = l;
+                }
+            } else if tokens.len() >= 2 {
+                if let Some(r) = Length::parse(tokens[0]) {
+                    style.row_gap = r;
+                }
+                if let Some(c) = Length::parse(tokens[1]) {
+                    style.column_gap = c;
+                }
+            }
+        }
+        "row-gap" => {
+            if let Some(l) = Length::parse(val) {
+                style.row_gap = l;
+            }
+        }
+        "column-gap" => {
+            if let Some(l) = Length::parse(val) {
+                style.column_gap = l;
+            }
+        }
+        "order" => {
+            if let Ok(o) = val.trim().parse::<i32>() {
+                style.order = o;
+            }
+        }
+        "grid-template-columns" => {
+            style.grid_template_columns = GridTrack::parse_tracks(val);
+        }
+        "grid-template-rows" => {
+            style.grid_template_rows = GridTrack::parse_tracks(val);
+        }
+        "grid-auto-flow" => match val.trim().to_ascii_lowercase().as_str() {
+            "row" => style.grid_auto_flow = GridAutoFlow::Row,
+            "column" => style.grid_auto_flow = GridAutoFlow::Column,
+            "row dense" | "dense" => style.grid_auto_flow = GridAutoFlow::RowDense,
+            "column dense" => style.grid_auto_flow = GridAutoFlow::ColumnDense,
+            _ => {}
+        },
+        "grid-column-start" => {
+            style.grid_column_start = GridPlacement::parse(val);
+        }
+        "grid-column-end" => {
+            style.grid_column_end = GridPlacement::parse(val);
+        }
+        "grid-row-start" => {
+            style.grid_row_start = GridPlacement::parse(val);
+        }
+        "grid-row-end" => {
+            style.grid_row_end = GridPlacement::parse(val);
+        }
+        "grid-column" => {
+            if let Some((s, e)) = val.split_once('/') {
+                style.grid_column_start = GridPlacement::parse(s);
+                style.grid_column_end = GridPlacement::parse(e);
+            } else {
+                style.grid_column_start = GridPlacement::parse(val);
+            }
+        }
+        "grid-row" => {
+            if let Some((s, e)) = val.split_once('/') {
+                style.grid_row_start = GridPlacement::parse(s);
+                style.grid_row_end = GridPlacement::parse(e);
+            } else {
+                style.grid_row_start = GridPlacement::parse(val);
+            }
+        }
+        "float" => match val.trim().to_ascii_lowercase().as_str() {
+            "none" => style.float = Float::None,
+            "left" => style.float = Float::Left,
+            "right" => style.float = Float::Right,
+            _ => {}
+        },
+        "clear" => match val.trim().to_ascii_lowercase().as_str() {
+            "none" => style.clear = Clear::None,
+            "left" => style.clear = Clear::Left,
+            "right" => style.clear = Clear::Right,
+            "both" => style.clear = Clear::Both,
+            _ => {}
+        },
         _ => {}
     }
 }

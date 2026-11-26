@@ -1423,6 +1423,7 @@ dependencies = [
  "tulpar-core",
  "tulpar-css",
  "tulpar-dom",
+ "tulpar-html",
  "tulpar-style",
 ]
 

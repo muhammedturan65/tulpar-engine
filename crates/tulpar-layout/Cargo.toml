@@ -13,3 +13,4 @@ tulpar-style = { workspace = true }
 
 [dev-dependencies]
 tulpar-css = { workspace = true }
+tulpar-html = { workspace = true }

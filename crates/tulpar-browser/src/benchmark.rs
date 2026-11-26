@@ -37,6 +37,8 @@ impl BenchmarkSuite {
             Self::bench_html_parser(),
             Self::bench_css_parser_and_cascade(),
             Self::bench_layout_engine(),
+            Self::bench_flexbox_layout(),
+            Self::bench_grid_layout(),
             Self::bench_paint_rasterizer(),
             Self::bench_gpu_compositor(),
             Self::bench_hit_testing(),
@@ -161,6 +163,103 @@ impl BenchmarkSuite {
             iterations,
             times,
             format!("{} fragments allocated", fragments),
+        )
+    }
+
+    /// Benchmarks Flexbox multi-line layout algorithm with 20 items (200 iterations).
+    pub fn bench_flexbox_layout() -> BenchmarkResult {
+        let mut html = String::from("<html><body><div id=\"flex-container\">");
+        for i in 0..20 {
+            html.push_str(&format!("<div class=\"item\" id=\"i{}\"></div>", i));
+        }
+        html.push_str("</div></body></html>");
+
+        let tree = HtmlParser::parse(&html);
+        let css = r#"
+            body { margin: 0; }
+            #flex-container {
+                display: flex;
+                flex-wrap: wrap;
+                width: 400px;
+                gap: 10px;
+                justify-content: space-between;
+                align-items: center;
+            }
+            .item {
+                flex-grow: 1;
+                flex-basis: 80px;
+                height: 40px;
+            }
+        "#;
+        let sheet = CssParser::parse_stylesheet(css, OriginKind::Author);
+        let styles = StyleResolver::resolve_document(&tree, &[sheet]);
+        let viewport = Size::new(800.0, 600.0);
+
+        let iterations = 200;
+        let mut times = Vec::with_capacity(iterations);
+        let mut frags = 0;
+
+        for _ in 0..iterations {
+            let start = Instant::now();
+            let fragment_tree =
+                tulpar_layout::LayoutEngine::layout_document(&tree, &styles, viewport);
+            std::hint::black_box(&fragment_tree);
+            times.push(start.elapsed());
+            frags = fragment_tree.len();
+        }
+
+        Self::calculate_stats(
+            "Flexbox Multi-Line Layout Algorithm",
+            iterations,
+            times,
+            format!("{} flex fragments allocated", frags),
+        )
+    }
+
+    /// Benchmarks CSS Grid track resolution and item placement with 16 cells (200 iterations).
+    pub fn bench_grid_layout() -> BenchmarkResult {
+        let mut html = String::from("<html><body><div id=\"grid-container\">");
+        for i in 0..16 {
+            html.push_str(&format!("<div class=\"cell\" id=\"c{}\"></div>", i));
+        }
+        html.push_str("</div></body></html>");
+
+        let tree = HtmlParser::parse(&html);
+        let css = r#"
+            body { margin: 0; }
+            #grid-container {
+                display: grid;
+                grid-template-columns: 100px 1fr 2fr 1fr;
+                grid-template-rows: repeat(4, 50px);
+                gap: 8px;
+                width: 600px;
+            }
+            .cell {
+                height: 50px;
+            }
+        "#;
+        let sheet = CssParser::parse_stylesheet(css, OriginKind::Author);
+        let styles = StyleResolver::resolve_document(&tree, &[sheet]);
+        let viewport = Size::new(800.0, 600.0);
+
+        let iterations = 200;
+        let mut times = Vec::with_capacity(iterations);
+        let mut frags = 0;
+
+        for _ in 0..iterations {
+            let start = Instant::now();
+            let fragment_tree =
+                tulpar_layout::LayoutEngine::layout_document(&tree, &styles, viewport);
+            std::hint::black_box(&fragment_tree);
+            times.push(start.elapsed());
+            frags = fragment_tree.len();
+        }
+
+        Self::calculate_stats(
+            "CSS Grid Track & Auto-Placement Algorithm",
+            iterations,
+            times,
+            format!("{} grid fragments allocated", frags),
         )
     }
 
@@ -356,6 +455,23 @@ impl BenchmarkSuite {
             max_duration_us: max_us,
             throughput_ops_per_sec: throughput,
             memory_metric,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_benchmark_suite_runs() {
+        let results = BenchmarkSuite::run_all();
+        assert_eq!(results.len(), 10);
+        for res in results {
+            println!(
+                "BENCHMARK: {:<42} | {:>8.1} µs | {:>10.0} ops/s | {}",
+                res.name, res.avg_duration_us, res.throughput_ops_per_sec, res.memory_metric
+            );
         }
     }
 }
