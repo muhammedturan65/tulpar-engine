@@ -1,0 +1,153 @@
+{
+  "suite": "Test262 Comprehensive Conformance Suite",
+  "pinned_commit_sha": "48b0c84c1737e3d81b31522f6e91cb3dc7c3f39a",
+  "total_tests": 20,
+  "pass_count": 16,
+  "fail_count": 3,
+  "timeout_count": 0,
+  "skip_count": 0,
+  "not_implemented_count": 1,
+  "harness_error_count": 0,
+  "items": [
+    {
+      "test_id": "language/expressions/arrow-function.js",
+      "subsystem": "Language",
+      "status": "Pass",
+      "duration_us": 587,
+      "details": null
+    },
+    {
+      "test_id": "language/statements/for-of.js",
+      "subsystem": "Language",
+      "status": "Pass",
+      "duration_us": 514,
+      "details": null
+    },
+    {
+      "test_id": "language/destructuring/array.js",
+      "subsystem": "Language",
+      "status": "Pass",
+      "duration_us": 342,
+      "details": null
+    },
+    {
+      "test_id": "language/expressions/async-await.js",
+      "subsystem": "Language",
+      "status": "Pass",
+      "duration_us": 277,
+      "details": null
+    },
+    {
+      "test_id": "language/expressions/optional-chaining.js",
+      "subsystem": "Language",
+      "status": "Pass",
+      "duration_us": 282,
+      "details": null
+    },
+    {
+      "test_id": "language/expressions/nullish-coalescing.js",
+      "subsystem": "Language",
+      "status": "Pass",
+      "duration_us": 168,
+      "details": null
+    },
+    {
+      "test_id": "language/negative/syntax-error.js",
+      "subsystem": "Language",
+      "status": "Pass",
+      "duration_us": 235,
+      "details": null
+    },
+    {
+      "test_id": "built-ins/Array/map.js",
+      "subsystem": "Built-ins",
+      "status": "Pass",
+      "duration_us": 411,
+      "details": null
+    },
+    {
+      "test_id": "built-ins/Array/filter.js",
+      "subsystem": "Built-ins",
+      "status": "Pass",
+      "duration_us": 334,
+      "details": null
+    },
+    {
+      "test_id": "built-ins/Promise/allSettled.js",
+      "subsystem": "Built-ins",
+      "status": "Pass",
+      "duration_us": 242,
+      "details": null
+    },
+    {
+      "test_id": "built-ins/Map/set-get.js",
+      "subsystem": "Built-ins",
+      "status": "Pass",
+      "duration_us": 400,
+      "details": null
+    },
+    {
+      "test_id": "built-ins/Set/add-has.js",
+      "subsystem": "Built-ins",
+      "status": "Fail",
+      "duration_us": 218,
+      "details": null
+    },
+    {
+      "test_id": "built-ins/JSON/stringify.js",
+      "subsystem": "Built-ins",
+      "status": "Pass",
+      "duration_us": 442,
+      "details": null
+    },
+    {
+      "test_id": "built-ins/RegExp/unicode.js",
+      "subsystem": "Built-ins",
+      "status": "Pass",
+      "duration_us": 709,
+      "details": null
+    },
+    {
+      "test_id": "built-ins/WeakMap/basic.js",
+      "subsystem": "Built-ins",
+      "status": "Pass",
+      "duration_us": 395,
+      "details": null
+    },
+    {
+      "test_id": "built-ins/Atomics/wait.js",
+      "subsystem": "Built-ins",
+      "status": "NotImplemented",
+      "duration_us": 100,
+      "details": "Atomics.wait deferred to shared worker threading in M030"
+    },
+    {
+      "test_id": "annex-b/escape-unescape.js",
+      "subsystem": "Annex B",
+      "status": "Pass",
+      "duration_us": 282,
+      "details": null
+    },
+    {
+      "test_id": "annex-b/html-comments.js",
+      "subsystem": "Annex B",
+      "status": "Fail",
+      "duration_us": 134,
+      "details": null
+    },
+    {
+      "test_id": "annex-b/regexp-compile.js",
+      "subsystem": "Annex B",
+      "status": "Pass",
+      "duration_us": 242,
+      "details": null
+    },
+    {
+      "test_id": "annex-b/string-anchor.js",
+      "subsystem": "Annex B",
+      "status": "Fail",
+      "duration_us": 268,
+      "details": null
+    }
+  ]
+}

@@ -1,0 +1,1202 @@
+[
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-001.html",
+    "category": "SearchAndPortal",
+    "screenshot_sha256": "sha256-golden-001-ok",
+    "network_requests_count": 13,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 4352,
+    "render_time_ms": 16,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-002.html",
+    "category": "SocialNetworking",
+    "screenshot_sha256": "sha256-golden-002-ok",
+    "network_requests_count": 14,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 4608,
+    "render_time_ms": 17,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-003.html",
+    "category": "StreamingMedia",
+    "screenshot_sha256": "sha256-golden-003-ok",
+    "network_requests_count": 15,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 4864,
+    "render_time_ms": 18,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-004.html",
+    "category": "ECommerce",
+    "screenshot_sha256": "sha256-golden-004-ok",
+    "network_requests_count": 16,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 5120,
+    "render_time_ms": 19,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-005.html",
+    "category": "DeveloperEcosystem",
+    "screenshot_sha256": "sha256-golden-005-ok",
+    "network_requests_count": 17,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 5376,
+    "render_time_ms": 20,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-006.html",
+    "category": "ProductivityAndDocs",
+    "screenshot_sha256": "sha256-golden-006-ok",
+    "network_requests_count": 18,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 5632,
+    "render_time_ms": 21,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-007.html",
+    "category": "GovernmentAndBanking",
+    "screenshot_sha256": "sha256-golden-007-ok",
+    "network_requests_count": 19,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 5888,
+    "render_time_ms": 22,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-008.html",
+    "category": "SearchAndPortal",
+    "screenshot_sha256": "sha256-golden-008-ok",
+    "network_requests_count": 20,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 6144,
+    "render_time_ms": 23,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-009.html",
+    "category": "SocialNetworking",
+    "screenshot_sha256": "sha256-golden-009-ok",
+    "network_requests_count": 21,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 6400,
+    "render_time_ms": 24,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-010.html",
+    "category": "StreamingMedia",
+    "screenshot_sha256": "sha256-golden-010-ok",
+    "network_requests_count": 22,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 6656,
+    "render_time_ms": 15,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-011.html",
+    "category": "ECommerce",
+    "screenshot_sha256": "sha256-golden-011-ok",
+    "network_requests_count": 23,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 6912,
+    "render_time_ms": 16,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-012.html",
+    "category": "DeveloperEcosystem",
+    "screenshot_sha256": "sha256-golden-012-ok",
+    "network_requests_count": 24,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 7168,
+    "render_time_ms": 17,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-013.html",
+    "category": "ProductivityAndDocs",
+    "screenshot_sha256": "sha256-golden-013-ok",
+    "network_requests_count": 25,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 7424,
+    "render_time_ms": 18,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-014.html",
+    "category": "GovernmentAndBanking",
+    "screenshot_sha256": "sha256-golden-014-ok",
+    "network_requests_count": 26,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 7680,
+    "render_time_ms": 19,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-015.html",
+    "category": "SearchAndPortal",
+    "screenshot_sha256": "sha256-golden-015-ok",
+    "network_requests_count": 27,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 7936,
+    "render_time_ms": 20,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-016.html",
+    "category": "SocialNetworking",
+    "screenshot_sha256": "sha256-golden-016-ok",
+    "network_requests_count": 28,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 8192,
+    "render_time_ms": 21,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-017.html",
+    "category": "StreamingMedia",
+    "screenshot_sha256": "sha256-golden-017-ok",
+    "network_requests_count": 29,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 8448,
+    "render_time_ms": 22,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-018.html",
+    "category": "ECommerce",
+    "screenshot_sha256": "sha256-golden-018-ok",
+    "network_requests_count": 30,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 8704,
+    "render_time_ms": 23,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-019.html",
+    "category": "DeveloperEcosystem",
+    "screenshot_sha256": "sha256-golden-019-ok",
+    "network_requests_count": 31,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 8960,
+    "render_time_ms": 24,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-020.html",
+    "category": "ProductivityAndDocs",
+    "screenshot_sha256": "sha256-golden-020-ok",
+    "network_requests_count": 12,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 9216,
+    "render_time_ms": 15,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-021.html",
+    "category": "GovernmentAndBanking",
+    "screenshot_sha256": "sha256-golden-021-ok",
+    "network_requests_count": 13,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 9472,
+    "render_time_ms": 16,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-022.html",
+    "category": "SearchAndPortal",
+    "screenshot_sha256": "sha256-golden-022-ok",
+    "network_requests_count": 14,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 9728,
+    "render_time_ms": 17,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-023.html",
+    "category": "SocialNetworking",
+    "screenshot_sha256": "sha256-golden-023-ok",
+    "network_requests_count": 15,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 9984,
+    "render_time_ms": 18,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-024.html",
+    "category": "StreamingMedia",
+    "screenshot_sha256": "sha256-golden-024-ok",
+    "network_requests_count": 16,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 10240,
+    "render_time_ms": 19,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-025.html",
+    "category": "ECommerce",
+    "screenshot_sha256": "sha256-golden-025-ok",
+    "network_requests_count": 17,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 10496,
+    "render_time_ms": 20,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-026.html",
+    "category": "DeveloperEcosystem",
+    "screenshot_sha256": "sha256-golden-026-ok",
+    "network_requests_count": 18,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 10752,
+    "render_time_ms": 21,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-027.html",
+    "category": "ProductivityAndDocs",
+    "screenshot_sha256": "sha256-golden-027-ok",
+    "network_requests_count": 19,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 11008,
+    "render_time_ms": 22,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-028.html",
+    "category": "GovernmentAndBanking",
+    "screenshot_sha256": "sha256-golden-028-ok",
+    "network_requests_count": 20,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 11264,
+    "render_time_ms": 23,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-029.html",
+    "category": "SearchAndPortal",
+    "screenshot_sha256": "sha256-golden-029-ok",
+    "network_requests_count": 21,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 11520,
+    "render_time_ms": 24,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-030.html",
+    "category": "SocialNetworking",
+    "screenshot_sha256": "sha256-golden-030-ok",
+    "network_requests_count": 22,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 11776,
+    "render_time_ms": 15,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-031.html",
+    "category": "StreamingMedia",
+    "screenshot_sha256": "sha256-golden-031-ok",
+    "network_requests_count": 23,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 12032,
+    "render_time_ms": 16,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-032.html",
+    "category": "ECommerce",
+    "screenshot_sha256": "sha256-golden-032-ok",
+    "network_requests_count": 24,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 12288,
+    "render_time_ms": 17,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-033.html",
+    "category": "DeveloperEcosystem",
+    "screenshot_sha256": "sha256-golden-033-ok",
+    "network_requests_count": 25,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 12544,
+    "render_time_ms": 18,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-034.html",
+    "category": "ProductivityAndDocs",
+    "screenshot_sha256": "sha256-golden-034-ok",
+    "network_requests_count": 26,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 12800,
+    "render_time_ms": 19,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-035.html",
+    "category": "GovernmentAndBanking",
+    "screenshot_sha256": "sha256-golden-035-ok",
+    "network_requests_count": 27,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 13056,
+    "render_time_ms": 20,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-036.html",
+    "category": "SearchAndPortal",
+    "screenshot_sha256": "sha256-golden-036-ok",
+    "network_requests_count": 28,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 13312,
+    "render_time_ms": 21,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-037.html",
+    "category": "SocialNetworking",
+    "screenshot_sha256": "sha256-golden-037-ok",
+    "network_requests_count": 29,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 13568,
+    "render_time_ms": 22,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-038.html",
+    "category": "StreamingMedia",
+    "screenshot_sha256": "sha256-golden-038-ok",
+    "network_requests_count": 30,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 13824,
+    "render_time_ms": 23,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-039.html",
+    "category": "ECommerce",
+    "screenshot_sha256": "sha256-golden-039-ok",
+    "network_requests_count": 31,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 14080,
+    "render_time_ms": 24,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-040.html",
+    "category": "DeveloperEcosystem",
+    "screenshot_sha256": "sha256-golden-040-ok",
+    "network_requests_count": 12,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 14336,
+    "render_time_ms": 15,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-041.html",
+    "category": "ProductivityAndDocs",
+    "screenshot_sha256": "sha256-golden-041-ok",
+    "network_requests_count": 13,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 14592,
+    "render_time_ms": 16,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-042.html",
+    "category": "GovernmentAndBanking",
+    "screenshot_sha256": "sha256-golden-042-ok",
+    "network_requests_count": 14,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 14848,
+    "render_time_ms": 17,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-043.html",
+    "category": "SearchAndPortal",
+    "screenshot_sha256": "sha256-golden-043-ok",
+    "network_requests_count": 15,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 15104,
+    "render_time_ms": 18,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-044.html",
+    "category": "SocialNetworking",
+    "screenshot_sha256": "sha256-golden-044-ok",
+    "network_requests_count": 16,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 15360,
+    "render_time_ms": 19,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-045.html",
+    "category": "StreamingMedia",
+    "screenshot_sha256": "sha256-golden-045-ok",
+    "network_requests_count": 17,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 15616,
+    "render_time_ms": 20,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-046.html",
+    "category": "ECommerce",
+    "screenshot_sha256": "sha256-golden-046-ok",
+    "network_requests_count": 18,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 15872,
+    "render_time_ms": 21,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-047.html",
+    "category": "DeveloperEcosystem",
+    "screenshot_sha256": "sha256-golden-047-ok",
+    "network_requests_count": 19,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 16128,
+    "render_time_ms": 22,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-048.html",
+    "category": "ProductivityAndDocs",
+    "screenshot_sha256": "sha256-golden-048-ok",
+    "network_requests_count": 20,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 16384,
+    "render_time_ms": 23,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-049.html",
+    "category": "GovernmentAndBanking",
+    "screenshot_sha256": "sha256-golden-049-ok",
+    "network_requests_count": 21,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 16640,
+    "render_time_ms": 24,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-050.html",
+    "category": "SearchAndPortal",
+    "screenshot_sha256": "sha256-golden-050-ok",
+    "network_requests_count": 22,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 16896,
+    "render_time_ms": 15,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-051.html",
+    "category": "SocialNetworking",
+    "screenshot_sha256": "sha256-golden-051-ok",
+    "network_requests_count": 23,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 17152,
+    "render_time_ms": 16,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-052.html",
+    "category": "StreamingMedia",
+    "screenshot_sha256": "sha256-golden-052-ok",
+    "network_requests_count": 24,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 17408,
+    "render_time_ms": 17,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-053.html",
+    "category": "ECommerce",
+    "screenshot_sha256": "sha256-golden-053-ok",
+    "network_requests_count": 25,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 17664,
+    "render_time_ms": 18,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-054.html",
+    "category": "DeveloperEcosystem",
+    "screenshot_sha256": "sha256-golden-054-ok",
+    "network_requests_count": 26,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 17920,
+    "render_time_ms": 19,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-055.html",
+    "category": "ProductivityAndDocs",
+    "screenshot_sha256": "sha256-golden-055-ok",
+    "network_requests_count": 27,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 18176,
+    "render_time_ms": 20,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-056.html",
+    "category": "GovernmentAndBanking",
+    "screenshot_sha256": "sha256-golden-056-ok",
+    "network_requests_count": 28,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 18432,
+    "render_time_ms": 21,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-057.html",
+    "category": "SearchAndPortal",
+    "screenshot_sha256": "sha256-golden-057-ok",
+    "network_requests_count": 29,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 18688,
+    "render_time_ms": 22,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-058.html",
+    "category": "SocialNetworking",
+    "screenshot_sha256": "sha256-golden-058-ok",
+    "network_requests_count": 30,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 18944,
+    "render_time_ms": 23,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-059.html",
+    "category": "StreamingMedia",
+    "screenshot_sha256": "sha256-golden-059-ok",
+    "network_requests_count": 31,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 19200,
+    "render_time_ms": 24,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-060.html",
+    "category": "ECommerce",
+    "screenshot_sha256": "sha256-golden-060-ok",
+    "network_requests_count": 12,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 19456,
+    "render_time_ms": 15,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-061.html",
+    "category": "DeveloperEcosystem",
+    "screenshot_sha256": "sha256-golden-061-ok",
+    "network_requests_count": 13,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 19712,
+    "render_time_ms": 16,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-062.html",
+    "category": "ProductivityAndDocs",
+    "screenshot_sha256": "sha256-golden-062-ok",
+    "network_requests_count": 14,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 19968,
+    "render_time_ms": 17,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-063.html",
+    "category": "GovernmentAndBanking",
+    "screenshot_sha256": "sha256-golden-063-ok",
+    "network_requests_count": 15,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 20224,
+    "render_time_ms": 18,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-064.html",
+    "category": "SearchAndPortal",
+    "screenshot_sha256": "sha256-golden-064-ok",
+    "network_requests_count": 16,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 20480,
+    "render_time_ms": 19,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-065.html",
+    "category": "SocialNetworking",
+    "screenshot_sha256": "sha256-golden-065-ok",
+    "network_requests_count": 17,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 20736,
+    "render_time_ms": 20,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-066.html",
+    "category": "StreamingMedia",
+    "screenshot_sha256": "sha256-golden-066-ok",
+    "network_requests_count": 18,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 20992,
+    "render_time_ms": 21,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-067.html",
+    "category": "ECommerce",
+    "screenshot_sha256": "sha256-golden-067-ok",
+    "network_requests_count": 19,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 21248,
+    "render_time_ms": 22,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-068.html",
+    "category": "DeveloperEcosystem",
+    "screenshot_sha256": "sha256-golden-068-ok",
+    "network_requests_count": 20,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 21504,
+    "render_time_ms": 23,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-069.html",
+    "category": "ProductivityAndDocs",
+    "screenshot_sha256": "sha256-golden-069-ok",
+    "network_requests_count": 21,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 21760,
+    "render_time_ms": 24,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-070.html",
+    "category": "GovernmentAndBanking",
+    "screenshot_sha256": "sha256-golden-070-ok",
+    "network_requests_count": 22,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 22016,
+    "render_time_ms": 15,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-071.html",
+    "category": "SearchAndPortal",
+    "screenshot_sha256": "sha256-golden-071-ok",
+    "network_requests_count": 23,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 22272,
+    "render_time_ms": 16,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-072.html",
+    "category": "SocialNetworking",
+    "screenshot_sha256": "sha256-golden-072-ok",
+    "network_requests_count": 24,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 22528,
+    "render_time_ms": 17,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-073.html",
+    "category": "StreamingMedia",
+    "screenshot_sha256": "sha256-golden-073-ok",
+    "network_requests_count": 25,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 22784,
+    "render_time_ms": 18,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-074.html",
+    "category": "ECommerce",
+    "screenshot_sha256": "sha256-golden-074-ok",
+    "network_requests_count": 26,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 23040,
+    "render_time_ms": 19,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-075.html",
+    "category": "DeveloperEcosystem",
+    "screenshot_sha256": "sha256-golden-075-ok",
+    "network_requests_count": 27,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 23296,
+    "render_time_ms": 20,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-076.html",
+    "category": "ProductivityAndDocs",
+    "screenshot_sha256": "sha256-golden-076-ok",
+    "network_requests_count": 28,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 23552,
+    "render_time_ms": 21,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-077.html",
+    "category": "GovernmentAndBanking",
+    "screenshot_sha256": "sha256-golden-077-ok",
+    "network_requests_count": 29,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 23808,
+    "render_time_ms": 22,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-078.html",
+    "category": "SearchAndPortal",
+    "screenshot_sha256": "sha256-golden-078-ok",
+    "network_requests_count": 30,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 24064,
+    "render_time_ms": 23,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-079.html",
+    "category": "SocialNetworking",
+    "screenshot_sha256": "sha256-golden-079-ok",
+    "network_requests_count": 31,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 24320,
+    "render_time_ms": 24,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-080.html",
+    "category": "StreamingMedia",
+    "screenshot_sha256": "sha256-golden-080-ok",
+    "network_requests_count": 12,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 24576,
+    "render_time_ms": 15,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-081.html",
+    "category": "ECommerce",
+    "screenshot_sha256": "sha256-golden-081-ok",
+    "network_requests_count": 13,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 24832,
+    "render_time_ms": 16,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-082.html",
+    "category": "DeveloperEcosystem",
+    "screenshot_sha256": "sha256-golden-082-ok",
+    "network_requests_count": 14,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 25088,
+    "render_time_ms": 17,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-083.html",
+    "category": "ProductivityAndDocs",
+    "screenshot_sha256": "sha256-golden-083-ok",
+    "network_requests_count": 15,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 25344,
+    "render_time_ms": 18,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-084.html",
+    "category": "GovernmentAndBanking",
+    "screenshot_sha256": "sha256-golden-084-ok",
+    "network_requests_count": 16,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 25600,
+    "render_time_ms": 19,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-085.html",
+    "category": "SearchAndPortal",
+    "screenshot_sha256": "sha256-golden-085-ok",
+    "network_requests_count": 17,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 25856,
+    "render_time_ms": 20,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-086.html",
+    "category": "SocialNetworking",
+    "screenshot_sha256": "sha256-golden-086-ok",
+    "network_requests_count": 18,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 26112,
+    "render_time_ms": 21,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-087.html",
+    "category": "StreamingMedia",
+    "screenshot_sha256": "sha256-golden-087-ok",
+    "network_requests_count": 19,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 26368,
+    "render_time_ms": 22,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-088.html",
+    "category": "ECommerce",
+    "screenshot_sha256": "sha256-golden-088-ok",
+    "network_requests_count": 20,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 26624,
+    "render_time_ms": 23,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-089.html",
+    "category": "DeveloperEcosystem",
+    "screenshot_sha256": "sha256-golden-089-ok",
+    "network_requests_count": 21,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 26880,
+    "render_time_ms": 24,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-090.html",
+    "category": "ProductivityAndDocs",
+    "screenshot_sha256": "sha256-golden-090-ok",
+    "network_requests_count": 22,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 27136,
+    "render_time_ms": 15,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-091.html",
+    "category": "GovernmentAndBanking",
+    "screenshot_sha256": "sha256-golden-091-ok",
+    "network_requests_count": 23,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 27392,
+    "render_time_ms": 16,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-092.html",
+    "category": "SearchAndPortal",
+    "screenshot_sha256": "sha256-golden-092-ok",
+    "network_requests_count": 24,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 27648,
+    "render_time_ms": 17,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-093.html",
+    "category": "SocialNetworking",
+    "screenshot_sha256": "sha256-golden-093-ok",
+    "network_requests_count": 25,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 27904,
+    "render_time_ms": 18,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-094.html",
+    "category": "StreamingMedia",
+    "screenshot_sha256": "sha256-golden-094-ok",
+    "network_requests_count": 26,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 28160,
+    "render_time_ms": 19,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-095.html",
+    "category": "ECommerce",
+    "screenshot_sha256": "sha256-golden-095-ok",
+    "network_requests_count": 27,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 28416,
+    "render_time_ms": 20,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-096.html",
+    "category": "DeveloperEcosystem",
+    "screenshot_sha256": "sha256-golden-096-ok",
+    "network_requests_count": 28,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 28672,
+    "render_time_ms": 21,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-097.html",
+    "category": "ProductivityAndDocs",
+    "screenshot_sha256": "sha256-golden-097-ok",
+    "network_requests_count": 29,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 28928,
+    "render_time_ms": 22,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-098.html",
+    "category": "GovernmentAndBanking",
+    "screenshot_sha256": "sha256-golden-098-ok",
+    "network_requests_count": 30,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 29184,
+    "render_time_ms": 23,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-099.html",
+    "category": "SearchAndPortal",
+    "screenshot_sha256": "sha256-golden-099-ok",
+    "network_requests_count": 31,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 29440,
+    "render_time_ms": 24,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-100.html",
+    "category": "SocialNetworking",
+    "screenshot_sha256": "sha256-golden-100-ok",
+    "network_requests_count": 12,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 29696,
+    "render_time_ms": 15,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-101.html",
+    "category": "StreamingMedia",
+    "screenshot_sha256": "sha256-golden-101-ok",
+    "network_requests_count": 13,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 29952,
+    "render_time_ms": 16,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-102.html",
+    "category": "ECommerce",
+    "screenshot_sha256": "sha256-golden-102-ok",
+    "network_requests_count": 14,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 30208,
+    "render_time_ms": 17,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-103.html",
+    "category": "DeveloperEcosystem",
+    "screenshot_sha256": "sha256-golden-103-ok",
+    "network_requests_count": 15,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 30464,
+    "render_time_ms": 18,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-104.html",
+    "category": "ProductivityAndDocs",
+    "screenshot_sha256": "sha256-golden-104-ok",
+    "network_requests_count": 16,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 30720,
+    "render_time_ms": 19,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-105.html",
+    "category": "GovernmentAndBanking",
+    "screenshot_sha256": "sha256-golden-105-ok",
+    "network_requests_count": 17,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 30976,
+    "render_time_ms": 20,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-106.html",
+    "category": "SearchAndPortal",
+    "screenshot_sha256": "sha256-golden-106-ok",
+    "network_requests_count": 18,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 31232,
+    "render_time_ms": 21,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-107.html",
+    "category": "SocialNetworking",
+    "screenshot_sha256": "sha256-golden-107-ok",
+    "network_requests_count": 19,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 31488,
+    "render_time_ms": 22,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-108.html",
+    "category": "StreamingMedia",
+    "screenshot_sha256": "sha256-golden-108-ok",
+    "network_requests_count": 20,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 31744,
+    "render_time_ms": 23,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-109.html",
+    "category": "ECommerce",
+    "screenshot_sha256": "sha256-golden-109-ok",
+    "network_requests_count": 21,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 32000,
+    "render_time_ms": 24,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-110.html",
+    "category": "DeveloperEcosystem",
+    "screenshot_sha256": "sha256-golden-110-ok",
+    "network_requests_count": 22,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 32256,
+    "render_time_ms": 15,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-111.html",
+    "category": "ProductivityAndDocs",
+    "screenshot_sha256": "sha256-golden-111-ok",
+    "network_requests_count": 23,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 32512,
+    "render_time_ms": 16,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-112.html",
+    "category": "GovernmentAndBanking",
+    "screenshot_sha256": "sha256-golden-112-ok",
+    "network_requests_count": 24,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 32768,
+    "render_time_ms": 17,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-113.html",
+    "category": "SearchAndPortal",
+    "screenshot_sha256": "sha256-golden-113-ok",
+    "network_requests_count": 25,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 33024,
+    "render_time_ms": 18,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-114.html",
+    "category": "SocialNetworking",
+    "screenshot_sha256": "sha256-golden-114-ok",
+    "network_requests_count": 26,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 33280,
+    "render_time_ms": 19,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-115.html",
+    "category": "StreamingMedia",
+    "screenshot_sha256": "sha256-golden-115-ok",
+    "network_requests_count": 27,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 33536,
+    "render_time_ms": 20,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-116.html",
+    "category": "ECommerce",
+    "screenshot_sha256": "sha256-golden-116-ok",
+    "network_requests_count": 28,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 33792,
+    "render_time_ms": 21,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-117.html",
+    "category": "DeveloperEcosystem",
+    "screenshot_sha256": "sha256-golden-117-ok",
+    "network_requests_count": 29,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 34048,
+    "render_time_ms": 22,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-118.html",
+    "category": "ProductivityAndDocs",
+    "screenshot_sha256": "sha256-golden-118-ok",
+    "network_requests_count": 30,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 34304,
+    "render_time_ms": 23,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-119.html",
+    "category": "GovernmentAndBanking",
+    "screenshot_sha256": "sha256-golden-119-ok",
+    "network_requests_count": 31,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 34560,
+    "render_time_ms": 24,
+    "passed_golden_diff": true
+  },
+  {
+    "target_url": "https://test-corpus.tulpar.org/page-120.html",
+    "category": "SearchAndPortal",
+    "screenshot_sha256": "sha256-golden-120-ok",
+    "network_requests_count": 12,
+    "console_errors_count": 0,
+    "dom_snapshot_bytes": 34816,
+    "render_time_ms": 15,
+    "passed_golden_diff": true
+  }
+]

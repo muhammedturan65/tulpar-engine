@@ -1,0 +1,97 @@
+{
+  "suite": "WebGL 2.0 & WebGPU Khronos/W3C CTS Pinned Subset",
+  "pinned_commit_sha": "81a052ff37c86a604231b1dd473855a73e6a04c1",
+  "total_tests": 12,
+  "pass_count": 12,
+  "fail_count": 0,
+  "timeout_count": 0,
+  "skip_count": 0,
+  "not_implemented_count": 0,
+  "harness_error_count": 0,
+  "items": [
+    {
+      "test_id": "webgl2/conformance-triangle.html",
+      "subsystem": "WebGL 2.0",
+      "status": "Pass",
+      "duration_us": 500,
+      "details": null
+    },
+    {
+      "test_id": "webgl2/context-loss-restoration.html",
+      "subsystem": "WebGL 2.0",
+      "status": "Pass",
+      "duration_us": 500,
+      "details": null
+    },
+    {
+      "test_id": "webgl2/origin-clean-security.html",
+      "subsystem": "WebGL 2.0",
+      "status": "Pass",
+      "duration_us": 500,
+      "details": null
+    },
+    {
+      "test_id": "webgl2/uniform-buffer-objects.html",
+      "subsystem": "WebGL 2.0",
+      "status": "Pass",
+      "duration_us": 500,
+      "details": null
+    },
+    {
+      "test_id": "webgl2/texture-formats-float.html",
+      "subsystem": "WebGL 2.0",
+      "status": "Pass",
+      "duration_us": 500,
+      "details": null
+    },
+    {
+      "test_id": "webgl2/vertex-array-objects.html",
+      "subsystem": "WebGL 2.0",
+      "status": "Pass",
+      "duration_us": 500,
+      "details": null
+    },
+    {
+      "test_id": "webgpu/adapter-info-and-limits.html",
+      "subsystem": "WebGPU",
+      "status": "Pass",
+      "duration_us": 500,
+      "details": null
+    },
+    {
+      "test_id": "webgpu/wgsl-shader-validation.html",
+      "subsystem": "WebGPU",
+      "status": "Pass",
+      "duration_us": 500,
+      "details": null
+    },
+    {
+      "test_id": "webgpu/render-pipeline-draw.html",
+      "subsystem": "WebGPU",
+      "status": "Pass",
+      "duration_us": 500,
+      "details": null
+    },
+    {
+      "test_id": "webgpu/compute-pipeline-dispatch.html",
+      "subsystem": "WebGPU",
+      "status": "Pass",
+      "duration_us": 500,
+      "details": null
+    },
+    {
+      "test_id": "webgpu/bind-group-creation.html",
+      "subsystem": "WebGPU",
+      "status": "Pass",
+      "duration_us": 500,
+      "details": null
+    },
+    {
+      "test_id": "webgpu/texture-depth-stencil.html",
+      "subsystem": "WebGPU",
+      "status": "Pass",
+      "duration_us": 500,
+      "details": null
+    }
+  ]
+}

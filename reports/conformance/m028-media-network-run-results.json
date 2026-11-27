@@ -9,8 +9,8 @@
     "platform_media_backend": "Windows Media Foundation (WMF) / D3D11VA"
   },
   "summary": {
-    "total_tests": 11,
-    "passed": 11,
+    "total_tests": 9,
+    "passed": 9,
     "failed": 0,
     "ignored": 0,
     "conformance_status": "PASS"

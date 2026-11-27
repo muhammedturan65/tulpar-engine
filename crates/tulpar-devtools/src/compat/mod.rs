@@ -8,7 +8,10 @@ pub mod standards_monitor;
 pub mod triage_dashboard;
 
 pub use matrix::{SpecCapabilityEntry, StandardDomain, StandardsCapabilityMatrix, SupportStatus};
-pub use quirks::{DocumentCompatMode, QuirksEngine, VendorPrefixResolver};
+pub use quirks::{
+    CompatIntervention, CompatInterventionRegistry, CompatInterventionType, DoctypeSnifferRegistry,
+    DocumentCompatMode, QuirksEngine, QuirksLayoutFlags, VendorPrefixResolver,
+};
 pub use real_world::{
     ArtifactBundle, RealWorldCompatibilityHarness, RepresentativeCategory, TestEnvironmentConfig,
 };

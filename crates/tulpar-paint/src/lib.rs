@@ -14,6 +14,7 @@ pub mod gpu_compositor;
 pub mod hit_test;
 pub mod image;
 pub mod media;
+pub mod media_surface;
 pub mod painter;
 pub mod rasterizer;
 pub mod stacking;
@@ -46,6 +47,7 @@ pub use media::{
     CodecLicensingTier, MediaClock, MediaCodecEntry, MediaCodecMatrix, MediaContainerFormat,
     MediaElement, NetworkState, ReadyState,
 };
+pub use media_surface::{D3d11WgpuSurfaceBridge, VideoSurfaceSharingMode};
 pub use painter::PaintEngine;
 pub use rasterizer::{SoftwareSurface, VisualDiffResult};
 pub use stacking::StackingContext;
@@ -54,3 +56,4 @@ pub use webgl::{WebGL2RenderingContext, WebGLContextAttributes, WebGLError};
 pub use webgpu::{Gpu, GpuAdapter, GpuCanvasContext, GpuDevice, GpuError};
 pub use wgpu_renderer::{WgpuError, WgpuRenderer};
 pub use window::LiveWinitWindow;
+pub use wgpu;

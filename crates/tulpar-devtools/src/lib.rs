@@ -12,6 +12,7 @@
 //! - `reliability`: Crash-free session metrics, hung renderer watchdog, OOM prevention, and stability soak harness.
 //! - `governance`: Software Bill of Materials (SBOM), build provenance, release rings, and API lifecycle.
 
+pub mod automation;
 pub mod cdp;
 pub mod compat;
 pub mod conformance;
@@ -23,6 +24,10 @@ pub mod product;
 pub mod reliability;
 pub mod shell;
 
+pub use automation::{
+    WebDriverBiDiMessage, WebDriverBiDiRequest, WebDriverClassicCommand, WebDriverClassicResponse,
+    WebDriverEngine, WebDriverSession,
+};
 pub use cdp::{
     CdpDispatcher, CdpError, CdpEvent, CdpRequest, CdpResponse, CdpSession, CdpSessionManager,
     CdpWebSocketConnection, ChromeTraceEvent, LiveDevToolsServer, PerformanceTracer,
