@@ -1,0 +1,107 @@
+{
+  "milestone": "M030",
+  "name": "Manifest V3 Extensions Platform, GPU Driver Blocklist, and Security Suite",
+  "timestamp": "2026-11-28T02:54:15+03:00",
+  "commit": "HEAD",
+  "suite_summary": {
+    "total_tests": 13,
+    "passed": 13,
+    "failed": 0,
+    "skipped": 0,
+    "harness_errors": 0,
+    "pass_rate_percent": 100.0
+  },
+  "tests": [
+    {
+      "test_name": "test_m030_manifest_v3_schema_validation",
+      "category": "extensions/manifest",
+      "verdict": "Pass",
+      "measured_duration_micros": 441.3,
+      "details": "Verified MV3 valid schema, rejected MV2, rejected background.scripts array, rejected empty required fields"
+    },
+    {
+      "test_name": "test_m030_permission_model_and_host_matching",
+      "category": "extensions/permissions",
+      "verdict": "Pass",
+      "measured_duration_micros": 111.6,
+      "details": "Verified static declared permissions, optional request/revoke lifecycle, and RFC-style host pattern matching including <all_urls>"
+    },
+    {
+      "test_name": "test_m030_content_script_isolated_worlds",
+      "category": "extensions/isolated_worlds",
+      "verdict": "Pass",
+      "measured_duration_micros": 409.0,
+      "details": "Verified JavaScript scope separation between page script and content script; confirmed prototype pollution immunity"
+    },
+    {
+      "test_name": "test_m030_declarative_net_request_engine",
+      "category": "extensions/dnr",
+      "verdict": "Pass",
+      "measured_duration_micros": 177.6,
+      "details": "Verified DNR priority ordering (Priority 10 Allow over Priority 1 Block), Redirect action, ModifyHeaders response header stripping, and duplicate rule ID rejection"
+    },
+    {
+      "test_name": "test_m030_extension_signing_revocation_and_downgrade",
+      "category": "extensions/signing",
+      "verdict": "Pass",
+      "measured_duration_micros": 1771.3,
+      "details": "Verified Ed25519 digital signature verification, canonical 32-char extension ID derivation, tampered signature rejection, anti-downgrade rejection, and security revocation"
+    },
+    {
+      "test_name": "test_m030_adversarial_privilege_escalation",
+      "category": "extensions/security_gate",
+      "verdict": "Pass",
+      "measured_duration_micros": 526.8,
+      "details": "Verified API call blocking when permission undeclared, content script privilege restrictions, host permission boundaries on cookies, and unapproved native messaging target rejection"
+    },
+    {
+      "test_name": "test_m030_extension_csp_enforcement",
+      "category": "extensions/csp",
+      "verdict": "Pass",
+      "measured_duration_micros": 148.2,
+      "details": "Verified blocking of remote scripts, inline scripts, and eval(); verified allowance of bundled extension scripts and wasm-unsafe-eval"
+    },
+    {
+      "test_name": "test_m030_extension_compatibility_matrix",
+      "category": "extensions/compatibility",
+      "verdict": "Pass",
+      "measured_duration_micros": 91.5,
+      "details": "Audited 25 MV3 API members across 12 namespaces (storage, tabs, DNR, scripting, alarms, runtime, cookies, webNavigation, permissions, downloads, notifications, contextMenus)"
+    },
+    {
+      "test_name": "test_m030_full_extension_lifecycle_integration",
+      "category": "extensions/lifecycle",
+      "verdict": "Pass",
+      "measured_duration_micros": 1513.0,
+      "details": "End-to-end integration: Ed25519 keygen, signed package install, DNR network interception, and permission-gated API call execution"
+    },
+    {
+      "test_name": "test_m030_gpu_blocklist_baseline_rules",
+      "category": "gpu/blocklist",
+      "verdict": "Pass",
+      "measured_duration_micros": 473.1,
+      "details": "Verified baseline rules: Intel HD 2000 full blocklist, NVIDIA < 456.71 WebGPU/D3D11 zero-copy disablement, AMD < 21.4.1 hardware decode disablement, RTX 4060 full pass"
+    },
+    {
+      "test_name": "test_m030_gpu_safe_software_fallback_execution",
+      "category": "gpu/fallback",
+      "verdict": "Pass",
+      "measured_duration_micros": 2578.8,
+      "details": "Verified seamless shift to CPU SoftwareSurface fallback when GPU is blocklisted without panic, abort, or display artifacts"
+    },
+    {
+      "test_name": "test_m030_gpu_signed_update_and_anti_rollback",
+      "category": "gpu/update_security",
+      "verdict": "Pass",
+      "measured_duration_micros": 1708.4,
+      "details": "Verified Ed25519-signed remote blocklist update, rejection of tampered signature, and rejection of version rollback"
+    },
+    {
+      "test_name": "test_m030_gpu_diagnostics_report",
+      "category": "gpu/diagnostics",
+      "verdict": "Pass",
+      "measured_duration_micros": 420.9,
+      "details": "Verified generation of structured tulpar://gpu diagnostics report displaying active hardware state, driver version, and feature flags"
+    }
+  ]
+}

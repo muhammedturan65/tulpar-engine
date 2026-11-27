@@ -22,7 +22,8 @@ pub use cross_origin_policy::{
 };
 pub use crypto::{
     aes_gcm_decrypt, aes_gcm_encrypt, digest_sha256, digest_sha384, digest_sha512,
-    get_random_values, hmac_sha256_sign, hmac_sha256_verify, random_uuid,
+    ed25519_generate_keypair, ed25519_sign, ed25519_verify, get_random_values, hmac_sha256_sign,
+    hmac_sha256_verify, random_uuid,
 };
 pub use csp::{
     ContentSecurityPolicy, CspDirective, CspSource, MixedContentChecker, MixedContentDecision,

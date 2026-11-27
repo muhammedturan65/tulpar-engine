@@ -60,6 +60,34 @@ pub fn hmac_sha256_sign(key: &[u8], data: &[u8]) -> Vec<u8> {
     tag.as_ref().to_vec()
 }
 
+/// Verifies Ed25519 digital signature over a message using the given 32-byte public key.
+pub fn ed25519_verify(public_key: &[u8], message: &[u8], signature: &[u8]) -> Result<(), String> {
+    let peer_public_key = ring::signature::UnparsedPublicKey::new(&ring::signature::ED25519, public_key);
+    peer_public_key
+        .verify(message, signature)
+        .map_err(|_| "SignatureVerificationError: Invalid Ed25519 signature".to_string())
+}
+
+/// Generates an Ed25519 keypair for signing tests and package verification (returns PKCS8 doc and public key bytes).
+pub fn ed25519_generate_keypair() -> Result<(Vec<u8>, Vec<u8>), String> {
+    let rng = SystemRandom::new();
+    let doc = ring::signature::Ed25519KeyPair::generate_pkcs8(&rng)
+        .map_err(|_| "KeyGenerationError: Failed to generate Ed25519 keypair".to_string())?;
+    let keypair = ring::signature::Ed25519KeyPair::from_pkcs8(doc.as_ref())
+        .map_err(|_| "KeyParsingError: Failed to parse generated PKCS8 keypair".to_string())?;
+    use ring::signature::KeyPair;
+    let public_key = keypair.public_key().as_ref().to_vec();
+    Ok((doc.as_ref().to_vec(), public_key))
+}
+
+/// Signs a message using an Ed25519 PKCS8 private key document.
+pub fn ed25519_sign(pkcs8_doc: &[u8], message: &[u8]) -> Result<Vec<u8>, String> {
+    let keypair = ring::signature::Ed25519KeyPair::from_pkcs8(pkcs8_doc)
+        .map_err(|_| "KeyParsingError: Invalid PKCS8 key".to_string())?;
+    let sig = keypair.sign(message);
+    Ok(sig.as_ref().to_vec())
+}
+
 /// Verifies HMAC-SHA256 signature in constant time against timing attacks.
 pub fn hmac_sha256_verify(key: &[u8], data: &[u8], signature: &[u8]) -> bool {
     let s_key = Key::new(ring::hmac::HMAC_SHA256, key);
@@ -169,5 +197,15 @@ mod tests {
         let mut tampered = encrypted.clone();
         tampered[0] ^= 0xff;
         assert!(aes_gcm_decrypt(&key, &nonce, &tampered).is_err());
+    }
+
+    #[test]
+    fn test_ed25519_sign_and_verify() {
+        let (pkcs8, pubkey) = ed25519_generate_keypair().expect("Keygen failed");
+        let message = b"Payload to sign with Ed25519";
+        let sig = ed25519_sign(&pkcs8, message).expect("Signing failed");
+
+        assert!(ed25519_verify(&pubkey, message, &sig).is_ok());
+        assert!(ed25519_verify(&pubkey, b"Tampered payload", &sig).is_err());
     }
 }

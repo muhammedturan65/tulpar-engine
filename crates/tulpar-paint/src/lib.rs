@@ -10,6 +10,7 @@ pub mod display_list;
 pub mod effects;
 pub mod frame_scheduler;
 pub mod gpu;
+pub mod gpu_blocklist;
 pub mod gpu_compositor;
 pub mod hit_test;
 pub mod image;
@@ -33,6 +34,10 @@ pub use display_list::{DisplayItem, DisplayList};
 pub use effects::{BlendMode, FilterEffect, Matrix4x4};
 pub use frame_scheduler::{FramePacingMetrics, FrameScheduler, PresentMode};
 pub use gpu::{DeviceLostReason, GpuBackendType, GpuDeviceManager};
+pub use gpu_blocklist::{
+    BlocklistAction, BlocklistError, BlocklistRule, GpuDeviceIdentifier, GpuDiagnosticsReport,
+    GpuDriverBlocklist, GpuEvaluationResult, GpuFeature,
+};
 pub use gpu_compositor::{
     GpuCommandBuffer, GpuCompositor, GpuDrawBatch, GpuSubmitMetrics, GpuVertex,
     WGSL_COMPOSITOR_SHADER,
