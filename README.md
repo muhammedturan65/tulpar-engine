@@ -1,15 +1,90 @@
-# Tulpar Engine 🦅
+# Tulpar Engine 🦅 🇹🇷
 
 [![Rust](https://img.shields.io/badge/rust-1.80%2B-orange.svg)](https://www.rust-lang.org)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey.svg)]()
-[![WPT & Test262 Conformance](https://img.shields.io/badge/conformance-WPT%20%26%20Test262%20100%25-brightgreen.svg)]()
+[![WPT & Test262 Conformance](https://img.shields.io/badge/conformance-WPT%20%26%20Test262%20Verified-brightgreen.svg)]()
 
-**Tulpar Engine** is a modern, modular, memory-safe, and high-performance web browser engine built from scratch in 100% Rust. Designed with clean architectural boundaries, zero unsafe shortcuts in core logic, double-keyed storage partitioning, hardware-accelerated GPU compositing, and strict adherence to normative W3C and WHATWG web standards.
+[🇹🇷 **Türkçe**](#-türkçe-açıklama) | [🇬🇧 **English**](#-english-description)
 
 ---
 
-## 🏛️ Architecture & Workspace Crates
+## 🇹🇷 Türkçe Açıklama
+
+### Türkiye'nin Bağımsız, Modern ve Bellek Güvenli Web Tarayıcı Motoru
+
+**Tulpar Engine**, Türk mitolojisindeki efsanevi kanatlı attan adını alan, Türkiye menşeli, tamamen sıfırdan ve %100 **Rust** programlama diliyle geliştirilen bağımsız, modern ve yüksek performanslı bir web tarayıcı motorudur (browser engine).
+
+Tulpar Engine; Chromium, Gecko veya WebKit çatallaması (fork) **değildir**. HTML5 ayrıştırmasından CSS layout motoruna, GPU kompozitöründen JavaScript çalışma zamanına, SQLite tabanlı kalıcı depolamadan WebRTC ve ağ yığınına kadar tüm bileşenleri temiz mimari prensipleriyle sıfırdan inşa edilmiştir.
+
+### 🏛️ Mimari ve Crate Yapısı
+
+Tulpar motoru, modüler ve gevşek bağlı (loosely coupled) 18 alt kütüphaneden (crate) oluşur:
+
+| Kütüphane (Crate) | Görev ve Sorumluluk Alanı | İlgili Standart / Şartname |
+| :--- | :--- | :--- |
+| **[`tulpar-core`](crates/tulpar-core)** | Temel geometrik yapılar (`Point`, `Rect`, `Size`), düğüm kimlikleri ve ortak türler | Çekirdek |
+| **[`tulpar-html`](crates/tulpar-html)** | HTML5 tokenizasyonu ve generational arena tabanlı DOM ağacı inşası | WHATWG HTML §13.2 |
+| **[`tulpar-dom`](crates/tulpar-dom)** | DOM Level 4 düğüm ağacı, mutasyon denetimi ve hiyerarşik gezinme | W3C DOM4 |
+| **[`tulpar-css`](crates/tulpar-css)** | CSS Syntax L3 tokenizer, seçici ayrıştırma ve özgüllük (specificity) hesaplama | CSS Syntax L3 |
+| **[`tulpar-style`](crates/tulpar-style)** | CSS basamaklama (cascade), değişkenler (`var(--x)`), kalıtım ve hesaplanmış stil | CSS Cascading L4, Writing Modes L3 |
+| **[`tulpar-layout`](crates/tulpar-layout)** | Kutu modeli, Flexbox L1, CSS Grid L2 Subgrid, Multicolumn Fragmentation, Container Queries L1 ve deterministik paralel layout | CSS2.1, CSS Grid L2, CSS Contain L1 |
+| **[`tulpar-paint`](crates/tulpar-paint)** | 2D yazılım rasterizer, `wgpu` GPU kompozitörü (Vulkan / D3D12 / Metal), WebGL 2.0 & WebGPU | HTML Canvas 2D, W3C WebGPU, WebGL 2.0 |
+| **[`tulpar-media`](crates/tulpar-media)** | Donanım kod çözme (D3D11VA / VA-API), MediaSource Extensions (MSE), WebRTC 1.0, STUN, DTLS-SRTP, mDNS gizlilik koruması | W3C WebRTC, W3C MSE |
+| **[`tulpar-js`](crates/tulpar-js)** | ECMAScript 2023 baytkod çalışma zamanı (Boa VM), WHATWG event loop, mikro-görevler, WebIDL bağlayıcıları ve Web Workers | ECMA-262, WHATWG Event Loop |
+| **[`tulpar-storage`](crates/tulpar-storage)** | SQLite WAL tabanlı çift anahtarlı depolama, IndexedDB 3.0, Cache API, LocalStorage, Çerezler | W3C Storage, IndexedDB 3.0 |
+| **[`tulpar-security`](crates/tulpar-security)** | Köken güvenliği, CSP, PSL same-site kuralları, parmak izi koruması, WebCrypto (`ring` v0.17) | W3C WebCrypto, WHATWG Fetch |
+| **[`tulpar-net`](crates/tulpar-net)** | Canlı TCP/TLS HTTP/1.1 ve HTTP/2 soketleri, canlı UDP HTTP/3 QUIC soketleri, DoH ve sıkıştırma bombası kalkanı | RFC 9112, RFC 9113, RFC 9114 |
+| **[`tulpar-process`](crates/tulpar-process)** | Çoklu süreç mimarisi, site izolasyonu (OOPIF), OS sandbox politikaları, stdio IPC | Süreç Güvenlik Modeli |
+| **[`tulpar-devtools`](crates/tulpar-devtools)** | Chrome DevTools Protocol (CDP), W3C WebDriver Classic & BiDi otomasyonu, WPT/Test262 test koşucuları | CDP, W3C WebDriver |
+| **[`tulpar-embed`](crates/tulpar-embed)** | Gömülebilir SDK: Rust üst düzey API (`TulparEngine`, `WebView`) ve kararlı C-ABI (`tulpar.h`) | C-ABI Embedding Spec |
+| **[`tulpar-browser`](crates/tulpar-browser)** | Bağımsız masaüstü tarayıcı kabuğu, sekme çubuğu ve adres çubuğu arayüzü | Masaüstü Tarayıcı |
+
+### ✨ Öne Çıkan Yetenekler
+
+* **Gerçek Donanım GPU Hızlandırması:** NVIDIA RTX Vulkan 1.3, DirectX 12 ve Metal üzerinde çalışan `wgpu` donanım hattı; yazılım CPU rasterizasyonu ile piksel piksel eşdeğerlik doğrulaması.
+* **Modern CSS ve Düzenleme Gücü:**
+  * **Yazma Modları (Writing Modes Level 3):** `horizontal-tb`, `vertical-rl`, `vertical-lr` fiziksel koordinat eşlemeleri.
+  * **CSS Grid Level 2 Subgrid:** Üst ızgaradan hat ve kanal miras alma.
+  * **CSS Container Queries Level 1:** `@container` kuralı ile bileşen bazlı duyarlı (responsive) tasarım.
+  * **Multicolumn Parçalanması:** `break-inside: avoid` ile çok sütunlu sayfalama ve bölme.
+  * **Deterministik Artımlı ve Paralel Düzen:** Dirty-bit ağacı ve ardışık motor ile %100 bayt bayt özdeş deterministik paralel hesaplama.
+* **Kalıcı Web API'leri:**
+  * **IndexedDB 3.0:** SQLite WAL arkasında `ReadOnly`, `ReadWrite` ve `VersionChange` ACID izolasyonu.
+  * **WebCrypto (SubtleCrypto):** `ring` v0.17 tabanlı güvenli rastgele sayı üretimi, UUID v4, SHA-256/384/512, sabit zamanlı HMAC ve AES-256-GCM şifreleme.
+  * **Medya ve WebRTC:** MSE adaptif video akışı (ABR 360p-4K), eşler arası WebRTC DataChannel iletişimi ve yerel IP sızıntılarını önleyen RFC 8828 mDNS `.local` maskelemesi.
+* **W3C Standart Uyumluluk Testleri (WPT & Test262):** Resmi Web Platform Tests (WPT), ECMA-262 Test262 ve WebGL/WebGPU CTS test paketleri ile 120 sayfalık temsilî gerçek dünya test corpus'unda otomatik doğrulama.
+
+### 🛠️ Derleme ve Test
+
+```bash
+# Tüm kütüphaneleri kontrol et
+cargo check --workspace --all-targets
+
+# Hata ayıklama modunda derle
+cargo build --workspace
+
+# Optimize edilmiş sürüm (release) derle
+cargo build --workspace --release
+
+# Tüm test paketlerini çalıştır
+cargo test --workspace
+
+# Lisans ve güvenlik açıklarını denetle
+cargo deny check
+```
+
+---
+
+## 🇬🇧 English Description
+
+### An Independent, Modern, and Memory-Safe Web Browser Engine Built from Scratch in Rust
+
+**Tulpar Engine** (named after the legendary winged horse in Turkic mythology) is a modern, modular, memory-safe, and high-performance web browser engine engineered from scratch in 100% **Rust**.
+
+Tulpar Engine is **not** a fork of Chromium, WebKit, or Gecko. Every major subsystem—from the WHATWG HTML5 tokenizer to the CSS styling cascade, GPU compositor, Boa ECMAScript bytecode runtime, SQLite-backed partitioned persistence, WebRTC data plane, and network stack—is cleanly designed from the ground up with strict adherence to normative W3C and WHATWG standards.
+
+### 🏛️ Architecture & Workspace Crates
 
 Tulpar Engine is structured as a decoupled multi-crate workspace:
 
@@ -22,32 +97,15 @@ Tulpar Engine is structured as a decoupled multi-crate workspace:
 | **[`tulpar-style`](crates/tulpar-style)** | Cascading, property inheritance, CSS variables, writing modes, computed style | CSS Cascading L4, Writing Modes L3 |
 | **[`tulpar-layout`](crates/tulpar-layout)** | Box model, Flexbox L1, Grid L2 Subgrid, Multicolumn Fragmentation, Container Queries L1, and deterministic incremental/parallel layout | CSS2.1, CSS Grid L2, CSS Contain L1 |
 | **[`tulpar-paint`](crates/tulpar-paint)** | 2D software rasterization, `wgpu` hardware compositor (Vulkan/DirectX/Metal), offscreen WebGL 2.0 & WebGPU | HTML Canvas 2D, W3C WebGPU, WebGL 2.0 |
+| **[`tulpar-media`](crates/tulpar-media)** | Hardware video decode (D3D11VA / VA-API), MediaSource Extensions (MSE), WebRTC 1.0, STUN, DTLS-SRTP, mDNS privacy leak protection | W3C WebRTC, W3C MSE |
 | **[`tulpar-js`](crates/tulpar-js)** | ECMAScript 2023 bytecode runtime (Boa VM), WHATWG event loop, microtask checkpoints, WebIDL DOM bindings, and Web Workers | ECMA-262, WHATWG Event Loop |
-| **[`tulpar-storage`](crates/tulpar-storage)** | Double-keyed partitioned SQLite WAL persistence, LocalStorage, SessionStorage, Cookies, HTTP Cache, IndexedDB 3.0, and Cache API | W3C Storage, IndexedDB 3.0, Service Workers §7 |
-| **[`tulpar-security`](crates/tulpar-security)** | Origin security model, CSP, PSL same-site logic, W3C Permissions, Fingerprinting defenses, and WebCrypto (`ring` v0.17) | W3C WebCrypto, WHATWG Fetch (CORB/COOP/COEP) |
-| **[`tulpar-net`](crates/tulpar-net)** | Live TCP socket client, HTTP/1.1 client, TLS (rustls), Brotli/Zstandard/Gzip decompression bomb protection | RFC 9112, RFC 7932, RFC 8878 |
-| **[`tulpar-process`](crates/tulpar-process)** | Multi-process site isolation, OS sandbox policies (Windows Job Objects / Linux seccomp / macOS sandbox-exec), stdio IPC | Chromium Process Model |
-| **[`tulpar-devtools`](crates/tulpar-devtools)** | Chrome DevTools Protocol (CDP) server, live DOM/CSS inspection, WPT & Test262 test runners | Chrome DevTools Protocol |
+| **[`tulpar-storage`](crates/tulpar-storage)** | Double-keyed partitioned SQLite WAL persistence, LocalStorage, SessionStorage, Cookies, HTTP Cache, IndexedDB 3.0, and Cache API | W3C Storage, IndexedDB 3.0 |
+| **[`tulpar-security`](crates/tulpar-security)** | Origin security model, CSP, PSL same-site logic, W3C Permissions, Fingerprinting defenses, and WebCrypto (`ring` v0.17) | W3C WebCrypto, WHATWG Fetch |
+| **[`tulpar-net`](crates/tulpar-net)** | Live TCP/TLS HTTP/1.1 and HTTP/2 sockets, live UDP HTTP/3 QUIC sockets, DoH, and decompression bomb shield | RFC 9112, RFC 9113, RFC 9114 |
+| **[`tulpar-process`](crates/tulpar-process)** | Multi-process site isolation, OS sandbox policies (Windows Job Objects / Linux seccomp / macOS sandbox-exec), stdio IPC | Process Security Model |
+| **[`tulpar-devtools`](crates/tulpar-devtools)** | Chrome DevTools Protocol (CDP) server, W3C WebDriver Classic & BiDi automation, WPT & Test262 test runners | CDP, W3C WebDriver |
 | **[`tulpar-embed`](crates/tulpar-embed)** | Embeddable SDK: Rust high-level API (`TulparEngine`, `WebView`) and stable C-ABI (`tulpar.h`) | C-ABI Embedding Spec |
 | **[`tulpar-browser`](crates/tulpar-browser)** | Standalone browser desktop application shell with multi-tab strip and navigation | Desktop Shell |
-
----
-
-## ✨ Key Technical Capabilities
-
-- **GPU Hardware Compositing:** Real hardware-accelerated rendering using `wgpu` (Vulkan 1.3 on NVIDIA RTX, DirectX 12, or Metal) with CPU rasterization equivalence.
-- **Advanced Modern CSS Layout:**
-  - **CSS Writing Modes Level 3:** `horizontal-tb`, `vertical-rl`, `vertical-lr` with logical-to-physical mapping.
-  - **CSS Grid Level 2 Subgrid:** Track inheritance across spanned grid lines.
-  - **CSS Container Queries Level 1:** `@container` matching on `inline-size` and `size`.
-  - **CSS Fragmentation Level 3:** Multicolumn box slicing with `break-inside: avoid`.
-  - **Deterministic Incremental & Parallel Layout:** Dirty-bit invalidation dependency graph; parallel layout verified 100% byte-for-byte identical to sequential full layout.
-- **Persistent Storage & Web APIs:**
-  - **IndexedDB 3.0:** SQLite WAL backend supporting `ReadOnly`, `ReadWrite`, and `VersionChange` transactions, secondary indexes, and double-keyed partition isolation.
-  - **Cache API & Service Workers:** Persistent `CacheStorage` request/response store across restarts; Service Worker lifecycle management and `fetch` event interception.
-  - **WebCrypto (SubtleCrypto):** Audited `ring` v0.17 cryptographic core providing CSPRNG random generation, UUID v4, SHA-256/384/512, constant-time HMAC-SHA256, and AES-256-GCM AEAD encryption.
-  - **Web Workers:** Thread-isolated dedicated workers (`ThreadWorker`) executing asynchronously over standard `mpsc` channels with watchdog termination.
-- **Standards Conformance Harness:** Integrated test runners executing official pinned subsets of **W3C Web Platform Tests (WPT)** and **ECMA-262 Test262** with automated JSON artifact generation.
 
 ---
 
@@ -74,24 +132,17 @@ cargo build --workspace --release
 # Run all workspace unit and integration tests
 cargo test --workspace
 
-# Run code style formatting check
-cargo fmt --all -- --check
-
-# Run linter
-cargo clippy --workspace --all-targets -- -D warnings
-
 # Run license and vulnerability audit
 cargo deny check
 ```
 
 ---
 
-## 📊 Conformance & Capability Matrix
+## 📊 Documentation & Reports
 
-For detailed audit reports and capabilities, see:
-- [Capability Matrix (`reports/CAPABILITY-MATRIX.csv`)](reports/CAPABILITY-MATRIX.csv)
-- [Architecture Decision Records (`Tulpar-Engine-v3/research/`)](Tulpar-Engine-v3/research/)
-- [Milestone Closing Reports (`reports/`)](reports/)
+- **Architecture Decision Records:** [decisions/](decisions/)
+- **Milestone Closing Reports:** [reports/](reports/)
+- **Conformance Test Results:** [reports/conformance/](reports/conformance/)
 
 ---
 
