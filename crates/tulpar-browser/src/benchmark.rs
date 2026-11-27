@@ -13,6 +13,8 @@ use tulpar_core::{Point, Rect, Size};
 use tulpar_css::{CssParser, OriginKind};
 use tulpar_devtools::{AxTree, CdpDispatcher, CdpRequest};
 use tulpar_html::HtmlParser;
+use tulpar_js::wasm::{WasmInstance, WasmModule, WasmValue};
+use tulpar_js::web_apis::{ReadableStream, StreamChunk, WritableStream};
 use tulpar_layout::typography::shaping::FontShaper;
 use tulpar_net::cache::{CachePartitionKey, CacheResponseData, HttpCache};
 use tulpar_net::h2::{flags, FrameType, H2Frame};
@@ -56,6 +58,8 @@ impl BenchmarkSuite {
             Self::bench_double_keyed_cache_lookup(),
             Self::bench_oopif_frame_tree_navigation_swap(),
             Self::bench_corb_security_inspection(),
+            Self::bench_wasm_compilation_and_execution(),
+            Self::bench_streams_piping_throughput(),
             Self::bench_ipc_channel_throughput(),
             Self::bench_cdp_dispatcher(),
         ]
@@ -660,6 +664,64 @@ impl BenchmarkSuite {
         )
     }
 
+    /// Benchmarks WebAssembly MVP module compilation and stack execution (1000 iterations).
+    pub fn bench_wasm_compilation_and_execution() -> BenchmarkResult {
+        // Minimal valid Wasm binary exporting "add(i32, i32) -> i32"
+        let wasm_bytes = vec![
+            0x00, 0x61, 0x73, 0x6D, 0x01, 0x00, 0x00, 0x00, // Magic & Version 1
+            0x01, 0x07, 0x01, 0x60, 0x02, 0x7F, 0x7F, 0x01, 0x7F, // Type section
+            0x03, 0x02, 0x01, 0x00, // Function section
+            0x07, 0x07, 0x01, 0x03, 0x61, 0x64, 0x64, 0x00, 0x00, // Export section "add"
+            0x0A, 0x09, 0x01, 0x07, 0x00, 0x20, 0x00, 0x20, 0x01, 0x6A, 0x0B, // Code section
+        ];
+
+        let iterations = 1000;
+        let mut times = Vec::with_capacity(iterations);
+
+        for _ in 0..iterations {
+            let start = Instant::now();
+            let module = WasmModule::compile(&wasm_bytes).expect("Wasm compile");
+            let instance = WasmInstance::instantiate(module, None).expect("Wasm instantiate");
+            let _res = instance
+                .call_export("add", &[WasmValue::I32(19), WasmValue::I32(23)])
+                .expect("Wasm call");
+            times.push(start.elapsed());
+        }
+
+        Self::calculate_stats(
+            "WebAssembly Module Compilation & Execution",
+            iterations,
+            times,
+            "Wasm bytecode decode + stack machine dispatch".to_string(),
+        )
+    }
+
+    /// Benchmarks WHATWG Streams API piping throughput (500 iterations).
+    pub fn bench_streams_piping_throughput() -> BenchmarkResult {
+        let iterations = 500;
+        let mut times = Vec::with_capacity(iterations);
+
+        for _ in 0..iterations {
+            let start = Instant::now();
+            let mut readable = ReadableStream::new();
+            let mut writable = WritableStream::new();
+
+            for i in 0..20 {
+                let _ = readable.enqueue(StreamChunk::Text(format!("Chunk data packet #{}", i)));
+            }
+            readable.close();
+            let _transferred = readable.pipe_to(&mut writable).expect("Pipe stream");
+            times.push(start.elapsed());
+        }
+
+        Self::calculate_stats(
+            "WHATWG Streams Pipeline & Backpressure",
+            iterations,
+            times,
+            "20 chunks queued and piped to WritableStream".to_string(),
+        )
+    }
+
     fn calculate_stats(
         name: &str,
         iterations: usize,
@@ -701,7 +763,7 @@ mod tests {
     #[test]
     fn test_benchmark_suite_runs() {
         let results = BenchmarkSuite::run_all();
-        assert_eq!(results.len(), 16);
+        assert_eq!(results.len(), 18);
         for res in results {
             println!(
                 "BENCHMARK: {:<42} | {:>8.1} µs | {:>10.0} ops/s | {}",

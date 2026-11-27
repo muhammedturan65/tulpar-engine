@@ -1542,10 +1542,366 @@ impl DomBridge {
                 globalThis.Node = Node;
                 globalThis.Element = Element;
                 globalThis.document = doc;
+
+                // 11. URL and URLSearchParams
+                function URLSearchParams(init) {
+                    this._entries = [];
+                    if (typeof init === "string") {
+                        var q = init.indexOf("?") === 0 ? init.slice(1) : init;
+                        if (q.length > 0) {
+                            var pairs = q.split("&");
+                            for (var i = 0; i < pairs.length; i++) {
+                                var p = pairs[i].split("=");
+                                this._entries.push([p[0] || "", p[1] || ""]);
+                            }
+                        }
+                    } else if (Array.isArray(init)) {
+                        for (var i = 0; i < init.length; i++) {
+                            this._entries.push([String(init[i][0]), String(init[i][1])]);
+                        }
+                    }
+                }
+                URLSearchParams.prototype.get = function(name) {
+                    for (var i = 0; i < this._entries.length; i++) {
+                        if (this._entries[i][0] === name) return this._entries[i][1];
+                    }
+                    return null;
+                };
+                URLSearchParams.prototype.getAll = function(name) {
+                    var res = [];
+                    for (var i = 0; i < this._entries.length; i++) {
+                        if (this._entries[i][0] === name) res.push(this._entries[i][1]);
+                    }
+                    return res;
+                };
+                URLSearchParams.prototype.has = function(name) {
+                    for (var i = 0; i < this._entries.length; i++) {
+                        if (this._entries[i][0] === name) return true;
+                    }
+                    return false;
+                };
+                URLSearchParams.prototype.set = function(name, val) {
+                    var found = false;
+                    for (var i = 0; i < this._entries.length; i++) {
+                        if (this._entries[i][0] === name) {
+                            if (!found) {
+                                this._entries[i][1] = String(val);
+                                found = true;
+                            } else {
+                                this._entries.splice(i, 1);
+                                i--;
+                            }
+                        }
+                    }
+                    if (!found) this._entries.push([String(name), String(val)]);
+                };
+                URLSearchParams.prototype.append = function(name, val) {
+                    this._entries.push([String(name), String(val)]);
+                };
+                URLSearchParams.prototype.delete = function(name) {
+                    for (var i = 0; i < this._entries.length; i++) {
+                        if (this._entries[i][0] === name) {
+                            this._entries.splice(i, 1);
+                            i--;
+                        }
+                    }
+                };
+                URLSearchParams.prototype.toString = function() {
+                    var pairs = [];
+                    for (var i = 0; i < this._entries.length; i++) {
+                        pairs.push(this._entries[i][0] + "=" + this._entries[i][1]);
+                    }
+                    return pairs.join("&");
+                };
+                globalThis.URLSearchParams = URLSearchParams;
+
+                function URL(url, base) {
+                    var full = url;
+                    if (base) {
+                        if (url.indexOf("http://") !== 0 && url.indexOf("https://") !== 0) {
+                            var b = base.slice(-1) === "/" ? base : base + "/";
+                            full = b + url;
+                        }
+                    }
+                    this.href = full;
+                    var protoIdx = full.indexOf("://");
+                    this.protocol = protoIdx !== -1 ? full.slice(0, protoIdx + 1) : "";
+                    var rest = protoIdx !== -1 ? full.slice(protoIdx + 3) : full;
+                    var slashIdx = rest.indexOf("/");
+                    var authority = slashIdx !== -1 ? rest.slice(0, slashIdx) : rest;
+                    var pathQueryHash = slashIdx !== -1 ? rest.slice(slashIdx) : "/";
+                    this.host = authority;
+                    this.hostname = authority.split(":")[0];
+                    this.port = authority.split(":")[1] || "";
+                    this.origin = this.protocol + "//" + this.host;
+
+                    var hashIdx = pathQueryHash.indexOf("#");
+                    this.hash = hashIdx !== -1 ? pathQueryHash.slice(hashIdx) : "";
+                    var pathQuery = hashIdx !== -1 ? pathQueryHash.slice(0, hashIdx) : pathQueryHash;
+
+                    var queryIdx = pathQuery.indexOf("?");
+                    this.search = queryIdx !== -1 ? pathQuery.slice(queryIdx) : "";
+                    this.pathname = queryIdx !== -1 ? pathQuery.slice(0, queryIdx) : pathQuery;
+                    this.searchParams = new URLSearchParams(this.search);
+                }
+                globalThis.URL = URL;
+
+                // 12. History API
+                function History() {
+                    this.length = 1;
+                    this.state = null;
+                }
+                History.prototype.pushState = function(state, title, url) {
+                    this.state = state;
+                    this.length++;
+                };
+                History.prototype.replaceState = function(state, title, url) {
+                    this.state = state;
+                };
+                History.prototype.back = function() {};
+                History.prototype.forward = function() {};
+                History.prototype.go = function(delta) {};
+                globalThis.History = History;
+                globalThis.history = new History();
+
+                // 13. WebSocket API
+                function WebSocket(url) {
+                    if (url.indexOf("ws://") !== 0 && url.indexOf("wss://") !== 0) {
+                        throw new SyntaxError("The URL scheme must be 'ws' or 'wss'");
+                    }
+                    this.url = url;
+                    this.readyState = 0; // CONNECTING
+                    this.onopen = null;
+                    this.onmessage = null;
+                    this.onerror = null;
+                    this.onclose = null;
+                }
+                WebSocket.CONNECTING = 0;
+                WebSocket.OPEN = 1;
+                WebSocket.CLOSING = 2;
+                WebSocket.CLOSED = 3;
+                WebSocket.prototype.send = function(data) {
+                    if (this.readyState !== 1) throw new Error("InvalidStateError: WebSocket is not open");
+                };
+                WebSocket.prototype.close = function(code, reason) {
+                    this.readyState = 3;
+                };
+                globalThis.WebSocket = WebSocket;
+
+                // 14. WHATWG Streams API
+                function ReadableStream(underlyingSource) {
+                    this.locked = false;
+                    this._queue = [];
+                    this._closed = false;
+                    var self = this;
+                    var controller = {
+                        enqueue: function(chunk) {
+                            if (self._closed) throw new TypeError("Cannot enqueue chunk into closed ReadableStream");
+                            self._queue.push(chunk);
+                        },
+                        close: function() {
+                            self._closed = true;
+                        },
+                        error: function(e) {
+                            self._error = e;
+                        }
+                    };
+                    if (underlyingSource && typeof underlyingSource.start === "function") {
+                        underlyingSource.start(controller);
+                    }
+                }
+                ReadableStream.prototype.getReader = function() {
+                    if (this.locked) throw new TypeError("ReadableStream is locked");
+                    this.locked = true;
+                    var stream = this;
+                    return {
+                        read: function() {
+                            if (stream._queue.length > 0) {
+                                return Promise.resolve({ value: stream._queue.shift(), done: false });
+                            } else if (stream._closed) {
+                                return Promise.resolve({ value: undefined, done: true });
+                            } else {
+                                return Promise.resolve({ value: undefined, done: false });
+                            }
+                        },
+                        releaseLock: function() {
+                            stream.locked = false;
+                        }
+                    };
+                };
+                ReadableStream.prototype.pipeTo = function(dest) {
+                    var reader = this.getReader();
+                    var writer = dest.getWriter();
+                    function pump() {
+                        return reader.read().then(function(res) {
+                            if (res.done) {
+                                return writer.close();
+                            }
+                            return writer.write(res.value).then(pump);
+                        });
+                    }
+                    return pump();
+                };
+                globalThis.ReadableStream = ReadableStream;
+
+                function WritableStream() {
+                    this.locked = false;
+                    this._written = [];
+                    this._closed = false;
+                }
+                WritableStream.prototype.getWriter = function() {
+                    if (this.locked) throw new TypeError("WritableStream is locked");
+                    this.locked = true;
+                    var stream = this;
+                    return {
+                        write: function(chunk) {
+                            if (stream._closed) return Promise.reject(new TypeError("Stream closed"));
+                            stream._written.push(chunk);
+                            return Promise.resolve();
+                        },
+                        close: function() {
+                            stream._closed = true;
+                            stream.locked = false;
+                            return Promise.resolve();
+                        },
+                        releaseLock: function() {
+                            stream.locked = false;
+                        }
+                    };
+                };
+                globalThis.WritableStream = WritableStream;
+
+                function TransformStream() {
+                    var self = this;
+                    this.writable = new WritableStream();
+                    this.readable = new ReadableStream({
+                        start: function(controller) {
+                            self._controller = controller;
+                        }
+                    });
+                }
+                globalThis.TransformStream = TransformStream;
+
+                // 15. Observers API
+                function MutationObserver(callback) {
+                    this._callback = callback;
+                    this._records = [];
+                }
+                MutationObserver.prototype.observe = function(target, options) {};
+                MutationObserver.prototype.disconnect = function() { this._records = []; };
+                MutationObserver.prototype.takeRecords = function() {
+                    var r = this._records;
+                    this._records = [];
+                    return r;
+                };
+                globalThis.MutationObserver = MutationObserver;
+
+                function ResizeObserver(callback) {
+                    this._callback = callback;
+                }
+                ResizeObserver.prototype.observe = function(target) {};
+                ResizeObserver.prototype.unobserve = function(target) {};
+                ResizeObserver.prototype.disconnect = function() {};
+                globalThis.ResizeObserver = ResizeObserver;
+
+                function IntersectionObserver(callback, options) {
+                    this._callback = callback;
+                    this.thresholds = (options && options.threshold) ? (Array.isArray(options.threshold) ? options.threshold : [options.threshold]) : [0];
+                }
+                IntersectionObserver.prototype.observe = function(target) {};
+                IntersectionObserver.prototype.unobserve = function(target) {};
+                IntersectionObserver.prototype.disconnect = function() {};
+                globalThis.IntersectionObserver = IntersectionObserver;
+
+                // 16. AbortController & AbortSignal
+                function AbortSignal() {
+                    this.aborted = false;
+                    this.reason = undefined;
+                    this.onabort = null;
+                }
+                AbortSignal.prototype.throwIfAborted = function() {
+                    if (this.aborted) throw this.reason || new Error("AbortError");
+                };
+                globalThis.AbortSignal = AbortSignal;
+
+                function AbortController() {
+                    this.signal = new AbortSignal();
+                }
+                AbortController.prototype.abort = function(reason) {
+                    if (!this.signal.aborted) {
+                        this.signal.aborted = true;
+                        this.signal.reason = reason || new Error("The operation was aborted");
+                        if (typeof this.signal.onabort === "function") {
+                            this.signal.onabort(new Event("abort"));
+                        }
+                    }
+                };
+                globalThis.AbortController = AbortController;
+
+                // 17. BroadcastChannel & MessageChannel
+                function BroadcastChannel(name) {
+                    this.name = String(name);
+                    this.onmessage = null;
+                }
+                BroadcastChannel.prototype.postMessage = function(msg) {};
+                BroadcastChannel.prototype.close = function() {};
+                globalThis.BroadcastChannel = BroadcastChannel;
+
+                function MessagePort() {
+                    this.onmessage = null;
+                }
+                MessagePort.prototype.postMessage = function(msg) {};
+                MessagePort.prototype.close = function() {};
+
+                function MessageChannel() {
+                    this.port1 = new MessagePort();
+                    this.port2 = new MessagePort();
+                }
+                globalThis.MessageChannel = MessageChannel;
+
+                // 18. Performance API
+                globalThis.performance = {
+                    _start: Date.now(),
+                    now: function() { return Date.now() - this._start; },
+                    mark: function(name) {},
+                    measure: function(name) {}
+                };
+
+                // 19. Web Components & Shadow DOM
+                function ShadowRoot(host, mode) {
+                    this.host = host;
+                    this.mode = mode;
+                }
+                Element.prototype.attachShadow = function(init) {
+                    var mode = (init && init.mode) || "open";
+                    var shadow = new ShadowRoot(this, mode);
+                    this.shadowRoot = mode === "open" ? shadow : null;
+                    return shadow;
+                };
+
+                function CustomElementRegistry() {
+                    this._defs = new Map();
+                }
+                CustomElementRegistry.prototype.define = function(name, constructor) {
+                    if (name.indexOf("-") === -1) throw new SyntaxError("Custom element name must contain hyphen");
+                    if (this._defs.has(name)) throw new Error("NotSupportedError: already defined");
+                    this._defs.set(name, constructor);
+                };
+                CustomElementRegistry.prototype.get = function(name) {
+                    return this._defs.get(name);
+                };
+                CustomElementRegistry.prototype.whenDefined = function(name) {
+                    return Promise.resolve(this._defs.get(name));
+                };
+                globalThis.customElements = new CustomElementRegistry();
             })();
         "##;
 
         runtime.execute_script(bootstrap_script)?;
+
+        // Install WebAssembly MVP API
+        let wasm_api = crate::wasm::WasmApi::new();
+        wasm_api.install(runtime)?;
 
         Ok(())
     }
