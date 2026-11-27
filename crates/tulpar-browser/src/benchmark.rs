@@ -12,10 +12,13 @@ use std::time::{Duration, Instant};
 use tulpar_core::{Point, Rect, Size};
 use tulpar_css::{CssParser, OriginKind};
 use tulpar_devtools::{AxTree, CdpDispatcher, CdpRequest};
+use tulpar_embed::TulparEngine;
 use tulpar_html::HtmlParser;
 use tulpar_js::wasm::{WasmInstance, WasmModule, WasmValue};
 use tulpar_js::web_apis::{ReadableStream, StreamChunk, WritableStream};
 use tulpar_layout::typography::shaping::FontShaper;
+use tulpar_media::demuxer::MediaDemuxer;
+use tulpar_media::sync::AudioVideoSyncEngine;
 use tulpar_net::cache::{CachePartitionKey, CacheResponseData, HttpCache};
 use tulpar_net::h2::{flags, FrameType, H2Frame};
 use tulpar_net::HeaderMap;
@@ -60,6 +63,8 @@ impl BenchmarkSuite {
             Self::bench_corb_security_inspection(),
             Self::bench_wasm_compilation_and_execution(),
             Self::bench_streams_piping_throughput(),
+            Self::bench_media_demux_and_av_sync(),
+            Self::bench_embed_osr_render_pipeline(),
             Self::bench_ipc_channel_throughput(),
             Self::bench_cdp_dispatcher(),
         ]
@@ -722,6 +727,67 @@ impl BenchmarkSuite {
         )
     }
 
+    /// Benchmarks WebM container demuxing and A/V clock synchronization (1,000 iterations).
+    pub fn bench_media_demux_and_av_sync() -> BenchmarkResult {
+        let webm_bytes = [0x1A, 0x45, 0xDF, 0xA3, 0x01, 0x00, 0x00, 0x00];
+        let iterations = 1000;
+        let mut times = Vec::with_capacity(iterations);
+
+        for _ in 0..iterations {
+            let start = Instant::now();
+            let demuxer = MediaDemuxer::parse(&webm_bytes).expect("Demux WebM");
+            let packets = demuxer.extract_packets(&webm_bytes, 10);
+            let mut sync = AudioVideoSyncEngine::new();
+            sync.set_audio_clock(0.150);
+            for p in &packets {
+                let _action = sync.evaluate_video_pts(p.pts_secs);
+            }
+            times.push(start.elapsed());
+        }
+
+        Self::calculate_stats(
+            "Media Demuxing & A/V Clock Synchronization",
+            iterations,
+            times,
+            "WebM demux + 10-frame PTS pacing".to_string(),
+        )
+    }
+
+    /// Benchmarks Embedded SDK WebView HTML layout and OSR rasterization (50 iterations).
+    pub fn bench_embed_osr_render_pipeline() -> BenchmarkResult {
+        let html = r#"
+            <!DOCTYPE html>
+            <html>
+            <head><title>OSR Benchmark</title></head>
+            <body>
+                <h1>Tulpar Embedded Engine</h1>
+                <p>High performance offscreen software rendering into native memory buffer.</p>
+            </body>
+            </html>
+        "#;
+
+        let iterations = 50;
+        let mut times = Vec::with_capacity(iterations);
+        let mut buffer = vec![0u8; 400 * 300 * 4];
+
+        for _ in 0..iterations {
+            let start = Instant::now();
+            let engine = TulparEngine::new();
+            let ctx = engine.create_context();
+            let mut webview = ctx.create_webview(400, 300);
+            let _ = webview.load_html(html, None);
+            let _ = webview.render_to_buffer(&mut buffer, 400 * 4);
+            times.push(start.elapsed());
+        }
+
+        Self::calculate_stats(
+            "Embedded SDK Offscreen Rendering (OSR)",
+            iterations,
+            times,
+            "400x300 RGBA offscreen pixel rasterization".to_string(),
+        )
+    }
+
     fn calculate_stats(
         name: &str,
         iterations: usize,
@@ -763,7 +829,7 @@ mod tests {
     #[test]
     fn test_benchmark_suite_runs() {
         let results = BenchmarkSuite::run_all();
-        assert_eq!(results.len(), 18);
+        assert_eq!(results.len(), 20);
         for res in results {
             println!(
                 "BENCHMARK: {:<42} | {:>8.1} µs | {:>10.0} ops/s | {}",

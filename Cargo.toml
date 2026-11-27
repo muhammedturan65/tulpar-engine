@@ -13,6 +13,8 @@ members = [
     "crates/tulpar-storage",
     "crates/tulpar-process",
     "crates/tulpar-devtools",
+    "crates/tulpar-media",
+    "crates/tulpar-embed",
 ]
 resolver = "2"
 
@@ -37,3 +39,5 @@ tulpar-net = { path = "crates/tulpar-net" }
 tulpar-storage = { path = "crates/tulpar-storage" }
 tulpar-process = { path = "crates/tulpar-process" }
 tulpar-devtools = { path = "crates/tulpar-devtools" }
+tulpar-media = { path = "crates/tulpar-media" }
+tulpar-embed = { path = "crates/tulpar-embed" }

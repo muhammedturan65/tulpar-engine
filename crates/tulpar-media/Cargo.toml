@@ -1,0 +1,9 @@
+[package]
+name = "tulpar-media"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Tulpar Engine Media pipeline, container demuxing, A/V clock sync, and WebAudio"
+
+[dependencies]

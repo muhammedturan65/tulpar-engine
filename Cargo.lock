@@ -1346,9 +1346,11 @@ dependencies = [
  "tulpar-css",
  "tulpar-devtools",
  "tulpar-dom",
+ "tulpar-embed",
  "tulpar-html",
  "tulpar-js",
  "tulpar-layout",
+ "tulpar-media",
  "tulpar-net",
  "tulpar-paint",
  "tulpar-process",
@@ -1395,6 +1397,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "tulpar-embed"
+version = "0.1.0"
+dependencies = [
+ "tulpar-core",
+ "tulpar-css",
+ "tulpar-dom",
+ "tulpar-html",
+ "tulpar-layout",
+ "tulpar-media",
+ "tulpar-paint",
+ "tulpar-storage",
+ "tulpar-style",
+]
+
+[[package]]
 name = "tulpar-html"
 version = "0.1.0"
 dependencies = [
@@ -1428,6 +1445,10 @@ dependencies = [
  "tulpar-html",
  "tulpar-style",
 ]
+
+[[package]]
+name = "tulpar-media"
+version = "0.1.0"
 
 [[package]]
 name = "tulpar-net"

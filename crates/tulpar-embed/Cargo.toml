@@ -1,0 +1,21 @@
+[package]
+name = "tulpar-embed"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Tulpar Engine Embeddable SDK and Stable C-ABI (tulpar.h) for offscreen rendering and native host integration"
+
+[lib]
+crate-type = ["lib", "staticlib", "cdylib"]
+
+[dependencies]
+tulpar-core = { workspace = true }
+tulpar-dom = { workspace = true }
+tulpar-html = { workspace = true }
+tulpar-css = { workspace = true }
+tulpar-style = { workspace = true }
+tulpar-layout = { workspace = true }
+tulpar-paint = { workspace = true }
+tulpar-storage = { workspace = true }
+tulpar-media = { workspace = true }
