@@ -9,7 +9,7 @@
 
 ---
 
-## 🇹🇷 Türkçe Açıklama
+## :tr: Türkçe Açıklama
 
 ### Türkiye'nin Bağımsız, Modern ve Bellek Güvenli Web Tarayıcı Motoru
 
