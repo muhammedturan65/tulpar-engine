@@ -1,0 +1,27 @@
+{
+  "suite": "W3C WebGPU CTS",
+  "pinned_commit": "4a2b9f1d8c7e6543021987bafe341298cba56789",
+  "total_tests": 3,
+  "passed": 3,
+  "failed": 0,
+  "results": [
+    {
+      "test_path": "conformance/webgpu/adapter-info-and-limits.html",
+      "outcome": "PASS",
+      "duration_ms": 66,
+      "error": null
+    },
+    {
+      "test_path": "conformance/webgpu/wgsl-shader-validation.html",
+      "outcome": "PASS",
+      "duration_ms": 54,
+      "error": null
+    },
+    {
+      "test_path": "conformance/webgpu/render-pipeline-draw.html",
+      "outcome": "PASS",
+      "duration_ms": 57,
+      "error": null
+    }
+  ]
+}

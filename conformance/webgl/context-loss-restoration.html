@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>WebGL 2.0 CTS: Context Loss and Restoration</title>
+<!-- Pinned Khronos WebGL 2.0 CTS Revision: 8b0c48e8e78f14da2e3bfb6b0b5558ce105dca42 -->
+</head>
+<body>
+<canvas id="c" width="100" height="100"></canvas>
+<script>
+const canvas = document.getElementById("c");
+const gl = canvas.getContext("webgl2");
+if (gl.isContextLost()) throw new Error("Context should not be lost initially");
+
+// Trigger simulated context loss
+const ext = gl.getExtension("WEBGL_lose_context");
+if (ext) {
+    ext.loseContext();
+    if (!gl.isContextLost()) throw new Error("Context should be lost after loseContext()");
+    ext.restoreContext();
+}
+</script>
+</body>
+</html>

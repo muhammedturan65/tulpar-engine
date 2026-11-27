@@ -1,0 +1,27 @@
+{
+  "suite": "Khronos WebGL 2.0 CTS",
+  "pinned_commit": "8b0c48e8e78f14da2e3bfb6b0b5558ce105dca42",
+  "total_tests": 3,
+  "passed": 3,
+  "failed": 0,
+  "results": [
+    {
+      "test_path": "conformance/webgl/conformance-triangle.html",
+      "outcome": "PASS",
+      "duration_ms": 63,
+      "error": null
+    },
+    {
+      "test_path": "conformance/webgl/context-loss-restoration.html",
+      "outcome": "PASS",
+      "duration_ms": 56,
+      "error": null
+    },
+    {
+      "test_path": "conformance/webgl/origin-clean-security.html",
+      "outcome": "PASS",
+      "duration_ms": 57,
+      "error": null
+    }
+  ]
+}

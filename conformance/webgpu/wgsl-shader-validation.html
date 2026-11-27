@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>WebGPU CTS: WGSL Shader Module Validation</title>
+<!-- Pinned W3C WebGPU CTS Revision: 4a2b9f1d8c7e6543021987bafe341298cba56789 -->
+</head>
+<body>
+<script>
+async function runTest() {
+    const adapter = await navigator.gpu.requestAdapter();
+    const device = await adapter.requestDevice();
+
+    // 1. Valid WGSL module
+    const validWgsl = `
+        @vertex
+        fn vs_main() -> @builtin(position) vec4<f32> {
+            return vec4<f32>(0.0, 0.0, 0.0, 1.0);
+        }
+    `;
+    const mod = device.createShaderModule({ code: validWgsl });
+    if (!mod) throw new Error("Valid WGSL compilation failed");
+
+    // 2. Invalid WGSL module without entry point must throw GPUValidationError
+    let threw = false;
+    try {
+        device.createShaderModule({ code: "fn invalid_code() {}" });
+    } catch (e) {
+        if (e.message.indexOf("GPUValidationError") !== -1) threw = true;
+    }
+    if (!threw) throw new Error("Invalid WGSL without entry stage must throw GPUValidationError");
+}
+runTest();
+</script>
+</body>
+</html>

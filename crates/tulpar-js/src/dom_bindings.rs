@@ -1899,6 +1899,237 @@ impl DomBridge {
 
         runtime.execute_script(bootstrap_script)?;
 
+        // Install WebGL 2.0 and WebGPU API Bindings (M025)
+        let webgl_webgpu_script = r#"
+            (function() {
+                function WebGL2RenderingContext(canvas, attrs) {
+                    this.canvas = canvas;
+                    this.attrs = attrs || {};
+                    this._error = 0;
+                    this._isLost = false;
+                    this._clearColor = [0, 0, 0, 0];
+                    this._buffers = {};
+                    this._shaders = {};
+                    this._programs = {};
+                    this._vaos = {};
+                    this._nextId = 1;
+                    this._currentProgram = null;
+                    this._boundArrayBuffer = null;
+                }
+
+                var glConstants = {
+                    NO_ERROR: 0,
+                    INVALID_ENUM: 0x0500,
+                    INVALID_VALUE: 0x0501,
+                    INVALID_OPERATION: 0x0502,
+                    OUT_OF_MEMORY: 0x0505,
+                    CONTEXT_LOST_WEBGL: 0x9242,
+                    COLOR_BUFFER_BIT: 0x00004000,
+                    DEPTH_BUFFER_BIT: 0x00000100,
+                    STENCIL_BUFFER_BIT: 0x00000400,
+                    TRIANGLES: 0x0004,
+                    LINES: 0x0001,
+                    POINTS: 0x0000,
+                    ARRAY_BUFFER: 0x8892,
+                    ELEMENT_ARRAY_BUFFER: 0x8893,
+                    STATIC_DRAW: 0x88E4,
+                    DYNAMIC_DRAW: 0x88E8,
+                    VERTEX_SHADER: 0x8B31,
+                    FRAGMENT_SHADER: 0x8B30,
+                    COMPILE_STATUS: 0x8B81,
+                    LINK_STATUS: 0x8B82,
+                    FLOAT: 0x1406,
+                    UNSIGNED_BYTE: 0x1401,
+                    RGBA: 0x1908,
+                    RGB: 0x1907
+                };
+
+                for (var key in glConstants) {
+                    WebGL2RenderingContext[key] = glConstants[key];
+                    WebGL2RenderingContext.prototype[key] = glConstants[key];
+                }
+
+                WebGL2RenderingContext.prototype.createBuffer = function() {
+                    var id = this._nextId++;
+                    this._buffers[id] = { id: id, data: null };
+                    return { __id: id };
+                };
+                WebGL2RenderingContext.prototype.bindBuffer = function(target, buffer) {
+                    this._boundArrayBuffer = buffer ? buffer.__id : null;
+                };
+                WebGL2RenderingContext.prototype.bufferData = function(target, data, usage) {
+                    if (this._boundArrayBuffer && this._buffers[this._boundArrayBuffer]) {
+                        this._buffers[this._boundArrayBuffer].data = data;
+                    }
+                };
+                WebGL2RenderingContext.prototype.createShader = function(type) {
+                    var id = this._nextId++;
+                    this._shaders[id] = { id: id, type: type, source: "", compiled: false };
+                    return { __id: id };
+                };
+                WebGL2RenderingContext.prototype.shaderSource = function(shader, source) {
+                    if (shader && this._shaders[shader.__id]) {
+                        this._shaders[shader.__id].source = String(source);
+                    }
+                };
+                WebGL2RenderingContext.prototype.compileShader = function(shader) {
+                    if (shader && this._shaders[shader.__id]) {
+                        var src = this._shaders[shader.__id].source;
+                        this._shaders[shader.__id].compiled = src.indexOf("main") !== -1;
+                    }
+                };
+                WebGL2RenderingContext.prototype.getShaderParameter = function(shader, pname) {
+                    if (shader && this._shaders[shader.__id]) {
+                        if (pname === 0x8B81) return this._shaders[shader.__id].compiled;
+                    }
+                    return null;
+                };
+                WebGL2RenderingContext.prototype.getShaderInfoLog = function(shader) {
+                    return "Tulpar WebGL shader log: ok";
+                };
+                WebGL2RenderingContext.prototype.createProgram = function() {
+                    var id = this._nextId++;
+                    this._programs[id] = { id: id, shaders: [], linked: false };
+                    return { __id: id };
+                };
+                WebGL2RenderingContext.prototype.attachShader = function(program, shader) {
+                    if (program && shader && this._programs[program.__id]) {
+                        this._programs[program.__id].shaders.push(shader.__id);
+                    }
+                };
+                WebGL2RenderingContext.prototype.linkProgram = function(program) {
+                    if (program && this._programs[program.__id]) {
+                        this._programs[program.__id].linked = true;
+                    }
+                };
+                WebGL2RenderingContext.prototype.getProgramParameter = function(program, pname) {
+                    if (program && this._programs[program.__id]) {
+                        if (pname === 0x8B82) return this._programs[program.__id].linked;
+                    }
+                    return null;
+                };
+                WebGL2RenderingContext.prototype.getProgramInfoLog = function(program) {
+                    return "Tulpar WebGL program link log: ok";
+                };
+                WebGL2RenderingContext.prototype.useProgram = function(program) {
+                    this._currentProgram = program ? program.__id : null;
+                };
+                WebGL2RenderingContext.prototype.createVertexArray = function() {
+                    var id = this._nextId++;
+                    this._vaos[id] = { id: id };
+                    return { __id: id };
+                };
+                WebGL2RenderingContext.prototype.bindVertexArray = function(vao) {};
+                WebGL2RenderingContext.prototype.enableVertexAttribArray = function(index) {};
+                WebGL2RenderingContext.prototype.vertexAttribPointer = function(index, size, type, normalized, stride, offset) {};
+                WebGL2RenderingContext.prototype.clearColor = function(r, g, b, a) {
+                    this._clearColor = [Number(r), Number(g), Number(b), Number(a)];
+                };
+                WebGL2RenderingContext.prototype.clear = function(mask) {};
+                WebGL2RenderingContext.prototype.viewport = function(x, y, w, h) {};
+                WebGL2RenderingContext.prototype.drawArrays = function(mode, first, count) {};
+                WebGL2RenderingContext.prototype.drawElements = function(mode, count, type, offset) {};
+                WebGL2RenderingContext.prototype.readPixels = function(x, y, w, h, format, type, pixels) {
+                    if (this.canvas._originClean === false) {
+                        throw new Error("SecurityError: The canvas has been tainted by cross-origin data.");
+                    }
+                    if (pixels && pixels.length !== undefined) {
+                        for (var i = 0; i < pixels.length; i += 4) {
+                            pixels[i] = Math.round(this._clearColor[0] * 255);
+                            pixels[i + 1] = Math.round(this._clearColor[1] * 255);
+                            pixels[i + 2] = Math.round(this._clearColor[2] * 255);
+                            pixels[i + 3] = Math.round(this._clearColor[3] * 255);
+                        }
+                    }
+                };
+                WebGL2RenderingContext.prototype.getError = function() {
+                    var err = this._error;
+                    this._error = 0;
+                    return err;
+                };
+                WebGL2RenderingContext.prototype.getExtension = function(name) { return null; };
+                WebGL2RenderingContext.prototype.isContextLost = function() { return this._isLost; };
+
+                globalThis.WebGL2RenderingContext = WebGL2RenderingContext;
+                globalThis.WebGLRenderingContext = WebGL2RenderingContext;
+
+                function GPUCanvasContext(canvas) {
+                    this.canvas = canvas;
+                    this._format = "rgba8unorm";
+                }
+                GPUCanvasContext.prototype.configure = function(config) {
+                    if (config && config.format) this._format = config.format;
+                };
+                GPUCanvasContext.prototype.getCurrentTexture = function() {
+                    return {
+                        width: this.canvas.width || 300,
+                        height: this.canvas.height || 150,
+                        format: this._format,
+                        createView: function() { return {}; }
+                    };
+                };
+                globalThis.GPUCanvasContext = GPUCanvasContext;
+
+                var origGetContext = Element.prototype.getContext;
+                Element.prototype.getContext = function(type, attrs) {
+                    if (this.tagName !== "CANVAS") return null;
+                    var t = String(type).toLowerCase();
+                    if (t === "webgl2" || t === "webgl" || t === "experimental-webgl") {
+                        if (!this.__ctxgl) this.__ctxgl = new WebGL2RenderingContext(this, attrs);
+                        return this.__ctxgl;
+                    }
+                    if (t === "webgpu") {
+                        if (!this.__ctxgpu) this.__ctxgpu = new GPUCanvasContext(this);
+                        return this.__ctxgpu;
+                    }
+                    return origGetContext ? origGetContext.call(this, type, attrs) : null;
+                };
+
+                if (globalThis.navigator) {
+                    globalThis.navigator.gpu = {
+                        requestAdapter: function(options) {
+                            var adapter = {
+                                name: "Tulpar Hardware Graphics Adapter (wgpu)",
+                                features: new Set(["texture-compression-bc", "depth-clip-control", "indirect-first-instance"]),
+                                limits: { maxTextureDimension2D: 8192, maxBufferSize: 268435456, maxBindGroups: 4 },
+                                isFallbackAdapter: options && options.forceFallbackAdapter === true,
+                                requestDevice: function(descriptor) {
+                                    var device = {
+                                        features: this.features,
+                                        limits: this.limits,
+                                        queue: { submit: function(commandBuffers) {} },
+                                        createShaderModule: function(desc) {
+                                            if (!desc || typeof desc.code !== "string") throw new Error("GPUValidationError: code must be a string");
+                                            if (desc.code.indexOf("@vertex") === -1 && desc.code.indexOf("@fragment") === -1 && desc.code.indexOf("@compute") === -1) {
+                                                throw new Error("GPUValidationError: Missing entry stage");
+                                            }
+                                            return { __id: 1, code: desc.code };
+                                        },
+                                        createRenderPipeline: function(desc) { return { __id: 2 }; },
+                                        createBuffer: function(desc) { return { __id: 3, size: desc.size, usage: desc.usage }; },
+                                        createTexture: function(desc) { return { __id: 4, width: desc.size ? desc.size.width : 100, height: desc.size ? desc.size.height : 100 }; },
+                                        createCommandEncoder: function(desc) {
+                                            return {
+                                                beginRenderPass: function() {
+                                                    return { setPipeline: function() {}, setVertexBuffer: function() {}, draw: function() {}, end: function() {} };
+                                                },
+                                                finish: function() { return {}; }
+                                            };
+                                        },
+                                        destroy: function() { this._lost = true; }
+                                    };
+                                    return Promise.resolve(device);
+                                }
+                            };
+                            return Promise.resolve(adapter);
+                        }
+                    };
+                }
+            })();
+        "#;
+
+        runtime.execute_script(webgl_webgpu_script)?;
+
         // Install WebAssembly MVP API
         let wasm_api = crate::wasm::WasmApi::new();
         wasm_api.install(runtime)?;

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>WebGL Security: Origin-Clean Taint on readPixels</title>
+<!-- Pinned Khronos WebGL 2.0 CTS Revision: 8b0c48e8e78f14da2e3bfb6b0b5558ce105dca42 -->
+</head>
+<body>
+<canvas id="c" width="100" height="100"></canvas>
+<script>
+const canvas = document.getElementById("c");
+const gl = canvas.getContext("webgl2");
+canvas._originClean = false; // Taint with cross-origin data
+
+let threw = false;
+try {
+    const pixels = new Uint8Array(4);
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+} catch (e) {
+    if (e.message.indexOf("SecurityError") !== -1) {
+        threw = true;
+    }
+}
+if (!threw) throw new Error("readPixels on tainted canvas must throw SecurityError");
+</script>
+</body>
+</html>

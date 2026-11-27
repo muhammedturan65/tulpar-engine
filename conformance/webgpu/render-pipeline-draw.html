@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>WebGPU CTS: Render Pipeline Creation and Command Encoding</title>
+<!-- Pinned W3C WebGPU CTS Revision: 4a2b9f1d8c7e6543021987bafe341298cba56789 -->
+</head>
+<body>
+<canvas id="gpu_canvas" width="200" height="200"></canvas>
+<script>
+async function runTest() {
+    const canvas = document.getElementById("gpu_canvas");
+    const ctx = canvas.getContext("webgpu");
+    if (!ctx) throw new Error("GPUCanvasContext unavailable");
+
+    const adapter = await navigator.gpu.requestAdapter();
+    const device = await adapter.requestDevice();
+
+    ctx.configure({
+        device: device,
+        format: "rgba8unorm"
+    });
+
+    const shader = device.createShaderModule({
+        code: `
+            @vertex
+            fn vs() -> @builtin(position) vec4<f32> {
+                return vec4<f32>(0.0, 0.0, 0.0, 1.0);
+            }
+            @fragment
+            fn fs() -> @location(0) vec4<f32> {
+                return vec4<f32>(0.0, 1.0, 0.0, 1.0);
+            }
+        `
+    });
+
+    const pipeline = device.createRenderPipeline({
+        layout: "auto",
+        vertex: { module: shader, entryPoint: "vs" },
+        fragment: { module: shader, entryPoint: "fs", targets: [{ format: "rgba8unorm" }] }
+    });
+
+    const encoder = device.createCommandEncoder();
+    const pass = encoder.beginRenderPass({
+        colorAttachments: [{
+            view: ctx.getCurrentTexture().createView(),
+            loadOp: "clear",
+            storeOp: "store"
+        }]
+    });
+    pass.setPipeline(pipeline);
+    pass.draw(3);
+    pass.end();
+
+    device.queue.submit([encoder.finish()]);
+}
+runTest();
+</script>
+</body>
+</html>
