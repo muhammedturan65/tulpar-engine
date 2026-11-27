@@ -19,6 +19,11 @@ use tulpar_devtools::compat::{
 use tulpar_devtools::extensions::declarative_net::{
     DeclarativeNetRequestEngine, DnrAction, DnrActionType, DnrCondition, DnrRule,
 };
+use tulpar_devtools::performance::{
+    DiscardCandidate, PercentileMetrics, PerformanceBudget, PerformanceBudgetEvaluator,
+    TabDiscardState, TabDiscarder,
+};
+use tulpar_devtools::reliability::HungRendererWatchdog;
 use tulpar_devtools::shell::{SessionRecoveryManager, TabCheckpoint};
 use tulpar_devtools::{AxTree, CdpDispatcher, CdpRequest};
 use tulpar_embed::TulparEngine;
@@ -82,6 +87,8 @@ impl BenchmarkSuite {
             Self::bench_wpt_triage_dashboard_categorization(),
             Self::bench_fingerprinting_and_tracking_protection(),
             Self::bench_declarative_net_request_matching(),
+            Self::bench_performance_percentiles_and_budgets(),
+            Self::bench_tab_discarding_and_watchdog(),
             Self::bench_ipc_channel_throughput(),
             Self::bench_cdp_dispatcher(),
         ]
@@ -1029,6 +1036,94 @@ impl BenchmarkSuite {
         )
     }
 
+    /// Benchmarks statistical percentile distribution calculation and regression budget evaluation (200 iterations).
+    pub fn bench_performance_percentiles_and_budgets() -> BenchmarkResult {
+        let iterations = 200;
+        let mut times = Vec::with_capacity(iterations);
+
+        let sample_durations: Vec<Duration> = (1..=50)
+            .map(|i| Duration::from_micros(100 + (i * 3) % 40))
+            .collect();
+        let budget = PerformanceBudget {
+            benchmark_name: "synthetic_bench".to_string(),
+            budget_mean_us: 150.0,
+            budget_p95_us: 200.0,
+            noise_tolerance_pct: 5.0,
+        };
+
+        for _ in 0..iterations {
+            let start = Instant::now();
+            if let Some(metrics) = PercentileMetrics::compute(&sample_durations) {
+                let _res = PerformanceBudgetEvaluator::evaluate(&metrics, &budget);
+            }
+            times.push(start.elapsed());
+        }
+
+        Self::calculate_stats(
+            "Statistical Percentiles & Budget Evaluation",
+            iterations,
+            times,
+            "50 samples p50/p95/p99 + budget regression check".to_string(),
+        )
+    }
+
+    /// Benchmarks smart tab discarding and hung renderer watchdog heartbeat checks (200 iterations).
+    pub fn bench_tab_discarding_and_watchdog() -> BenchmarkResult {
+        let iterations = 200;
+        let mut times = Vec::with_capacity(iterations);
+
+        for iter in 0..iterations {
+            let start = Instant::now();
+            let mut tabs = vec![
+                DiscardCandidate {
+                    tab_id: 1,
+                    title: "Active Tab".to_string(),
+                    is_active_tab: true,
+                    is_audio_playing: false,
+                    last_accessed_timestamp_secs: 100,
+                    estimated_memory_bytes: 80 * 1024 * 1024,
+                    discard_state: TabDiscardState::Active,
+                },
+                DiscardCandidate {
+                    tab_id: 2,
+                    title: "Background Music".to_string(),
+                    is_active_tab: false,
+                    is_audio_playing: true,
+                    last_accessed_timestamp_secs: 50,
+                    estimated_memory_bytes: 50 * 1024 * 1024,
+                    discard_state: TabDiscardState::Background,
+                },
+                DiscardCandidate {
+                    tab_id: 3,
+                    title: "Old Inactive Tab".to_string(),
+                    is_active_tab: false,
+                    is_audio_playing: false,
+                    last_accessed_timestamp_secs: 10,
+                    estimated_memory_bytes: 120 * 1024 * 1024,
+                    discard_state: TabDiscardState::Background,
+                },
+            ];
+
+            if let Some(candidate) = TabDiscarder::select_discard_candidate(&mut tabs, 150) {
+                let _released = TabDiscarder::discard_tab(candidate);
+            }
+
+            let mut watchdog = HungRendererWatchdog::new(10);
+            watchdog.record_heartbeat(1001, 100);
+            watchdog.record_heartbeat(1002, 100);
+            let _hung = watchdog.check_health(105 + (iter as u64 % 10));
+
+            times.push(start.elapsed());
+        }
+
+        Self::calculate_stats(
+            "Tab Discarding & Hung Renderer Watchdog",
+            iterations,
+            times,
+            "Tab candidate LRU sort + watchdog heartbeat sweep".to_string(),
+        )
+    }
+
     fn calculate_stats(
         name: &str,
         iterations: usize,
@@ -1070,7 +1165,7 @@ mod tests {
     #[test]
     fn test_benchmark_suite_runs() {
         let results = BenchmarkSuite::run_all();
-        assert_eq!(results.len(), 26);
+        assert_eq!(results.len(), 28);
         for res in results {
             println!(
                 "BENCHMARK: {:<42} | {:>8.1} µs | {:>10.0} ops/s | {}",

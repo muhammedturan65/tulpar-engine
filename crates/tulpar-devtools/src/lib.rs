@@ -8,13 +8,19 @@
 //! - `extensions`: Manifest V3 engine, declarativeNetRequest rules, service worker lifecycle, and package trust.
 //! - `product`: Data cleaning lifecycle, import/export, keyboard shortcuts, themes, and sync policy.
 //! - `fuzzing`: Continuous fuzzing engine, corpus mutation, and crash deduplication.
+//! - `performance`: Statistical percentiles, regression budgets, tab discarding, memory pressure, and hardware tiers.
+//! - `reliability`: Crash-free session metrics, hung renderer watchdog, OOM prevention, and stability soak harness.
+//! - `governance`: Software Bill of Materials (SBOM), build provenance, release rings, and API lifecycle.
 
 pub mod cdp;
 pub mod compat;
 pub mod conformance;
 pub mod extensions;
 pub mod fuzzing;
+pub mod governance;
+pub mod performance;
 pub mod product;
+pub mod reliability;
 pub mod shell;
 
 pub use cdp::{
@@ -43,10 +49,26 @@ pub use fuzzing::{
     CorpusEntry, CorpusManager, CrashDeduplicator, CrashReport, FuzzEngine, FuzzTarget,
     FuzzTargetKind,
 };
+pub use governance::{
+    ApiCatalogEntry, ApiLifecyclePolicy, ApiStabilityTier, BuildProvenanceAttestation,
+    EmergencyHotfixDescriptor, ProvenanceVerifier, ReleaseRing, ReleaseRingManager, SbomComponent,
+    SbomDocument, SbomGenerator, SignedReleaseManifest,
+};
+pub use performance::{
+    BudgetEvaluationResult, CacheComparisonMetrics, DiscardCandidate, HardwareMatrixNormalizer,
+    HardwareProfile, HardwareTier, MemoryPressureLevel, PercentileMetrics, PerformanceBudget,
+    PerformanceBudgetEvaluator, ProcessPriority, ProcessPriorityScheduler, TabDiscardState,
+    TabDiscarder,
+};
 pub use product::{
     ActionCommand, BrowsingDataCategory, BrowsingDataCleaner, ClearDataOptions, DataExportImport,
     KeyboardShortcutManager, LocalizationDictionary, SyncDecision, SyncPolicyManager, SyncState,
     ThemeMode, ThemeSettings, TimeRange,
+};
+pub use reliability::{
+    HungRendererWatchdog, MemoryFootprintSnapshot, OomMitigationAction, OomPreventionManager,
+    PrivacySafeCrashMetrics, ProcessHealthState, ProcessHeartbeatEntry, SoakIterationSnapshot,
+    SoakTestReport, StabilitySoakHarness,
 };
 pub use shell::{
     AccessibilitySupportMatrix, AxNode, AxRole, AxState, AxTree, Bookmark, BookmarkFolder,
