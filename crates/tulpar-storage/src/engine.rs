@@ -8,6 +8,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use rusqlite::{params, Connection, OptionalExtension};
 use tulpar_security::{get_schemeful_site, PublicSuffixList};
 
+use crate::cache_api::CacheStorageManager;
+use crate::indexed_db::IdbManager;
 use crate::partition::{split_origin, StoragePartitionKey};
 use crate::quota::{QuotaError, QuotaManager};
 use crate::schema::migrate;
@@ -157,6 +159,16 @@ impl StorageEngine {
         let conn = self.conn.lock().unwrap();
         let result: String = conn.query_row("PRAGMA integrity_check", [], |row| row.get(0))?;
         Ok(result == "ok")
+    }
+
+    /// Returns the IndexedDB manager for this storage engine.
+    pub fn indexed_db(&self) -> IdbManager {
+        IdbManager::new(Arc::clone(&self.conn))
+    }
+
+    /// Returns the CacheStorage manager for this storage engine.
+    pub fn cache_storage(&self) -> CacheStorageManager {
+        CacheStorageManager::new(Arc::clone(&self.conn))
     }
 
     // ==========================================

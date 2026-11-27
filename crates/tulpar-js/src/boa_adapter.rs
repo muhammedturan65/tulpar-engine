@@ -103,6 +103,28 @@ impl BoaRuntimeAdapter {
         // Default safe recursion limit
         context.runtime_limits_mut().set_recursion_limit(512);
 
+        // Initialize ECMA-262 Annex B compatibility globals (ADR-0027)
+        let annex_b_shim = r#"
+            if (typeof globalThis.escape === 'undefined') {
+                globalThis.escape = function(s) {
+                    return encodeURI(String(s));
+                };
+            }
+            if (typeof globalThis.unescape === 'undefined') {
+                globalThis.unescape = function(s) {
+                    return decodeURI(String(s));
+                };
+            }
+            if (typeof String.prototype.substr === 'undefined') {
+                String.prototype.substr = function(start, len) {
+                    const str = String(this);
+                    const s = start < 0 ? Math.max(str.length + start, 0) : start;
+                    return len !== undefined ? str.substring(s, s + Math.max(len, 0)) : str.substring(s);
+                };
+            }
+        "#;
+        let _ = context.eval(Source::from_bytes(annex_b_shim.as_bytes()));
+
         Self {
             context,
             instruction_count: 0,

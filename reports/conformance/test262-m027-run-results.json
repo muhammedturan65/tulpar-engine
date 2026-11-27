@@ -1,0 +1,38 @@
+[
+  {
+    "file_path": "language/expressions/arrow-function.js",
+    "suite": "Language",
+    "description": "Lexical arrow functions and bindings",
+    "is_negative": false,
+    "expected_error_type": null,
+    "outcome": "Pass",
+    "duration_us": 352
+  },
+  {
+    "file_path": "built-ins/array-map.js",
+    "suite": "BuiltIns",
+    "description": "Array.prototype.map functional transform",
+    "is_negative": false,
+    "expected_error_type": null,
+    "outcome": "Pass",
+    "duration_us": 461
+  },
+  {
+    "file_path": "annex-b/escape-unescape.js",
+    "suite": "AnnexB",
+    "description": "Annex B legacy string methods and URL escaping",
+    "is_negative": false,
+    "expected_error_type": null,
+    "outcome": "Pass",
+    "duration_us": 649
+  },
+  {
+    "file_path": "language/negative-syntax-error.js",
+    "suite": "Language",
+    "description": "SyntaxError rejection on malformed token stream",
+    "is_negative": true,
+    "expected_error_type": "SyntaxError",
+    "outcome": "Pass",
+    "duration_us": 90
+  }
+]

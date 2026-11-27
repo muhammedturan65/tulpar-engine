@@ -1,0 +1,45 @@
+{
+  "suite": "WPT Storage, Workers, and WebCrypto",
+  "pinned_commit_sha": "d7e8b61a990fc5d143c7b897e937d25e0766d934",
+  "total_tests": 5,
+  "passed": 5,
+  "failed": 0,
+  "skipped": 0,
+  "results": [
+    {
+      "test_file": "storage/indexeddb-crud.html",
+      "subsystem": "IndexedDB 3.0",
+      "outcome": "PASS",
+      "duration_us": 2387,
+      "details": null
+    },
+    {
+      "test_file": "storage/cache-storage.html",
+      "subsystem": "CacheStorage §7",
+      "outcome": "PASS",
+      "duration_us": 61,
+      "details": null
+    },
+    {
+      "test_file": "workers/dedicated-worker.html",
+      "subsystem": "Web Workers (HTML §10)",
+      "outcome": "PASS",
+      "duration_us": 15289,
+      "details": null
+    },
+    {
+      "test_file": "workers/service-worker-lifecycle.html",
+      "subsystem": "Service Workers 1",
+      "outcome": "PASS",
+      "duration_us": 42,
+      "details": null
+    },
+    {
+      "test_file": "crypto/subtle-crypto.html",
+      "subsystem": "Web Cryptography API §11",
+      "outcome": "PASS",
+      "duration_us": 172,
+      "details": null
+    }
+  ]
+}

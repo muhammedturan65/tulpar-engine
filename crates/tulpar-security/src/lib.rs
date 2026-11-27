@@ -3,6 +3,7 @@
 //! Tracking Protection, and Privacy Policies for Tulpar Engine.
 
 pub mod cross_origin_policy;
+pub mod crypto;
 pub mod csp;
 pub mod exhaustion;
 pub mod fingerprinting;
@@ -18,6 +19,10 @@ pub mod tracking_protection;
 
 pub use cross_origin_policy::{
     CoepPolicy, CoopPolicy, CorbEngine, CorpPolicy, CrossOriginSecurityContext,
+};
+pub use crypto::{
+    aes_gcm_decrypt, aes_gcm_encrypt, digest_sha256, digest_sha384, digest_sha512,
+    get_random_values, hmac_sha256_sign, hmac_sha256_verify, random_uuid,
 };
 pub use csp::{
     ContentSecurityPolicy, CspDirective, CspSource, MixedContentChecker, MixedContentDecision,

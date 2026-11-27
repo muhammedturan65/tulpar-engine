@@ -2,7 +2,9 @@
 //! Conforms to HTML Living Standard and W3C High Resolution Time in 100% Safe Rust.
 
 use std::collections::HashMap;
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::mpsc::{channel, Receiver, Sender};
+use std::sync::Arc;
 use std::time::Instant;
 
 /// High-resolution performance timeline manager.
@@ -285,5 +287,67 @@ impl WebWorker {
     pub fn terminate(&mut self) {
         self.is_terminated = true;
         self.incoming_messages.clear();
+    }
+}
+
+/// OS-thread isolated Web Worker executing in a dedicated background thread (ADR-0027).
+pub struct ThreadWorker {
+    pub id: u64,
+    pub script_url: String,
+    tx_to_worker: Sender<String>,
+    rx_from_worker: Receiver<String>,
+    terminated: Arc<AtomicBool>,
+}
+
+impl ThreadWorker {
+    /// Spawns a dedicated OS worker thread with bidirectional channel communication.
+    pub fn spawn<F>(script_url: impl Into<String>, worker_fn: F) -> Self
+    where
+        F: FnOnce(Receiver<String>, Sender<String>, Arc<AtomicBool>) + Send + 'static,
+    {
+        let id = WORKER_ID_GEN.fetch_add(1, Ordering::SeqCst);
+        let (tx_to_worker, rx_worker) = channel();
+        let (tx_host, rx_from_worker) = channel();
+        let terminated = Arc::new(AtomicBool::new(false));
+        let term_clone = Arc::clone(&terminated);
+
+        std::thread::Builder::new()
+            .name(format!("web-worker-{}", id))
+            .spawn(move || {
+                worker_fn(rx_worker, tx_host, term_clone);
+            })
+            .expect("Failed to spawn web worker thread");
+
+        Self {
+            id,
+            script_url: script_url.into(),
+            tx_to_worker,
+            rx_from_worker,
+            terminated,
+        }
+    }
+
+    /// Sends a message into the worker thread.
+    pub fn post_message(&self, msg: impl Into<String>) -> Result<(), String> {
+        if self.terminated.load(Ordering::SeqCst) {
+            return Err("InvalidStateError: Worker is terminated".into());
+        }
+        self.tx_to_worker
+            .send(msg.into())
+            .map_err(|_| "InvalidStateError: Worker thread disconnected".into())
+    }
+
+    /// Receives messages sent from worker back to main thread (`postMessage`).
+    pub fn try_recv(&self) -> Option<String> {
+        self.rx_from_worker.try_recv().ok()
+    }
+
+    /// Signals termination of the worker thread.
+    pub fn terminate(&self) {
+        self.terminated.store(true, Ordering::SeqCst);
+    }
+
+    pub fn is_terminated(&self) -> bool {
+        self.terminated.load(Ordering::SeqCst)
     }
 }

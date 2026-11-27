@@ -2,7 +2,7 @@
 
 use rusqlite::{Connection, Result, Transaction};
 
-pub const CURRENT_SCHEMA_VERSION: u32 = 2;
+pub const CURRENT_SCHEMA_VERSION: u32 = 3;
 
 /// Applies all required migrations incrementally up to `CURRENT_SCHEMA_VERSION`.
 /// Guarantees idempotency and safe transaction rollback on failure.
@@ -29,6 +29,13 @@ pub fn migrate(conn: &mut Connection) -> Result<()> {
         let tx = conn.transaction()?;
         apply_v2(&tx)?;
         tx.pragma_update(None, "user_version", 2)?;
+        tx.commit()?;
+    }
+
+    if current_version < 3 {
+        let tx = conn.transaction()?;
+        apply_v3(&tx)?;
+        tx.pragma_update(None, "user_version", 3)?;
         tx.commit()?;
     }
 
@@ -128,6 +135,71 @@ fn apply_v2(tx: &Transaction) -> Result<()> {
             value TEXT NOT NULL
         );
         INSERT OR IGNORE INTO storage_metadata (key, value) VALUES ('schema_initialized_at', datetime('now'));
+        "#,
+    )?;
+    Ok(())
+}
+
+fn apply_v3(tx: &Transaction) -> Result<()> {
+    tx.execute_batch(
+        r#"
+        -- V3: IndexedDB and CacheStorage tables (M027)
+        CREATE TABLE IF NOT EXISTS idb_databases (
+            partition_key TEXT NOT NULL,
+            name TEXT NOT NULL,
+            version INTEGER NOT NULL,
+            PRIMARY KEY (partition_key, name)
+        );
+
+        CREATE TABLE IF NOT EXISTS idb_object_stores (
+            partition_key TEXT NOT NULL,
+            db_name TEXT NOT NULL,
+            store_name TEXT NOT NULL,
+            key_path TEXT,
+            auto_increment INTEGER NOT NULL,
+            PRIMARY KEY (partition_key, db_name, store_name)
+        );
+
+        CREATE TABLE IF NOT EXISTS idb_indexes (
+            partition_key TEXT NOT NULL,
+            db_name TEXT NOT NULL,
+            store_name TEXT NOT NULL,
+            index_name TEXT NOT NULL,
+            key_path TEXT NOT NULL,
+            unique_index INTEGER NOT NULL,
+            multi_entry INTEGER NOT NULL,
+            PRIMARY KEY (partition_key, db_name, store_name, index_name)
+        );
+
+        CREATE TABLE IF NOT EXISTS idb_records (
+            partition_key TEXT NOT NULL,
+            db_name TEXT NOT NULL,
+            store_name TEXT NOT NULL,
+            record_key TEXT NOT NULL,
+            record_value TEXT NOT NULL,
+            PRIMARY KEY (partition_key, db_name, store_name, record_key)
+        );
+        CREATE INDEX IF NOT EXISTS idx_idb_lookup ON idb_records(partition_key, db_name, store_name);
+
+        -- Cache API (CacheStorage)
+        CREATE TABLE IF NOT EXISTS cache_namespaces (
+            partition_key TEXT NOT NULL,
+            cache_name TEXT NOT NULL,
+            created_at INTEGER NOT NULL,
+            PRIMARY KEY (partition_key, cache_name)
+        );
+
+        CREATE TABLE IF NOT EXISTS cache_storage (
+            partition_key TEXT NOT NULL,
+            cache_name TEXT NOT NULL,
+            request_url TEXT NOT NULL,
+            status INTEGER NOT NULL,
+            headers TEXT NOT NULL,
+            body BLOB NOT NULL,
+            updated_at INTEGER NOT NULL,
+            PRIMARY KEY (partition_key, cache_name, request_url)
+        );
+        CREATE INDEX IF NOT EXISTS idx_cache_storage_name ON cache_storage(partition_key, cache_name);
         "#,
     )?;
     Ok(())
