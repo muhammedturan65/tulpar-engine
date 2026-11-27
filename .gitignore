@@ -31,3 +31,9 @@ lcov.info
 *.db-wal
 *.db-shm
 tulpar_storage.db
+
+# Internal orchestration & prompt archives
+/Tulpar-Engine-v2/
+/Tulpar-Engine-v3/
+/Tulpar-Engine-Prompt-Arsivi/
+/agents/
