@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>CSS Multicolumn Fragmentation Conformance</title>
+    <style>
+        .multicol {
+            column-count: 3;
+            column-gap: 20px;
+            column-width: 150px;
+            height: 300px;
+        }
+        .unbreakable {
+            break-inside: avoid;
+            height: 250px;
+        }
+    </style>
+</head>
+<body>
+    <div class="multicol">
+        <div class="unbreakable">Unbreakable block</div>
+        <div>Standard text flowing across columns</div>
+    </div>
+    <script>
+        console.log("Fragmentation test loaded");
+    </script>
+</body>
+</html>

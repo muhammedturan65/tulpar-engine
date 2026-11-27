@@ -1,9 +1,9 @@
 //! Computed style representation containing fully resolved CSS properties.
 
 use crate::values::{
-    AlignContent, AlignItems, AlignSelf, BoxSizing, Clear, Color, Display, FlexDirection, FlexWrap,
-    Float, GridAutoFlow, GridPlacement, GridTrack, JustifyContent, Length, Overflow, Position,
-    RectLengths,
+    AlignContent, AlignItems, AlignSelf, BoxShadow, BoxSizing, BreakValue, Clear, Color,
+    ContainerType, Display, FlexDirection, FlexWrap, Float, GridAutoFlow, GridPlacement, GridTrack,
+    JustifyContent, Length, Overflow, Position, RectLengths, TextShadow, WritingMode,
 };
 use std::collections::HashMap;
 
@@ -59,6 +59,22 @@ pub struct ComputedStyle {
     // Float & Clear
     pub float: Float,
     pub clear: Clear,
+
+    // Writing Modes & Logical Properties
+    pub writing_mode: WritingMode,
+
+    // Container Queries
+    pub container_type: ContainerType,
+    pub container_name: Option<String>,
+
+    // Fragmentation
+    pub break_before: BreakValue,
+    pub break_after: BreakValue,
+    pub break_inside: BreakValue,
+
+    // Shadows
+    pub box_shadow: Vec<BoxShadow>,
+    pub text_shadow: Vec<TextShadow>,
 }
 
 impl Default for ComputedStyle {
@@ -114,6 +130,22 @@ impl Default for ComputedStyle {
             // Float & Clear defaults
             float: Float::None,
             clear: Clear::None,
+
+            // Writing Modes & Logical Properties
+            writing_mode: WritingMode::HorizontalTb,
+
+            // Container Queries
+            container_type: ContainerType::Normal,
+            container_name: None,
+
+            // Fragmentation
+            break_before: BreakValue::Auto,
+            break_after: BreakValue::Auto,
+            break_inside: BreakValue::Auto,
+
+            // Shadows
+            box_shadow: Vec::new(),
+            text_shadow: Vec::new(),
         }
     }
 }

@@ -111,6 +111,49 @@ pub enum GridAutoFlow {
     ColumnDense,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum WritingMode {
+    #[default]
+    HorizontalTb,
+    VerticalRl,
+    VerticalLr,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum ContainerType {
+    #[default]
+    Normal,
+    Size,
+    InlineSize,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum BreakValue {
+    #[default]
+    Auto,
+    Avoid,
+    Column,
+    Page,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct BoxShadow {
+    pub inset: bool,
+    pub offset_x: f32,
+    pub offset_y: f32,
+    pub blur_radius: f32,
+    pub spread_radius: f32,
+    pub color: Color,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct TextShadow {
+    pub offset_x: f32,
+    pub offset_y: f32,
+    pub blur_radius: f32,
+    pub color: Color,
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub enum GridTrack {
     Px(f32),
@@ -118,6 +161,7 @@ pub enum GridTrack {
     Fr(f32),
     Auto,
     MinMax(Box<GridTrack>, Box<GridTrack>),
+    Subgrid,
 }
 
 impl GridTrack {
@@ -126,6 +170,9 @@ impl GridTrack {
         let s = s.trim();
         if s.is_empty() || s.eq_ignore_ascii_case("none") {
             return tracks;
+        }
+        if s.eq_ignore_ascii_case("subgrid") {
+            return vec![Self::Subgrid];
         }
 
         // Handle repeat(count, ...) and tokens

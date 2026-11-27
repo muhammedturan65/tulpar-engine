@@ -2,9 +2,9 @@
 
 use crate::computed::ComputedStyle;
 use crate::values::{
-    AlignContent, AlignItems, AlignSelf, BoxSizing, Clear, Color, Display, FlexDirection, FlexWrap,
-    Float, GridAutoFlow, GridPlacement, GridTrack, JustifyContent, Length, Overflow, Position,
-    RectLengths,
+    AlignContent, AlignItems, AlignSelf, BoxShadow, BoxSizing, BreakValue, Clear, Color,
+    ContainerType, Display, FlexDirection, FlexWrap, Float, GridAutoFlow, GridPlacement, GridTrack,
+    JustifyContent, Length, Overflow, Position, RectLengths, TextShadow, WritingMode,
 };
 use std::collections::HashMap;
 use tulpar_core::NodeId;
@@ -650,6 +650,278 @@ fn apply_property(
             "both" => style.clear = Clear::Both,
             _ => {}
         },
+        // --- Writing Modes & Logical Properties (M026) ---
+        "writing-mode" => match val.trim().to_ascii_lowercase().as_str() {
+            "vertical-rl" => style.writing_mode = WritingMode::VerticalRl,
+            "vertical-lr" => style.writing_mode = WritingMode::VerticalLr,
+            _ => style.writing_mode = WritingMode::HorizontalTb,
+        },
+        "inline-size" => {
+            if let Some(l) = Length::parse(val) {
+                match style.writing_mode {
+                    WritingMode::HorizontalTb => style.width = l,
+                    WritingMode::VerticalRl | WritingMode::VerticalLr => style.height = l,
+                }
+            }
+        }
+        "block-size" => {
+            if let Some(l) = Length::parse(val) {
+                match style.writing_mode {
+                    WritingMode::HorizontalTb => style.height = l,
+                    WritingMode::VerticalRl | WritingMode::VerticalLr => style.width = l,
+                }
+            }
+        }
+        "min-inline-size" => {
+            if let Some(l) = Length::parse(val) {
+                match style.writing_mode {
+                    WritingMode::HorizontalTb => style.min_width = l,
+                    WritingMode::VerticalRl | WritingMode::VerticalLr => style.min_height = l,
+                }
+            }
+        }
+        "max-inline-size" => {
+            if let Some(l) = Length::parse(val) {
+                match style.writing_mode {
+                    WritingMode::HorizontalTb => style.max_width = l,
+                    WritingMode::VerticalRl | WritingMode::VerticalLr => style.max_height = l,
+                }
+            }
+        }
+        "margin-inline" => {
+            if let Some(l) = Length::parse(val) {
+                match style.writing_mode {
+                    WritingMode::HorizontalTb => {
+                        style.margin.left = l;
+                        style.margin.right = l;
+                    }
+                    WritingMode::VerticalRl | WritingMode::VerticalLr => {
+                        style.margin.top = l;
+                        style.margin.bottom = l;
+                    }
+                }
+            }
+        }
+        "margin-inline-start" => {
+            if let Some(l) = Length::parse(val) {
+                match style.writing_mode {
+                    WritingMode::HorizontalTb => style.margin.left = l,
+                    WritingMode::VerticalRl | WritingMode::VerticalLr => style.margin.top = l,
+                }
+            }
+        }
+        "margin-inline-end" => {
+            if let Some(l) = Length::parse(val) {
+                match style.writing_mode {
+                    WritingMode::HorizontalTb => style.margin.right = l,
+                    WritingMode::VerticalRl | WritingMode::VerticalLr => style.margin.bottom = l,
+                }
+            }
+        }
+        "margin-block" => {
+            if let Some(l) = Length::parse(val) {
+                match style.writing_mode {
+                    WritingMode::HorizontalTb => {
+                        style.margin.top = l;
+                        style.margin.bottom = l;
+                    }
+                    WritingMode::VerticalRl | WritingMode::VerticalLr => {
+                        style.margin.left = l;
+                        style.margin.right = l;
+                    }
+                }
+            }
+        }
+        "margin-block-start" => {
+            if let Some(l) = Length::parse(val) {
+                match style.writing_mode {
+                    WritingMode::HorizontalTb => style.margin.top = l,
+                    WritingMode::VerticalRl | WritingMode::VerticalLr => style.margin.left = l,
+                }
+            }
+        }
+        "margin-block-end" => {
+            if let Some(l) = Length::parse(val) {
+                match style.writing_mode {
+                    WritingMode::HorizontalTb => style.margin.bottom = l,
+                    WritingMode::VerticalRl | WritingMode::VerticalLr => style.margin.right = l,
+                }
+            }
+        }
+        "padding-inline" => {
+            if let Some(l) = Length::parse(val) {
+                match style.writing_mode {
+                    WritingMode::HorizontalTb => {
+                        style.padding.left = l;
+                        style.padding.right = l;
+                    }
+                    WritingMode::VerticalRl | WritingMode::VerticalLr => {
+                        style.padding.top = l;
+                        style.padding.bottom = l;
+                    }
+                }
+            }
+        }
+        "padding-inline-start" => {
+            if let Some(l) = Length::parse(val) {
+                match style.writing_mode {
+                    WritingMode::HorizontalTb => style.padding.left = l,
+                    WritingMode::VerticalRl | WritingMode::VerticalLr => style.padding.top = l,
+                }
+            }
+        }
+        "padding-inline-end" => {
+            if let Some(l) = Length::parse(val) {
+                match style.writing_mode {
+                    WritingMode::HorizontalTb => style.padding.right = l,
+                    WritingMode::VerticalRl | WritingMode::VerticalLr => style.padding.bottom = l,
+                }
+            }
+        }
+        "padding-block" => {
+            if let Some(l) = Length::parse(val) {
+                match style.writing_mode {
+                    WritingMode::HorizontalTb => {
+                        style.padding.top = l;
+                        style.padding.bottom = l;
+                    }
+                    WritingMode::VerticalRl | WritingMode::VerticalLr => {
+                        style.padding.left = l;
+                        style.padding.right = l;
+                    }
+                }
+            }
+        }
+        "padding-block-start" => {
+            if let Some(l) = Length::parse(val) {
+                match style.writing_mode {
+                    WritingMode::HorizontalTb => style.padding.top = l,
+                    WritingMode::VerticalRl | WritingMode::VerticalLr => style.padding.left = l,
+                }
+            }
+        }
+        "padding-block-end" => {
+            if let Some(l) = Length::parse(val) {
+                match style.writing_mode {
+                    WritingMode::HorizontalTb => style.padding.bottom = l,
+                    WritingMode::VerticalRl | WritingMode::VerticalLr => style.padding.right = l,
+                }
+            }
+        }
+        // --- Container Queries (M026) ---
+        "container-type" => match val.trim().to_ascii_lowercase().as_str() {
+            "size" => style.container_type = ContainerType::Size,
+            "inline-size" => style.container_type = ContainerType::InlineSize,
+            _ => style.container_type = ContainerType::Normal,
+        },
+        "container-name" => {
+            let name = val.trim();
+            if !name.is_empty() && !name.eq_ignore_ascii_case("none") {
+                style.container_name = Some(name.to_string());
+            } else {
+                style.container_name = None;
+            }
+        }
+        "container" => {
+            let parts: Vec<&str> = val.split('/').collect();
+            if let Some(name) = parts.first() {
+                let name = name.trim();
+                if !name.is_empty() && !name.eq_ignore_ascii_case("none") {
+                    style.container_name = Some(name.to_string());
+                }
+            }
+            if let Some(type_str) = parts.get(1) {
+                match type_str.trim().to_ascii_lowercase().as_str() {
+                    "size" => style.container_type = ContainerType::Size,
+                    "inline-size" => style.container_type = ContainerType::InlineSize,
+                    _ => style.container_type = ContainerType::Normal,
+                }
+            }
+        }
+        // --- Fragmentation (M026) ---
+        "break-before" => match val.trim().to_ascii_lowercase().as_str() {
+            "avoid" => style.break_before = BreakValue::Avoid,
+            "column" => style.break_before = BreakValue::Column,
+            "page" => style.break_before = BreakValue::Page,
+            _ => style.break_before = BreakValue::Auto,
+        },
+        "break-after" => match val.trim().to_ascii_lowercase().as_str() {
+            "avoid" => style.break_after = BreakValue::Avoid,
+            "column" => style.break_after = BreakValue::Column,
+            "page" => style.break_after = BreakValue::Page,
+            _ => style.break_after = BreakValue::Auto,
+        },
+        "break-inside" => match val.trim().to_ascii_lowercase().as_str() {
+            "avoid" => style.break_inside = BreakValue::Avoid,
+            _ => style.break_inside = BreakValue::Auto,
+        },
+        // --- Box & Text Shadows (M026) ---
+        "box-shadow" => {
+            let s = val.trim();
+            if !s.eq_ignore_ascii_case("none") && !s.is_empty() {
+                let tokens: Vec<&str> = s.split_whitespace().collect();
+                if tokens.len() >= 2 {
+                    let ox = Length::parse(tokens[0])
+                        .and_then(|l| l.to_px(style.font_size, 16.0, None))
+                        .unwrap_or(0.0);
+                    let oy = Length::parse(tokens[1])
+                        .and_then(|l| l.to_px(style.font_size, 16.0, None))
+                        .unwrap_or(0.0);
+                    let blur = if tokens.len() >= 3 {
+                        Length::parse(tokens[2])
+                            .and_then(|l| l.to_px(style.font_size, 16.0, None))
+                            .unwrap_or(0.0)
+                    } else {
+                        0.0
+                    };
+                    let color = if tokens.len() >= 4 {
+                        Color::parse(tokens[3]).unwrap_or(Color::BLACK)
+                    } else {
+                        Color::BLACK
+                    };
+                    style.box_shadow.push(BoxShadow {
+                        inset: s.contains("inset"),
+                        offset_x: ox,
+                        offset_y: oy,
+                        blur_radius: blur,
+                        spread_radius: 0.0,
+                        color,
+                    });
+                }
+            }
+        }
+        "text-shadow" => {
+            let s = val.trim();
+            if !s.eq_ignore_ascii_case("none") && !s.is_empty() {
+                let tokens: Vec<&str> = s.split_whitespace().collect();
+                if tokens.len() >= 2 {
+                    let ox = Length::parse(tokens[0])
+                        .and_then(|l| l.to_px(style.font_size, 16.0, None))
+                        .unwrap_or(0.0);
+                    let oy = Length::parse(tokens[1])
+                        .and_then(|l| l.to_px(style.font_size, 16.0, None))
+                        .unwrap_or(0.0);
+                    let blur = if tokens.len() >= 3 {
+                        Length::parse(tokens[2])
+                            .and_then(|l| l.to_px(style.font_size, 16.0, None))
+                            .unwrap_or(0.0)
+                    } else {
+                        0.0
+                    };
+                    let color = if tokens.len() >= 4 {
+                        Color::parse(tokens[3]).unwrap_or(Color::BLACK)
+                    } else {
+                        Color::BLACK
+                    };
+                    style.text_shadow.push(TextShadow {
+                        offset_x: ox,
+                        offset_y: oy,
+                        blur_radius: blur,
+                        color,
+                    });
+                }
+            }
+        }
         _ => {}
     }
 }

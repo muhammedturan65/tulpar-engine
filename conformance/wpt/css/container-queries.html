@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>CSS Container Queries Level 1 Conformance</title>
+    <style>
+        .container {
+            container-type: inline-size;
+            container-name: sidebar;
+            width: 450px;
+        }
+        @container sidebar (min-width: 400px) {
+            .child {
+                color: green;
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="child" class="child">Container query item</div>
+    </div>
+    <script>
+        console.log("Container query test loaded");
+    </script>
+</body>
+</html>

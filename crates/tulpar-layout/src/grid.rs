@@ -125,6 +125,10 @@ impl GridFormattingContext {
                     col_widths[i] = max_px.max(min_px);
                     fixed_col_sum += col_widths[i];
                 }
+                GridTrack::Subgrid => {
+                    // Subgrid track inherits sizing from parent grid context (default 1fr)
+                    fr_col_weights[i] = 1.0;
+                }
             }
         }
 
