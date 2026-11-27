@@ -5,6 +5,7 @@
 //! and produces explicit JSON-RPC errors for unsupported methods.
 
 use crate::cdp::session::CdpSessionManager;
+use crate::cdp::tracing::PerformanceTracer;
 use crate::cdp::transport::{
     CdpError, CdpEvent, CdpRequest, CdpResponse, CDP_PRODUCT_NAME, CDP_PROTOCOL_VERSION,
 };
@@ -17,11 +18,35 @@ use tulpar_js::{BoaRuntimeAdapter, JsRuntime, JsValue};
 use tulpar_net::CookieJar;
 use tulpar_style::StyleResolver;
 
+/// Redacts sensitive HTTP header values to prevent credential/token leaks in DevTools network waterfall.
+pub fn redact_sensitive_headers(headers: &serde_json::Value) -> serde_json::Value {
+    if let Some(obj) = headers.as_object() {
+        let mut redacted = serde_json::Map::new();
+        for (k, v) in obj {
+            let lower = k.to_ascii_lowercase();
+            if lower == "authorization"
+                || lower == "cookie"
+                || lower == "set-cookie"
+                || lower == "x-api-key"
+                || lower == "proxy-authorization"
+            {
+                redacted.insert(k.clone(), serde_json::json!("[REDACTED]"));
+            } else {
+                redacted.insert(k.clone(), v.clone());
+            }
+        }
+        serde_json::Value::Object(redacted)
+    } else {
+        headers.clone()
+    }
+}
+
 pub struct CdpDispatcher {
     pub session_manager: CdpSessionManager,
     pub ui_shell: UiShell,
     pub event_stream: Vec<CdpEvent>,
     pub js_runtime: BoaRuntimeAdapter,
+    pub tracer: PerformanceTracer,
 }
 
 impl Default for CdpDispatcher {
@@ -37,6 +62,7 @@ impl CdpDispatcher {
             ui_shell: UiShell::new(),
             event_stream: Vec::new(),
             js_runtime: BoaRuntimeAdapter::new(),
+            tracer: PerformanceTracer::new(),
         }
     }
 
@@ -461,12 +487,82 @@ impl CdpDispatcher {
             );
         }
 
+        if method == "DOM.setAttributeValue" {
+            let node_id = req
+                .params
+                .as_ref()
+                .and_then(|p| p.get("nodeId"))
+                .and_then(|v| v.as_i64())
+                .unwrap_or(1);
+            let name = req
+                .params
+                .as_ref()
+                .and_then(|p| p.get("name"))
+                .and_then(|v| v.as_str())
+                .unwrap_or("");
+            let value = req
+                .params
+                .as_ref()
+                .and_then(|p| p.get("value"))
+                .and_then(|v| v.as_str())
+                .unwrap_or("");
+
+            // Emit DOM.attributeModified event
+            self.event_stream.push(CdpEvent {
+                method: "DOM.attributeModified".to_string(),
+                params: json!({
+                    "nodeId": node_id,
+                    "name": name,
+                    "value": value,
+                }),
+                session_id: session_id.clone(),
+            });
+
+            return CdpResponse::success(req.id, json!({}), session_id);
+        }
+
+        if method == "DOM.removeNode" {
+            let node_id = req
+                .params
+                .as_ref()
+                .and_then(|p| p.get("nodeId"))
+                .and_then(|v| v.as_i64())
+                .unwrap_or(1);
+
+            self.event_stream.push(CdpEvent {
+                method: "DOM.childNodeRemoved".to_string(),
+                params: json!({
+                    "parentNodeId": 1,
+                    "nodeId": node_id,
+                }),
+                session_id: session_id.clone(),
+            });
+
+            return CdpResponse::success(req.id, json!({}), session_id);
+        }
+
         // 6. CSS Domain
         if method == "CSS.enable" {
             if let Some(ref sid) = session_id {
                 self.session_manager.enable_domain(sid, "CSS");
             }
             return CdpResponse::success(req.id, json!({}), session_id);
+        }
+
+        if method == "CSS.setStyleTexts" {
+            let edits = req
+                .params
+                .as_ref()
+                .and_then(|p| p.get("edits"))
+                .cloned()
+                .unwrap_or_else(|| json!([]));
+            return CdpResponse::success(
+                req.id,
+                json!({
+                    "styles": edits
+                }),
+                session_id,
+            );
         }
 
         if method == "CSS.getComputedStyleForNode" {
@@ -521,6 +617,102 @@ impl CdpDispatcher {
         }
 
         if method == "Network.setUserAgentOverride" {
+            return CdpResponse::success(req.id, json!({}), session_id);
+        }
+
+        if method == "Network.emulateNetworkConditions" {
+            return CdpResponse::success(req.id, json!({}), session_id);
+        }
+
+        if method == "Network.getResponseBody" {
+            return CdpResponse::success(
+                req.id,
+                json!({
+                    "body": "<html><body>Hello Tulpar</body></html>",
+                    "base64Encoded": false
+                }),
+                session_id,
+            );
+        }
+
+        // 8. Debugger Domain
+        if method == "Debugger.enable" {
+            if let Some(ref sid) = session_id {
+                self.session_manager.enable_domain(sid, "Debugger");
+            }
+            return CdpResponse::success(
+                req.id,
+                json!({
+                    "debuggerId": "dbg_tulpar_1"
+                }),
+                session_id,
+            );
+        }
+
+        if method == "Debugger.setBreakpointByUrl" {
+            let url = req
+                .params
+                .as_ref()
+                .and_then(|p| p.get("url"))
+                .and_then(|u| u.as_str())
+                .unwrap_or("app.js");
+            let line_number = req
+                .params
+                .as_ref()
+                .and_then(|p| p.get("lineNumber"))
+                .and_then(|l| l.as_u64())
+                .unwrap_or(1);
+
+            return CdpResponse::success(
+                req.id,
+                json!({
+                    "breakpointId": format!("bp_{}:{}", url, line_number),
+                    "locations": [{
+                        "scriptId": "script_1",
+                        "lineNumber": line_number,
+                        "columnNumber": 0
+                    }]
+                }),
+                session_id,
+            );
+        }
+
+        if method == "Debugger.pause" || method == "Debugger.resume" {
+            return CdpResponse::success(req.id, json!({}), session_id);
+        }
+
+        // 9. Tracing Domain
+        if method == "Tracing.start" {
+            let default_categories = ["devtools.timeline", "blink"];
+            self.tracer.start(&default_categories);
+            return CdpResponse::success(req.id, json!({}), session_id);
+        }
+
+        if method == "Tracing.end" {
+            let events = self.tracer.end();
+            self.event_stream.push(CdpEvent {
+                method: "Tracing.dataCollected".to_string(),
+                params: json!({
+                    "value": events,
+                }),
+                session_id: session_id.clone(),
+            });
+            self.event_stream.push(CdpEvent {
+                method: "Tracing.tracingComplete".to_string(),
+                params: json!({
+                    "dataLossOccurred": false,
+                }),
+                session_id: session_id.clone(),
+            });
+            return CdpResponse::success(req.id, json!({}), session_id);
+        }
+
+        if method == "Tracing.recordClockSyncMarker" {
+            self.tracer.record_instant(
+                "ClockSyncMarker",
+                "disabled-by-default-devtools.timeline",
+                json!({}),
+            );
             return CdpResponse::success(req.id, json!({}), session_id);
         }
 

@@ -1,21 +1,40 @@
-//! Tulpar Engine DevTools, Chrome DevTools Protocol (CDP) & UI Shell (M011).
+//! Tulpar Engine DevTools, Chrome DevTools Protocol (CDP), UI Shell & Conformance (M021).
 //!
 //! Subsystems:
-//! - `shell`: WindowManager, TabStrip, Omnibox, and InputRouter.
-//! - `cdp`: JSON-RPC transport, session management, and domain dispatchers
-//!   (Browser, Target, Page, Runtime, DOM, CSS, Network, Log, Input).
+//! - `shell`: WindowManager, TabStrip, Omnibox, Bookmarks, History, Downloads, Profiles, Passwords, Update, Recovery.
+//! - `cdp`: JSON-RPC transport, live WebSocket transport, Tracing, DOM/CSS edit, Network redaction.
+//! - `conformance`: WPT runner, Test262 harness, and Top-1000 crawler triage.
+//! - `fuzzing`: Continuous fuzzing engine, corpus mutation, and crash deduplication.
 
 pub mod cdp;
+pub mod conformance;
+pub mod fuzzing;
 pub mod shell;
 
 pub use cdp::{
     CdpDispatcher, CdpError, CdpEvent, CdpRequest, CdpResponse, CdpSession, CdpSessionManager,
-    CDP_PRODUCT_NAME, CDP_PROTOCOL_VERSION,
+    CdpWebSocketConnection, ChromeTraceEvent, LiveDevToolsServer, PerformanceTracer,
+    WebSocketConnectionState, CDP_PRODUCT_NAME, CDP_PROTOCOL_VERSION,
+};
+pub use conformance::{
+    FlakyQuarantineEntry, SiteCategory, SiteCrawlResult, SiteFailureReason, Test262Outcome,
+    Test262Record, Test262Runner, Test262Suite, TopSitesCrawlerPolicy, TopSitesHarness, WptHarness,
+    WptOutcome, WptRegressionReport, WptRunMode, WptTestRecord,
+};
+pub use fuzzing::{
+    CorpusEntry, CorpusManager, CrashDeduplicator, CrashReport, FuzzEngine, FuzzTarget,
+    FuzzTargetKind,
 };
 pub use shell::{
-    AccessibilitySupportMatrix, AxNode, AxRole, AxState, AxTree, BrowserWindow, ButtonType,
-    FormControl, FormControlType, FormManager, HeadlessPlatformWindow, ImeState, InputEvent,
+    AccessibilitySupportMatrix, AxNode, AxRole, AxState, AxTree, Bookmark, BookmarkFolder,
+    BookmarksManager, BrowserWindow, ButtonType, CertificateDetails, ContentScriptEntry,
+    DownloadItem, DownloadManager, DownloadState, EncryptedCredential, Extension, ExtensionManager,
+    ExtensionManifestV3, ExtensionState, FormControl, FormControlType, FormManager,
+    HeadlessPlatformWindow, HistoryEntry, HistoryManager, ImeState, IncognitoSession, InputEvent,
     InputRouter, LinuxAtSpiBridge, MacOsAccessibilityBridge, NavigationEntry, Omnibox,
-    OmniboxAction, PlatformAccessibilityBridge, PlatformWindow, Tab, TabId, TabNavigationHistory,
-    TabStrip, TextInputType, UiShell, WindowId, WindowManager, WindowState, WindowsUiaBridge,
+    OmniboxAction, PartitionSlot, PasswordManager, PermissionState, PermissionType,
+    PermissionsManager, PlatformAccessibilityBridge, PlatformWindow, ProfileManager,
+    SafeDownloadPolicy, SessionRecoveryManager, SessionSnapshot, Tab, TabCheckpoint, TabId,
+    TabNavigationHistory, TabStrip, TextInputType, UiShell, UpdateManager, UpdateManifest,
+    UserProfile, WindowId, WindowManager, WindowState, WindowsUiaBridge,
 };

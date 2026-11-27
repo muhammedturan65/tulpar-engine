@@ -1342,6 +1342,7 @@ dependencies = [
 name = "tulpar-browser"
 version = "0.1.0"
 dependencies = [
+ "serde_json",
  "tulpar-core",
  "tulpar-css",
  "tulpar-devtools",
@@ -1386,6 +1387,8 @@ dependencies = [
  "tulpar-net",
  "tulpar-paint",
  "tulpar-process",
+ "tulpar-security",
+ "tulpar-storage",
  "tulpar-style",
 ]
 

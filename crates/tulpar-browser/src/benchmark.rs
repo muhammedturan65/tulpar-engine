@@ -11,6 +11,8 @@
 use std::time::{Duration, Instant};
 use tulpar_core::{Point, Rect, Size};
 use tulpar_css::{CssParser, OriginKind};
+use tulpar_devtools::cdp::tracing::PerformanceTracer;
+use tulpar_devtools::shell::{SessionRecoveryManager, TabCheckpoint};
 use tulpar_devtools::{AxTree, CdpDispatcher, CdpRequest};
 use tulpar_embed::TulparEngine;
 use tulpar_html::HtmlParser;
@@ -65,6 +67,8 @@ impl BenchmarkSuite {
             Self::bench_streams_piping_throughput(),
             Self::bench_media_demux_and_av_sync(),
             Self::bench_embed_osr_render_pipeline(),
+            Self::bench_cdp_tracing_flamegraph(),
+            Self::bench_shell_session_recovery(),
             Self::bench_ipc_channel_throughput(),
             Self::bench_cdp_dispatcher(),
         ]
@@ -788,6 +792,74 @@ impl BenchmarkSuite {
         )
     }
 
+    /// Benchmarks CDP Performance Tracing & Flamegraph JSON serialization (500 iterations).
+    pub fn bench_cdp_tracing_flamegraph() -> BenchmarkResult {
+        let iterations = 500;
+        let mut times = Vec::with_capacity(iterations);
+
+        for _ in 0..iterations {
+            let start = Instant::now();
+            let mut tracer = PerformanceTracer::new();
+            tracer.start(&["blink", "devtools.timeline"]);
+            for i in 0..10 {
+                tracer.record_complete(
+                    "RenderPass",
+                    "renderer",
+                    i * 100,
+                    50,
+                    serde_json::json!({"pass": i}),
+                );
+            }
+            let events = tracer.end();
+            let _json = PerformanceTracer::export_flamegraph_json(&events);
+            times.push(start.elapsed());
+        }
+
+        Self::calculate_stats(
+            "CDP Tracing & Flamegraph Export",
+            iterations,
+            times,
+            "10 timeline events exported to speedscope format".to_string(),
+        )
+    }
+
+    /// Benchmarks Shell Multi-Profile & Session Recovery serialization (500 iterations).
+    pub fn bench_shell_session_recovery() -> BenchmarkResult {
+        let iterations = 500;
+        let mut times = Vec::with_capacity(iterations);
+
+        for _ in 0..iterations {
+            let start = Instant::now();
+            let mut recovery = SessionRecoveryManager::new();
+            let tabs = vec![
+                TabCheckpoint {
+                    url: "https://tulpar.org".to_string(),
+                    title: "Tulpar Engine".to_string(),
+                    scroll_x: 0.0,
+                    scroll_y: 200.0,
+                },
+                TabCheckpoint {
+                    url: "https://wpt.fyi".to_string(),
+                    title: "WPT Dashboard".to_string(),
+                    scroll_x: 0.0,
+                    scroll_y: 0.0,
+                },
+            ];
+            recovery.checkpoint_session(0, tabs, 1234567);
+            let serialized = recovery.serialize_state().unwrap();
+            let mut new_session = SessionRecoveryManager::new();
+            let _crashed = new_session.initialize_from_serialized(&serialized).unwrap();
+            times.push(start.elapsed());
+        }
+
+        Self::calculate_stats(
+            "Browser Shell Session Checkpoint & Recovery",
+            iterations,
+            times,
+            "Tab states serialized and restored".to_string(),
+        )
+    }
+
     fn calculate_stats(
         name: &str,
         iterations: usize,
@@ -829,7 +901,7 @@ mod tests {
     #[test]
     fn test_benchmark_suite_runs() {
         let results = BenchmarkSuite::run_all();
-        assert_eq!(results.len(), 20);
+        assert_eq!(results.len(), 22);
         for res in results {
             println!(
                 "BENCHMARK: {:<42} | {:>8.1} µs | {:>10.0} ops/s | {}",
