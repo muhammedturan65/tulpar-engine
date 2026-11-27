@@ -8,19 +8,19 @@
     {
       "test_path": "conformance/webgl/conformance-triangle.html",
       "outcome": "PASS",
-      "duration_ms": 68,
+      "duration_ms": 79,
       "error": null
     },
     {
       "test_path": "conformance/webgl/context-loss-restoration.html",
       "outcome": "PASS",
-      "duration_ms": 58,
+      "duration_ms": 70,
       "error": null
     },
     {
       "test_path": "conformance/webgl/origin-clean-security.html",
       "outcome": "PASS",
-      "duration_ms": 57,
+      "duration_ms": 65,
       "error": null
     }
   ]

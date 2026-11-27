@@ -6,7 +6,7 @@
     "is_negative": false,
     "expected_error_type": null,
     "outcome": "Pass",
-    "duration_us": 455
+    "duration_us": 497
   },
   {
     "file_path": "built-ins/array-map.js",
@@ -15,7 +15,7 @@
     "is_negative": false,
     "expected_error_type": null,
     "outcome": "Pass",
-    "duration_us": 533
+    "duration_us": 552
   },
   {
     "file_path": "language/negative-syntax-error.js",
@@ -24,6 +24,6 @@
     "is_negative": true,
     "expected_error_type": "SyntaxError",
     "outcome": "Pass",
-    "duration_us": 156
+    "duration_us": 208
   }
 ]

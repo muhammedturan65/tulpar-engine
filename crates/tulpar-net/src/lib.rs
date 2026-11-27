@@ -40,14 +40,14 @@ pub use fetch::{
     RequestMode,
 };
 pub use h2::{
-    flags, FrameType, H2Connection, H2Error, H2Frame, H2Settings, H2Stream, StreamPriority,
-    StreamState,
+    flags, FrameType, H2Connection, H2Error, H2Frame, H2Settings, H2SocketSession, H2Stream,
+    StreamPriority, StreamState, H2_CLIENT_PREFACE,
 };
 pub use headers::{HeaderError, HeaderMap, HeaderName};
 pub use hsts::{HstsManager, HstsPolicy};
 pub use navigation::{HistoryEntry, NavigationController, NavigationState};
 pub use protocol::{HttpProtocol, ProtocolCapabilityMatrix};
-pub use quic::{AltSvcEntry, Http3Engine, QuicConnectionState};
+pub use quic::{AltSvcEntry, Http3Engine, QuicConnectionState, QuicDatagram, QuicUdpEndpoint};
 pub use test_server::{LocalTestServer, TestServerRequest, TestServerResponse};
 pub use tls::{create_default_tls_config, TlsError};
 pub use url::{Origin, TulparUrl, UrlParseError};

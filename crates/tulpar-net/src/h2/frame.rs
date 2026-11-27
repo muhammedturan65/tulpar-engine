@@ -147,6 +147,30 @@ impl H2Frame {
         b"PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n"
     }
 
+    /// Creates a SETTINGS frame with optional identifier/value pairs.
+    pub fn settings(params: &[(u16, u32)]) -> Self {
+        let mut payload = Vec::with_capacity(params.len() * 6);
+        for &(id, val) in params {
+            payload.push(((id >> 8) & 0xFF) as u8);
+            payload.push((id & 0xFF) as u8);
+            payload.push(((val >> 24) & 0xFF) as u8);
+            payload.push(((val >> 16) & 0xFF) as u8);
+            payload.push(((val >> 8) & 0xFF) as u8);
+            payload.push((val & 0xFF) as u8);
+        }
+        Self::new(FrameType::Settings, 0, 0, payload)
+    }
+
+    /// Creates a DATA frame.
+    pub fn data(stream_id: u32, payload: Vec<u8>, flags: u8) -> Self {
+        Self::new(FrameType::Data, flags, stream_id, payload)
+    }
+
+    /// Creates a HEADERS frame.
+    pub fn headers(stream_id: u32, payload: Vec<u8>, flags: u8, _priority: Option<()>) -> Self {
+        Self::new(FrameType::Headers, flags, stream_id, payload)
+    }
+
     /// Creates a SETTINGS frame with empty/default settings.
     pub fn settings_ack() -> Self {
         Self::new(FrameType::Settings, flags::ACK, 0, Vec::new())

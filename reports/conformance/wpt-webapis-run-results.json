@@ -10,35 +10,35 @@
       "test_file": "storage/indexeddb-crud.html",
       "subsystem": "IndexedDB 3.0",
       "outcome": "PASS",
-      "duration_us": 2387,
+      "duration_us": 3118,
       "details": null
     },
     {
       "test_file": "storage/cache-storage.html",
       "subsystem": "CacheStorage §7",
       "outcome": "PASS",
-      "duration_us": 61,
+      "duration_us": 78,
       "details": null
     },
     {
       "test_file": "workers/dedicated-worker.html",
       "subsystem": "Web Workers (HTML §10)",
       "outcome": "PASS",
-      "duration_us": 15289,
+      "duration_us": 15386,
       "details": null
     },
     {
       "test_file": "workers/service-worker-lifecycle.html",
       "subsystem": "Service Workers 1",
       "outcome": "PASS",
-      "duration_us": 42,
+      "duration_us": 119,
       "details": null
     },
     {
       "test_file": "crypto/subtle-crypto.html",
       "subsystem": "Web Cryptography API §11",
       "outcome": "PASS",
-      "duration_us": 172,
+      "duration_us": 383,
       "details": null
     }
   ]

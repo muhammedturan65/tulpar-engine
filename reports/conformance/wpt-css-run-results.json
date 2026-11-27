@@ -10,31 +10,31 @@
     {
       "test_file": "logical-properties.html",
       "status": "PASS",
-      "duration_us": 390,
+      "duration_us": 422,
       "details": null
     },
     {
       "test_file": "grid-subgrid.html",
       "status": "PASS",
-      "duration_us": 207,
+      "duration_us": 260,
       "details": null
     },
     {
       "test_file": "container-queries.html",
       "status": "PASS",
-      "duration_us": 171,
+      "duration_us": 180,
       "details": null
     },
     {
       "test_file": "multicol-fragmentation.html",
       "status": "PASS",
-      "duration_us": 211,
+      "duration_us": 232,
       "details": null
     },
     {
       "test_file": "transforms-filters-shadows.html",
       "status": "PASS",
-      "duration_us": 188,
+      "duration_us": 219,
       "details": null
     }
   ]

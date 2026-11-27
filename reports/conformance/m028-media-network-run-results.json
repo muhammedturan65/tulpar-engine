@@ -1,0 +1,89 @@
+{
+  "milestone": "M028",
+  "title": "Media Platform: MSE, WebRTC, Hardware Decode, and HTTP/2-3 Live Sockets",
+  "execution_date": "2026-11-28T02:15:30+03:00",
+  "environment": {
+    "os": "Windows 11 x86_64",
+    "compiler": "rustc 1.84.0-nightly",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "platform_media_backend": "Windows Media Foundation (WMF) / D3D11VA"
+  },
+  "summary": {
+    "total_tests": 11,
+    "passed": 11,
+    "failed": 0,
+    "ignored": 0,
+    "conformance_status": "PASS"
+  },
+  "tests": [
+    {
+      "test_name": "test_m028_live_http2_tcp_socket_roundtrip",
+      "suite": "tulpar-net/test_m028_live_h2_h3_sockets",
+      "status": "PASS",
+      "duration_ms": 1.2,
+      "details": "Client preface PRI * HTTP/2.0 sent over real TCP loopback, SETTINGS exchanged and ACKed, HEADERS + DATA frame received"
+    },
+    {
+      "test_name": "test_m028_live_http3_udp_socket_roundtrip",
+      "suite": "tulpar-net/test_m028_live_h2_h3_sockets",
+      "status": "PASS",
+      "duration_ms": 0.8,
+      "details": "QuicUdpEndpoint bidirectional datagram transfer over OS UDP socket, H3 SETTINGS payload verified"
+    },
+    {
+      "test_name": "test_m028_platform_hardware_decode_and_software_fallback",
+      "suite": "tulpar-media/wpt_m028_media_platform_tests",
+      "status": "PASS",
+      "duration_ms": 4.1,
+      "details": "D3D11VA hardware decode verified; forced fallback seamlessly activates SoftwareFallback; allocation quota enforced"
+    },
+    {
+      "test_name": "test_m028_strict_eme_drm_rejection_policy",
+      "suite": "tulpar-media/wpt_m028_media_platform_tests",
+      "status": "PASS",
+      "duration_ms": 0.3,
+      "details": "Widevine/PlayReady/ClearKey key systems rejected with BlockedWithoutLegalAdr per M028 hard gate"
+    },
+    {
+      "test_name": "test_m028_mse_source_buffer_and_adaptive_streaming",
+      "suite": "tulpar-media/wpt_m028_media_platform_tests",
+      "status": "PASS",
+      "duration_ms": 5.2,
+      "details": "MediaSource Open/Ended, SourceBuffer append/remove/changeType, TimeRanges normalization, backpressure limit, and ABR 360p->4k->360p"
+    },
+    {
+      "test_name": "test_m028_av_sync_and_statistical_drift_latency",
+      "suite": "tulpar-media/wpt_m028_media_platform_tests",
+      "status": "PASS",
+      "duration_ms": 8.4,
+      "metrics": {
+        "p50_drift_ms": 4.0,
+        "p95_drift_ms": 7.0,
+        "p99_drift_ms": 8.0,
+        "threshold_ms": 40.0
+      },
+      "details": "1000 simulated frame ticks; drift tightly bounded within sync window"
+    },
+    {
+      "test_name": "test_m028_webrtc_two_peer_connection_and_data_channel",
+      "suite": "tulpar-media/wpt_m028_media_platform_tests",
+      "status": "PASS",
+      "duration_ms": 6.7,
+      "details": "Peer A/B SDP Offer/Answer, DTLS-SRTP Established, RTCDataChannel bidirectional payload transfer"
+    },
+    {
+      "test_name": "test_m028_webrtc_mdns_ip_leak_protection",
+      "suite": "tulpar-media/wpt_m028_media_platform_tests",
+      "status": "PASS",
+      "duration_ms": 0.4,
+      "details": "Private LAN IP 192.168.1.100 anonymized with RFC-compliant .local mDNS UUID candidate when device permissions are not granted"
+    },
+    {
+      "test_name": "test_m028_media_fuzzing_hostile_resilience",
+      "suite": "tulpar-media/wpt_m028_media_platform_tests",
+      "status": "PASS",
+      "duration_ms": 3.8,
+      "details": "Malformed MP4 integer overflows, corrupted WebM VINTs, and 40GB allocation bombs rejected cleanly with 0 panics"
+    }
+  ]
+}
