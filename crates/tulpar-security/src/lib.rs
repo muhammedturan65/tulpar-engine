@@ -1,16 +1,20 @@
 //! Security primitives, Origin model, Same-Site logic, OS Sandboxing,
-//! Capability-based IPC, CSP, and W3C Permissions for Tulpar Engine.
+//! Capability-based IPC, CSP, W3C Permissions, Fingerprinting Defenses,
+//! Tracking Protection, and Privacy Policies for Tulpar Engine.
 
 pub mod cross_origin_policy;
 pub mod csp;
 pub mod exhaustion;
+pub mod fingerprinting;
 pub mod ipc;
 pub mod origin;
 pub mod permission;
 pub mod psl;
 pub mod redaction;
 pub mod sandbox;
+pub mod telemetry_privacy;
 pub mod threat_model;
+pub mod tracking_protection;
 
 pub use cross_origin_policy::{
     CoepPolicy, CoopPolicy, CorbEngine, CorpPolicy, CrossOriginSecurityContext,
@@ -20,6 +24,7 @@ pub use csp::{
     MixedContentType,
 };
 pub use exhaustion::{ExhaustionError, ExhaustionLimits};
+pub use fingerprinting::{FingerprintSurfaceEntry, FingerprintSurfaceKind, FingerprintingDefenses};
 pub use ipc::{IpcMessage, IpcPayload, IpcSecurityValidator, IpcSecurityViolation, ProcessRole};
 pub use origin::Origin;
 pub use permission::{
@@ -33,4 +38,8 @@ pub use sandbox::{
     ProcessSandboxPolicy, ProcessSandboxedRole, SandboxTier, ThreeOsSandboxMatrix,
     WindowsMitigationPolicy,
 };
+pub use telemetry_privacy::{
+    sanitize_user_file_paths, PrivacySettings, ScrubbedCrashReport, TelemetryPrivacyManager,
+};
 pub use threat_model::{AttackSurfaceInventory, RiskSeverity, ThreatCategory, ThreatInventoryItem};
+pub use tracking_protection::{TrackingProtectionDecision, TrackingProtectionEngine};

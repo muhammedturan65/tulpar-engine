@@ -16,6 +16,9 @@ use tulpar_devtools::compat::{
     StandardDomain, StandardsCapabilityMatrix, TriageCategory, VendorPrefixResolver,
     WptTriageDashboard,
 };
+use tulpar_devtools::extensions::declarative_net::{
+    DeclarativeNetRequestEngine, DnrAction, DnrActionType, DnrCondition, DnrRule,
+};
 use tulpar_devtools::shell::{SessionRecoveryManager, TabCheckpoint};
 use tulpar_devtools::{AxTree, CdpDispatcher, CdpRequest};
 use tulpar_embed::TulparEngine;
@@ -33,6 +36,8 @@ use tulpar_process::{
     ChildFrameParams, FrameTree, IpcChannel, ProcessExecutionMode, ProcessIpcEnvelope,
     ProcessIpcPayload, SiteIsolationPool, BROWSER_COORDINATOR_PID,
 };
+use tulpar_security::fingerprinting::FingerprintingDefenses;
+use tulpar_security::tracking_protection::TrackingProtectionEngine;
 use tulpar_security::CorbEngine;
 use tulpar_style::{Color, StyleResolver};
 
@@ -75,6 +80,8 @@ impl BenchmarkSuite {
             Self::bench_shell_session_recovery(),
             Self::bench_standards_matrix_and_quirks_resolution(),
             Self::bench_wpt_triage_dashboard_categorization(),
+            Self::bench_fingerprinting_and_tracking_protection(),
+            Self::bench_declarative_net_request_matching(),
             Self::bench_ipc_channel_throughput(),
             Self::bench_cdp_dispatcher(),
         ]
@@ -935,6 +942,93 @@ impl BenchmarkSuite {
         )
     }
 
+    /// Benchmarks fingerprinting canvas noise perturbation and tracking protection request decisions (100 iterations).
+    pub fn bench_fingerprinting_and_tracking_protection() -> BenchmarkResult {
+        let defenses = FingerprintingDefenses::default();
+        let mut engine = TrackingProtectionEngine::default();
+        for i in 0..50 {
+            engine.add_tracker(&format!("tracker-{}.adnetwork.com", i));
+        }
+
+        let width = 200;
+        let height = 150;
+        let mut buffer = vec![120u8; width * height * 4];
+
+        let iterations = 100;
+        let mut times = Vec::with_capacity(iterations);
+
+        for i in 0..iterations {
+            let start = Instant::now();
+            defenses.inject_canvas_noise(&mut buffer, (i as u64) + 1);
+            let _clamped = defenses.clamp_timing_micros(123456 + (i as u64) * 10);
+            let _dec1 = engine.evaluate_request("tracker-10.adnetwork.com", "publisher.com", true);
+            let _dec2 = engine.evaluate_request("cdn.example.org", "publisher.com", true);
+            times.push(start.elapsed());
+        }
+
+        Self::calculate_stats(
+            "Fingerprinting Defenses & Tracking Protection",
+            iterations,
+            times,
+            format!(
+                "{}x{} canvas noise + tracker blocklist lookup",
+                width, height
+            ),
+        )
+    }
+
+    /// Benchmarks Declarative Net Request (DNR) rule evaluation (100 iterations across 50 rules).
+    pub fn bench_declarative_net_request_matching() -> BenchmarkResult {
+        let mut dnr = DeclarativeNetRequestEngine::new();
+        for i in 0..50 {
+            dnr.add_rule(DnrRule {
+                id: i + 1,
+                priority: (i % 10) + 1,
+                action: if i % 5 == 0 {
+                    DnrAction {
+                        action_type: DnrActionType::Redirect,
+                        redirect_url: Some(format!("https://safe.mirror.org/resource_{}", i)),
+                    }
+                } else {
+                    DnrAction {
+                        action_type: DnrActionType::Block,
+                        redirect_url: None,
+                    }
+                },
+                condition: DnrCondition {
+                    url_filter: format!("rule_target_{}", i),
+                    is_url_filter_case_sensitive: false,
+                    domains: vec!["example.com".to_string()],
+                    excluded_domains: vec![],
+                    resource_types: vec!["script".to_string()],
+                },
+            });
+        }
+
+        let iterations = 100;
+        let mut times = Vec::with_capacity(iterations);
+        let mut matches = 0;
+
+        for i in 0..iterations {
+            let start = Instant::now();
+            let target_url = format!("https://cdn.net/rule_target_{}/data.json", i % 50);
+            if dnr
+                .evaluate_request(&target_url, "example.com", "script")
+                .is_some()
+            {
+                matches += 1;
+            }
+            times.push(start.elapsed());
+        }
+
+        Self::calculate_stats(
+            "Declarative Net Request Engine Matching",
+            iterations,
+            times,
+            format!("50 DNR rules evaluated, {} matches found", matches),
+        )
+    }
+
     fn calculate_stats(
         name: &str,
         iterations: usize,
@@ -976,7 +1070,7 @@ mod tests {
     #[test]
     fn test_benchmark_suite_runs() {
         let results = BenchmarkSuite::run_all();
-        assert_eq!(results.len(), 24);
+        assert_eq!(results.len(), 26);
         for res in results {
             println!(
                 "BENCHMARK: {:<42} | {:>8.1} µs | {:>10.0} ops/s | {}",
