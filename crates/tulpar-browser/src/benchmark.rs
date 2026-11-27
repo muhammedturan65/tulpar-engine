@@ -12,6 +12,10 @@ use std::time::{Duration, Instant};
 use tulpar_core::{Point, Rect, Size};
 use tulpar_css::{CssParser, OriginKind};
 use tulpar_devtools::cdp::tracing::PerformanceTracer;
+use tulpar_devtools::compat::{
+    StandardDomain, StandardsCapabilityMatrix, TriageCategory, VendorPrefixResolver,
+    WptTriageDashboard,
+};
 use tulpar_devtools::shell::{SessionRecoveryManager, TabCheckpoint};
 use tulpar_devtools::{AxTree, CdpDispatcher, CdpRequest};
 use tulpar_embed::TulparEngine;
@@ -69,6 +73,8 @@ impl BenchmarkSuite {
             Self::bench_embed_osr_render_pipeline(),
             Self::bench_cdp_tracing_flamegraph(),
             Self::bench_shell_session_recovery(),
+            Self::bench_standards_matrix_and_quirks_resolution(),
+            Self::bench_wpt_triage_dashboard_categorization(),
             Self::bench_ipc_channel_throughput(),
             Self::bench_cdp_dispatcher(),
         ]
@@ -860,6 +866,75 @@ impl BenchmarkSuite {
         )
     }
 
+    /// Benchmarks Standards Capability Matrix & Vendor Prefix resolution (1000 iterations).
+    pub fn bench_standards_matrix_and_quirks_resolution() -> BenchmarkResult {
+        let iterations = 1000;
+        let mut times = Vec::with_capacity(iterations);
+        let matrix = StandardsCapabilityMatrix::new();
+        let resolver = VendorPrefixResolver::new();
+        let properties = [
+            "-webkit-box-sizing",
+            "-webkit-border-radius",
+            "-webkit-transform",
+            "-webkit-user-select",
+            "-webkit-justify-content",
+            "display",
+            "color",
+            "font-size",
+        ];
+
+        for _ in 0..iterations {
+            let start = Instant::now();
+            let _entries = matrix.filter_by_domain(StandardDomain::Html);
+            for prop in &properties {
+                let _std = resolver.resolve_property(prop);
+            }
+            times.push(start.elapsed());
+        }
+
+        Self::calculate_stats(
+            "Standards Matrix & Vendor Prefix Resolver",
+            iterations,
+            times,
+            "13 domains queried + 8 CSS properties normalized".to_string(),
+        )
+    }
+
+    /// Benchmarks WPT Triage Dashboard categorization and grouping (500 iterations).
+    pub fn bench_wpt_triage_dashboard_categorization() -> BenchmarkResult {
+        let iterations = 500;
+        let mut times = Vec::with_capacity(iterations);
+
+        for _ in 0..iterations {
+            let start = Instant::now();
+            let mut dashboard = WptTriageDashboard::new();
+            for i in 0..20 {
+                let cat = match i % 4 {
+                    0 => TriageCategory::UpstreamRegression,
+                    1 => TriageCategory::EngineBug,
+                    2 => TriageCategory::HarnessIssue,
+                    _ => TriageCategory::ExpectedFailure,
+                };
+                dashboard.record_triage(
+                    format!("test/path/{}.html", i),
+                    cat,
+                    "Automated triage root cause",
+                    "core-team",
+                    format!("TULPAR-{}", 9000 + i),
+                );
+            }
+            let _summary = dashboard.category_summary();
+            times.push(start.elapsed());
+        }
+
+        Self::calculate_stats(
+            "WPT Triage Dashboard Categorization",
+            iterations,
+            times,
+            "20 WPT test failures categorized and grouped".to_string(),
+        )
+    }
+
     fn calculate_stats(
         name: &str,
         iterations: usize,
@@ -901,7 +976,7 @@ mod tests {
     #[test]
     fn test_benchmark_suite_runs() {
         let results = BenchmarkSuite::run_all();
-        assert_eq!(results.len(), 22);
+        assert_eq!(results.len(), 24);
         for res in results {
             println!(
                 "BENCHMARK: {:<42} | {:>8.1} µs | {:>10.0} ops/s | {}",
