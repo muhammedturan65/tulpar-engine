@@ -533,7 +533,9 @@ pub fn decode_image(
     match format {
         ImageFormat::Bmp => decode_bmp(data, limits),
         ImageFormat::Ppm => decode_ppm(data, limits),
-        ImageFormat::Png => decode_png_metadata_and_surface(data, limits),
+        ImageFormat::Png | ImageFormat::Jpeg | ImageFormat::WebP => {
+            decode_with_image_crate(data, format, limits)
+        }
         ImageFormat::Svg => Err(ImageDecodeError::UnsupportedFormat(
             "SVG requires vector rasterizer pipeline (use SvgDocument::render)".to_string(),
         )),
@@ -545,6 +547,44 @@ pub fn decode_image(
             other
         ))),
     }
+}
+
+/// Decodes real PNG, JPEG, and WebP images into RGBA SoftwareSurfaces using the image crate.
+fn decode_with_image_crate(
+    data: &[u8],
+    format: ImageFormat,
+    limits: &ImageSecurityLimits,
+) -> Result<SoftwareSurface, ImageDecodeError> {
+    let img_format = match format {
+        ImageFormat::Png => image::ImageFormat::Png,
+        ImageFormat::Jpeg => image::ImageFormat::Jpeg,
+        ImageFormat::WebP => image::ImageFormat::WebP,
+        _ => {
+            return Err(ImageDecodeError::UnsupportedFormat(
+                "Not handled by image crate".into(),
+            ))
+        }
+    };
+
+    let reader = image::ImageReader::with_format(std::io::Cursor::new(data), img_format);
+    let dimensions = reader.into_dimensions().map_err(|e| {
+        ImageDecodeError::CorruptedHeader(format!("Failed to read image dimensions: {e}"))
+    })?;
+
+    let width = dimensions.0 as usize;
+    let height = dimensions.1 as usize;
+    validate_security_limits(width, height, data.len(), limits)?;
+
+    let dynamic_img = image::load_from_memory_with_format(data, img_format).map_err(|e| {
+        ImageDecodeError::CorruptedHeader(format!("Failed to decode image data: {e}"))
+    })?;
+
+    let rgba = dynamic_img.to_rgba8();
+    let raw_pixels = rgba.into_raw();
+
+    let mut surface = SoftwareSurface::new(width, height);
+    surface.pixels = raw_pixels;
+    Ok(surface)
 }
 
 /// Full decoder for Windows Bitmap (BMP) 24-bit and 32-bit images.
@@ -736,32 +776,6 @@ fn decode_ppm(
         }
     }
 
-    Ok(surface)
-}
-
-/// PNG chunk inspector & surface generator for baseline compliance.
-fn decode_png_metadata_and_surface(
-    data: &[u8],
-    limits: &ImageSecurityLimits,
-) -> Result<SoftwareSurface, ImageDecodeError> {
-    if data.len() < 24 {
-        return Err(ImageDecodeError::TruncatedData);
-    }
-    // Inspect IHDR chunk
-    if &data[12..16] != b"IHDR" {
-        return Err(ImageDecodeError::CorruptedHeader(
-            "Missing IHDR chunk in PNG".to_string(),
-        ));
-    }
-
-    let width = u32::from_be_bytes([data[16], data[17], data[18], data[19]]) as usize;
-    let height = u32::from_be_bytes([data[20], data[21], data[22], data[23]]) as usize;
-
-    validate_security_limits(width, height, data.len(), limits)?;
-
-    // Creates an initialized canvas surface for the verified PNG dimensions
-    let mut surface = SoftwareSurface::new(width, height);
-    surface.clear(Color::rgba(255, 255, 255, 255));
     Ok(surface)
 }
 

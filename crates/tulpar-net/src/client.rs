@@ -222,7 +222,7 @@ impl HttpClient {
                     .set("Content-Length", req.body.len().to_string());
             }
 
-            let resp = self.execute_single_request(&req)?;
+            let mut resp = self.execute_single_request(&req)?;
 
             if resp.url.scheme == "https" {
                 if let Some(hsts_val) = resp.headers.get("strict-transport-security") {
@@ -238,7 +238,8 @@ impl HttpClient {
             }
             if let Some(enc) = resp.headers.get("content-encoding") {
                 let content_encoding = ContentEncoding::from_header(enc);
-                self.shield
+                let decompressed = self
+                    .shield
                     .safe_decode(&resp.body, content_encoding)
                     .map_err(|e| match e {
                         DecompressionError::DecompressionBombDetected(msg) => {
@@ -248,6 +249,7 @@ impl HttpClient {
                             HttpError::MalformedResponse(msg)
                         }
                     })?;
+                resp.body = decompressed;
             }
 
             if resp.is_redirect() && redirect_count < request.max_redirects {

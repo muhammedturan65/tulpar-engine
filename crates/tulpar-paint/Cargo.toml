@@ -11,6 +11,10 @@ tulpar-core = { workspace = true }
 tulpar-dom = { workspace = true }
 tulpar-style = { workspace = true }
 tulpar-layout = { workspace = true }
+wgpu = { version = "0.20", default-features = false, features = ["wgsl"] }
+winit = { version = "0.29", default-features = false, features = ["rwh_06"] }
+futures-lite = { version = "2.6", features = ["std"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
 
 [dev-dependencies]
 tulpar-css = { workspace = true }

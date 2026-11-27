@@ -10,6 +10,9 @@ description = "Tulpar Engine Networking, URL, WHATWG Fetch, CORS, and Navigation
 tulpar-security = { workspace = true }
 rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
 webpki-roots = "0.26"
+brotli = "7.0"
+zstd = "0.13"
+flate2 = "1.0"
 
 
 [dev-dependencies]

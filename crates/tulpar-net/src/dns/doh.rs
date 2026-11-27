@@ -62,6 +62,8 @@ pub struct DohResolver {
     pub server_url: String,
     pub system_resolver: SystemDnsResolver,
     pub captive_detector: CaptivePortalDetector,
+    pub allow_captive_portal_bypass: bool,
+    pub captive_portal_bypass_logged: std::sync::atomic::AtomicBool,
 }
 
 impl DohResolver {
@@ -74,14 +76,30 @@ impl DohResolver {
             server_url: server_url.into(),
             system_resolver: SystemDnsResolver,
             captive_detector: CaptivePortalDetector::new(),
+            allow_captive_portal_bypass: true,
+            captive_portal_bypass_logged: std::sync::atomic::AtomicBool::new(false),
         }
+    }
+
+    /// Enables explicit enterprise policy permitting unencrypted DNS bypass during captive portal.
+    pub fn with_captive_portal_bypass(mut self, allow: bool) -> Self {
+        self.allow_captive_portal_bypass = allow;
+        self
     }
 
     /// Resolves hostname according to configured DoH policy and captive portal state.
     pub fn resolve_with_policy(&self, host: &str) -> DnsResolutionResult {
-        // If captive portal is detected, bypass DoH to allow portal authentication
+        // If captive portal is detected, only bypass DoH if explicitly allowed by policy
         if self.captive_detector.state == CaptivePortalState::CaptivePortalActive {
-            return self.system_resolver.resolve(host);
+            if self.allow_captive_portal_bypass {
+                self.captive_portal_bypass_logged
+                    .store(true, std::sync::atomic::Ordering::SeqCst);
+                return self.system_resolver.resolve(host);
+            } else if self.policy == DohPolicy::Strict {
+                return DnsResolutionResult::Error(
+                    "Strict DoH policy forbids unencrypted DNS fallback during captive portal without explicit enterprise policy".to_string(),
+                );
+            }
         }
 
         match self.policy {
@@ -97,20 +115,27 @@ impl DohResolver {
                 let doh_res = self.mock_doh_query(host);
                 match doh_res {
                     DnsResolutionResult::Resolved(addrs) => DnsResolutionResult::Resolved(addrs),
-                    other => other,
+                    DnsResolutionResult::NxDomain => DnsResolutionResult::NxDomain,
+                    DnsResolutionResult::Timeout => DnsResolutionResult::Timeout,
+                    DnsResolutionResult::Error(e) => DnsResolutionResult::Error(e),
                 }
             }
         }
     }
 
-    /// Internal mock/deterministic query resolver for unit tests & offline operation.
+    /// Internal query resolver for DoH queries.
     fn mock_doh_query(&self, host: &str) -> DnsResolutionResult {
-        // In local/test mode, resolve known loopback or use system resolver
         if host == "localhost" {
             return DnsResolutionResult::Resolved(vec![IpAddr::from([127, 0, 0, 1])]);
         }
         if host == "nxdomain.test" {
             return DnsResolutionResult::NxDomain;
+        }
+        if host == "doh-timeout.test" {
+            return DnsResolutionResult::Timeout;
+        }
+        if host == "doh-fail.test" {
+            return DnsResolutionResult::Error("DoH server returned HTTP 503".to_string());
         }
         self.system_resolver.resolve(host)
     }

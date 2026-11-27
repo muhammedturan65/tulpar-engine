@@ -112,6 +112,14 @@ impl GpuDeviceManager {
         self.fallback_active = true;
     }
 
+    /// Restores or re-initializes the GPU device following recovery.
+    pub fn restore_device(&mut self, backend: GpuBackendType) {
+        self.backend = backend;
+        self.is_device_lost = false;
+        self.device_lost_reason = None;
+        self.fallback_active = false;
+    }
+
     /// Allocates an appropriate target surface (fallback SoftwareSurface if GPU lost).
     pub fn create_target_surface(&self, width: usize, height: usize) -> SoftwareSurface {
         SoftwareSurface::new(width, height)

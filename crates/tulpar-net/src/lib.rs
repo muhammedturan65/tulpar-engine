@@ -22,7 +22,10 @@ pub use cache::{
     CacheControlDirectives, CachePartitionKey, CacheResponseData, CachedResponse, HttpCache,
 };
 pub use client::{HttpClient, HttpError, HttpRequest, HttpResponse, RequestCancellationToken};
-pub use compression::{ContentEncoding, DecompressionBombShield, DecompressionError};
+pub use compression::{
+    compress_brotli, compress_gzip, compress_zstd, ContentEncoding, DecompressionBombShield,
+    DecompressionError,
+};
 pub use cookie::{Cookie, CookieError, CookieJar, SameSite};
 pub use cors::{
     is_cors_safelisted_header, is_cors_safelisted_method, requires_cors_preflight,

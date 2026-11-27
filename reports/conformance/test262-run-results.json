@@ -1,0 +1,29 @@
+[
+  {
+    "file_path": "language/expressions/arrow-function.js",
+    "suite": "Language",
+    "description": "Basic Arrow function execution and lexical scope",
+    "is_negative": false,
+    "expected_error_type": null,
+    "outcome": "Pass",
+    "duration_us": 2541
+  },
+  {
+    "file_path": "built-ins/array-map.js",
+    "suite": "BuiltIns",
+    "description": "Array.prototype.map basic transformation",
+    "is_negative": false,
+    "expected_error_type": null,
+    "outcome": "Pass",
+    "duration_us": 1035
+  },
+  {
+    "file_path": "language/negative-syntax-error.js",
+    "suite": "Language",
+    "description": "Invalid unexpected token syntax error",
+    "is_negative": true,
+    "expected_error_type": "SyntaxError",
+    "outcome": "Pass",
+    "duration_us": 227
+  }
+]

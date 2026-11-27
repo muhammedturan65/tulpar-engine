@@ -17,6 +17,8 @@ pub mod painter;
 pub mod rasterizer;
 pub mod stacking;
 pub mod svg;
+pub mod wgpu_renderer;
+pub mod window;
 
 pub use accessibility::{AccessibleImageDescriptor, AccessibleMediaControlDescriptor};
 pub use canvas::{CanvasRenderingContext2D, CanvasState, ImageData, Matrix2D, PathCommand};
@@ -44,3 +46,5 @@ pub use painter::PaintEngine;
 pub use rasterizer::{SoftwareSurface, VisualDiffResult};
 pub use stacking::StackingContext;
 pub use svg::{SvgDocument, SvgNode, SvgPathCommand, SvgSecurityPolicy, SvgSecurityViolation};
+pub use wgpu_renderer::{WgpuError, WgpuRenderer};
+pub use window::LiveWinitWindow;

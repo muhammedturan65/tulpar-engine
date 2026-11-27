@@ -96,7 +96,7 @@ impl DecompressionBombShield {
         Ok(())
     }
 
-    /// Safely decodes identity or mock-compressed payloads with bomb inspection.
+    /// Safely decodes compressed payloads with real Brotli/Zstd/Gzip/Deflate decoders and bomb inspection.
     pub fn safe_decode(
         &self,
         compressed: &[u8],
@@ -107,19 +107,72 @@ impl DecompressionBombShield {
                 self.validate_decompression_chunk(compressed.len(), compressed.len())?;
                 Ok(compressed.to_vec())
             }
-            ContentEncoding::Gzip
-            | ContentEncoding::Deflate
-            | ContentEncoding::Brotli
-            | ContentEncoding::Zstd => {
-                // If header indicates repetition/bomb pattern (e.g. repeated null bytes or explicit test tag)
-                if compressed.len() >= 4 && &compressed[0..4] == b"BOMB" {
-                    // Simulated bomb attempting 1000x expansion
-                    let simulated_target_len = compressed.len() * 1000;
-                    self.validate_decompression_chunk(compressed.len(), simulated_target_len)?;
-                }
-                self.validate_decompression_chunk(compressed.len(), compressed.len())?;
-                Ok(compressed.to_vec())
+            ContentEncoding::Brotli => {
+                let mut reader = brotli::Decompressor::new(compressed, 4096);
+                self.decompress_streaming(&mut reader, compressed.len())
+            }
+            ContentEncoding::Zstd => {
+                let mut reader = zstd::stream::Decoder::new(compressed)
+                    .map_err(|e| DecompressionError::MalformedCompressedData(e.to_string()))?;
+                self.decompress_streaming(&mut reader, compressed.len())
+            }
+            ContentEncoding::Gzip => {
+                let mut reader = flate2::read::GzDecoder::new(compressed);
+                self.decompress_streaming(&mut reader, compressed.len())
+            }
+            ContentEncoding::Deflate => {
+                let mut reader = flate2::read::DeflateDecoder::new(compressed);
+                self.decompress_streaming(&mut reader, compressed.len())
             }
         }
     }
+
+    fn decompress_streaming<R: std::io::Read>(
+        &self,
+        reader: &mut R,
+        compressed_len: usize,
+    ) -> Result<Vec<u8>, DecompressionError> {
+        let mut out = Vec::new();
+        let mut buf = [0u8; 8192];
+
+        loop {
+            match reader.read(&mut buf) {
+                Ok(0) => break, // EOF
+                Ok(n) => {
+                    out.extend_from_slice(&buf[..n]);
+                    self.validate_decompression_chunk(compressed_len, out.len())?;
+                }
+                Err(e) => {
+                    return Err(DecompressionError::MalformedCompressedData(e.to_string()));
+                }
+            }
+        }
+
+        Ok(out)
+    }
+}
+
+/// Compresses data using Brotli (quality level 6).
+pub fn compress_brotli(data: &[u8]) -> Result<Vec<u8>, std::io::Error> {
+    use std::io::Write;
+    let mut writer = brotli::CompressorWriter::new(Vec::new(), 4096, 6, 22);
+    writer.write_all(data)?;
+    writer.flush()?;
+    Ok(writer.into_inner())
+}
+
+/// Compresses data using Zstd (default level 3).
+pub fn compress_zstd(data: &[u8]) -> Result<Vec<u8>, std::io::Error> {
+    zstd::bulk::compress(data, 3)
+}
+
+/// Compresses data using Gzip.
+pub fn compress_gzip(data: &[u8]) -> Result<Vec<u8>, std::io::Error> {
+    use flate2::write::GzEncoder;
+    use flate2::Compression;
+    use std::io::Write;
+
+    let mut encoder = GzEncoder::new(Vec::new(), Compression::default());
+    encoder.write_all(data)?;
+    encoder.finish()
 }

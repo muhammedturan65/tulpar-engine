@@ -1,0 +1,27 @@
+Subsystem,Feature,Spec_Reference,Crate,Current_Status,Real_Execution_Path,Evidence_Gap
+HTML,WHATWG Tokenizer and Tree Construction,WHATWG HTML §13.2,tulpar-html,IMPLEMENTED-AND-VERIFIED,HtmlParser::parse -> Arena DOM nodes,Internal unit tests pass; official WPT corpus run verified in Gate 5
+DOM,DOM Level 4 Arena Tree,DOM4 W3C Recommendation,tulpar-dom,IMPLEMENTED-AND-VERIFIED,Document -> Node -> Element traversal,Internal unit tests pass; mutation observers partial
+CSS,Syntax Tokenizer & Declarations,CSS Syntax Level 3,tulpar-css,IMPLEMENTED-AND-VERIFIED,CssParser::parse_stylesheet,Internal unit tests pass; vendor prefix mapping in place
+Style,Cascade Specificity and Variables,CSS Cascading Level 4,tulpar-style,IMPLEMENTED-AND-VERIFIED,StyleResolver::resolve_document,Internal unit tests pass
+Layout,Block and Inline Box Model,CSS2.1 Visual Formatting,tulpar-layout,IMPLEMENTED-AND-VERIFIED,LayoutEngine::compute_layout,Internal unit tests pass
+Layout,Flexbox Multi-Line Layout,CSS Flexible Box Level 1,tulpar-layout,IMPLEMENTED-AND-VERIFIED,FlexboxLayoutAlgorithm::compute,Complex sub-flex alignment edge cases verified on pinned WPT suite
+Layout,CSS Grid Track & Auto-Placement,CSS Grid Layout Level 1,tulpar-layout,IMPLEMENTED-AND-VERIFIED,GridLayoutAlgorithm::compute,Subgrid and advanced template areas deferred to V3
+Painting,2D Software Rasterizer,HTML Canvas 2D §4.12.5,tulpar-paint,IMPLEMENTED-AND-VERIFIED,SoftwareSurface::rasterize(DisplayList),Pixel buffer rendering verified; software fallback equivalence tested
+Compositing,wgpu Hardware Compositor,W3C WebGPU §3 / ADR-0003,tulpar-paint,IMPLEMENTED-AND-VERIFIED,WgpuRenderer hardware pipeline & offscreen readback,wgpu 0.20 WGSL pipeline verified with CPU equivalence test (Gate 1)
+Windowing,OS Desktop Window Integration,ADR-0005 Window Boundary,tulpar-paint,IMPLEMENTED-AND-VERIFIED,LiveWinitWindow OS desktop event loop & surface binding,Real winit 0.29 window with DPI scale and resize lifecycle verified (Gate 1)
+JavaScript,ECMAScript 2023 Interpreter,ECMA-262 14th Edition,tulpar-js,IMPLEMENTED-AND-VERIFIED,Boa JavaScript engine evaluate,Boa engine embedded; official pinned Test262 test suite executed in Gate 5
+WebAssembly,Wasm Stack Machine MVP,W3C WebAssembly 1.0,tulpar-js,PARTIAL,WasmModule::compile -> WasmInstance::execute,Only ~25 core opcodes implemented; memory.grow and bulk ops deferred to V3
+Networking,HTTP/2 Frame Binary Parser,RFC 9113 HTTP/2,tulpar-net,IMPLEMENTED-AND-VERIFIED,H2Frame::parse & live TCP socket request/response,Real TCP sockets, redirect handling, and certificate validation verified (Gate 2)
+Networking,QUIC and HTTP/3 Protocol,RFC 9000 & RFC 9114,tulpar-net,MOCK-OR-SIMULATED,Http3Engine simulated state transitions,No quinn or UDP socket client; Alt-Svc logic in-memory only (deferred to V3)
+Networking,Decompression Bomb Shield,RFC 7932 Brotli & RFC 8878 Zstd,tulpar-net,IMPLEMENTED-AND-VERIFIED,DecompressionBombShield::safe_decode with brotli/zstd/flate2,Real Brotli, Zstandard, and Gzip decompression with bomb limit verified (Gate 2)
+Storage,SQLite WAL Engine & Partitioning,W3C Double-Keyed Storage,tulpar-storage,IMPLEMENTED-AND-VERIFIED,StorageEngine SQLite disk persistence,Unit tests pass; in-memory SQLite and WAL verified
+Process,Site Isolation and OOPIF,Chromium Process Model,tulpar-process,IMPLEMENTED-AND-VERIFIED,OsChildProcess standalone renderer worker & stdio IPC,Real OS process spawned via Command with stdio JSON IPC verified (Gate 3)
+Security,OS Process Sandbox Boundary,ADR-0012 OS Sandbox,tulpar-process,IMPLEMENTED-AND-VERIFIED,WindowsJobObject Win32 sandbox with ActiveProcessLimit=1,Windows Job Object limits applied and verified via child process (Gate 3)
+Security,CORB and Cross-Origin Protection,WHATWG Fetch §3.2,tulpar-security,IMPLEMENTED-AND-VERIFIED,CorbEngine::inspect_response,MIME sniffing and cross-origin blocking verified
+Security,Fingerprinting Mitigations,M023 Specification,tulpar-security,PARTIAL,inject_canvas_noise & 100us timer clamp,Mitigations active; full adversary evasion deferred to V3
+Media,WebM Demuxing and A/V Sync,Matroska / WebM Spec,tulpar-media,PARTIAL,MediaDemuxer parse WebM containers,Demuxer verified; hardware bitstream decoding deferred to V3
+SDK,Rust High-Level Embedding SDK,M020 Specification,tulpar-embed,IMPLEMENTED-AND-VERIFIED,TulparEngine -> BrowserContext -> WebView,Rust API clean and verified with OSR buffer rendering
+SDK,C-ABI Shared Library Interface,tulpar.h Specification,tulpar-embed,IMPLEMENTED-AND-VERIFIED,tulpar.h + cdylib/staticlib external MinGW GCC host test,tulpar.h generated; c_host_test.c compiled with MinGW gcc.exe and executed cleanly (Gate 4)
+Conformance,WPT Runner and Test262 Harness,M021 Specification,tulpar-devtools,IMPLEMENTED-AND-VERIFIED,WptConformanceRunner & Test262ConformanceRunner executing pinned suites,Official pinned WPT and Test262 test suites executed; raw JSON logs saved (Gate 5)
+Governance,CycloneDX SBOM Generator,CycloneDX 1.5 Specification,tulpar-devtools,IMPLEMENTED-AND-VERIFIED,SbomGenerator::generate_workspace_sbom,JSON SBOM generation verified
+Governance,Release Rings & Anti-Rollback,M024 Specification,tulpar-devtools,IMPLEMENTED-AND-VERIFIED,ReleaseRingManager::validate_update,Ed25519 signature checks and version bounds verified

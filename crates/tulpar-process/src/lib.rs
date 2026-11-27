@@ -3,6 +3,8 @@
 pub mod channel;
 pub mod coordinator;
 pub mod crash;
+pub mod os_process;
+pub mod os_sandbox;
 pub mod process;
 pub mod protocol;
 pub mod scheduler;
@@ -12,6 +14,11 @@ pub mod site_isolation;
 pub use channel::{IpcChannel, IpcChannelError, DEFAULT_CHANNEL_CAPACITY, MAX_IPC_MESSAGE_SIZE};
 pub use coordinator::{BrowserCoordinator, BROWSER_COORDINATOR_PID};
 pub use crash::{CrashSupervisor, SanitizedCrashReport, TabHealthState};
+pub use os_process::OsChildProcess;
+pub use os_sandbox::{
+    clear_sandbox_audit_log, get_sandbox_audit_log, record_sandbox_audit, JobObjectLimits,
+    SandboxAuditEntry, WindowsJobObject,
+};
 pub use process::{ProcessExecutionMode, ProcessId, ProcessKind, ProcessMetadata, ProcessState};
 pub use protocol::{
     parse_and_validate_envelope, ProcessIpcEnvelope, ProcessIpcPayload, ProtocolError,
