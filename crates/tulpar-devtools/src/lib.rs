@@ -51,8 +51,8 @@ pub use extensions::{
     ServiceWorkerEvent, ServiceWorkerLifecycle, ServiceWorkerState, SignedPackageManifest,
 };
 pub use fuzzing::{
-    CorpusEntry, CorpusManager, CrashDeduplicator, CrashReport, FuzzEngine, FuzzTarget,
-    FuzzTargetKind,
+    CorpusEntry, CorpusManager, CrashDeduplicator, CrashReport, FuzzEngine, FuzzTargetKind,
+    FuzzTargetMetrics,
 };
 pub use governance::{
     ApiCatalogEntry, ApiLifecyclePolicy, ApiStabilityTier, BuildProvenanceAttestation,

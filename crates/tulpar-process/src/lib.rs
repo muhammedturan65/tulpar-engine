@@ -17,7 +17,7 @@ pub use crash::{CrashSupervisor, SanitizedCrashReport, TabHealthState};
 pub use os_process::OsChildProcess;
 pub use os_sandbox::{
     clear_sandbox_audit_log, get_sandbox_audit_log, record_sandbox_audit, JobObjectLimits,
-    SandboxAuditEntry, WindowsJobObject,
+    SandboxAuditEntry, SandboxProbe, SandboxProbeDenial, WindowsJobObject, WindowsRestrictedToken,
 };
 pub use process::{ProcessExecutionMode, ProcessId, ProcessKind, ProcessMetadata, ProcessState};
 pub use protocol::{

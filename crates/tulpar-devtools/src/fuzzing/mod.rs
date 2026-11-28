@@ -5,4 +5,4 @@ pub mod corpus;
 pub mod harness;
 
 pub use corpus::{CorpusEntry, CorpusManager, CrashDeduplicator, CrashReport};
-pub use harness::{FuzzEngine, FuzzTarget, FuzzTargetKind};
+pub use harness::{FuzzEngine, FuzzTargetKind, FuzzTargetMetrics};

@@ -2409,6 +2409,7 @@ dependencies = [
  "tulpar-html",
  "tulpar-js",
  "tulpar-layout",
+ "tulpar-media",
  "tulpar-net",
  "tulpar-paint",
  "tulpar-process",
