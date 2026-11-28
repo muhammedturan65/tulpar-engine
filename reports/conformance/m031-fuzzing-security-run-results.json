@@ -5,8 +5,8 @@
       "crashes_found": 0,
       "crashes_resolved": 0,
       "edges_covered": 25,
-      "elapsed_micros": 799,
-      "execs_per_sec": 125015.62695336918,
+      "elapsed_micros": 995,
+      "execs_per_sec": 100472.21943132725,
       "target": "html",
       "target_name": "HTML Tokenizer & Tree Builder",
       "total_executions": 100
@@ -16,8 +16,8 @@
       "crashes_found": 0,
       "crashes_resolved": 0,
       "edges_covered": 60,
-      "elapsed_micros": 180,
-      "execs_per_sec": 554631.1702717693,
+      "elapsed_micros": 235,
+      "execs_per_sec": 424808.8360237893,
       "target": "css",
       "target_name": "CSS Parser & Selectors",
       "total_executions": 100
@@ -27,8 +27,8 @@
       "crashes_found": 0,
       "crashes_resolved": 0,
       "edges_covered": 101,
-      "elapsed_micros": 159,
-      "execs_per_sec": 627746.3904582548,
+      "elapsed_micros": 231,
+      "execs_per_sec": 432338.9537397319,
       "target": "url",
       "target_name": "WHATWG URL & Origin Parser",
       "total_executions": 100
@@ -38,8 +38,8 @@
       "crashes_found": 0,
       "crashes_resolved": 0,
       "edges_covered": 140,
-      "elapsed_micros": 355,
-      "execs_per_sec": 281373.10073157004,
+      "elapsed_micros": 294,
+      "execs_per_sec": 339904.8266485384,
       "target": "image",
       "target_name": "Image Decoders (PPM/BMP/PNG/WebP)",
       "total_executions": 100
@@ -49,8 +49,8 @@
       "crashes_found": 0,
       "crashes_resolved": 0,
       "edges_covered": 183,
-      "elapsed_micros": 382,
-      "execs_per_sec": 261437.90849673204,
+      "elapsed_micros": 310,
+      "execs_per_sec": 321646.831778707,
       "target": "svg",
       "target_name": "Safe SVG Vector Parser",
       "total_executions": 100
@@ -60,8 +60,8 @@
       "crashes_found": 0,
       "crashes_resolved": 0,
       "edges_covered": 227,
-      "elapsed_micros": 248705,
-      "execs_per_sec": 402.08149548583106,
+      "elapsed_micros": 252324,
+      "execs_per_sec": 396.3152196141158,
       "target": "js_wasm",
       "target_name": "JavaScript VM & Wasm Parser",
       "total_executions": 100
@@ -71,8 +71,8 @@
       "crashes_found": 0,
       "crashes_resolved": 0,
       "edges_covered": 271,
-      "elapsed_micros": 156,
-      "execs_per_sec": 637755.1020408163,
+      "elapsed_micros": 164,
+      "execs_per_sec": 609756.0975609756,
       "target": "ipc",
       "target_name": "Multi-Process IPC Framing",
       "total_executions": 100
@@ -82,8 +82,8 @@
       "crashes_found": 0,
       "crashes_resolved": 0,
       "edges_covered": 316,
-      "elapsed_micros": 58,
-      "execs_per_sec": 1712328.7671232875,
+      "elapsed_micros": 59,
+      "execs_per_sec": 1680672.2689075628,
       "target": "http2_http3",
       "target_name": "HTTP/2 Frames & HTTP/3 Packets",
       "total_executions": 100
@@ -94,7 +94,7 @@
       "crashes_resolved": 0,
       "edges_covered": 362,
       "elapsed_micros": 62,
-      "execs_per_sec": 1610305.9581320449,
+      "execs_per_sec": 1592356.6878980894,
       "target": "media",
       "target_name": "Media Container Demuxer (WebM)",
       "total_executions": 100
@@ -105,7 +105,7 @@
       "crashes_resolved": 0,
       "edges_covered": 403,
       "elapsed_micros": 74,
-      "execs_per_sec": 1344086.0215053763,
+      "execs_per_sec": 1349527.6653171391,
       "target": "extension_manifest_dnr",
       "target_name": "Extension Manifest V3 & DNR Rules",
       "total_executions": 100
@@ -115,6 +115,6 @@
   "name": "Continuous Fuzzing, Security Engineering & Vulnerability Response",
   "targets_evaluated": 10,
   "timestamp": "2026-11-28T03:10:00+03:00",
-  "total_campaign_elapsed_micros": 251360,
+  "total_campaign_elapsed_micros": 255227,
   "total_executions": 1000
 }

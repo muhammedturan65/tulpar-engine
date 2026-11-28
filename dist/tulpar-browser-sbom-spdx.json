@@ -1,0 +1,3202 @@
+﻿{
+    "name":  "tulpar-browser-0.1.0",
+    "spdxVersion":  "SPDX-2.3",
+    "SPDXID":  "SPDXRef-DOCUMENT",
+    "creationInfo":  {
+                         "created":  "2026-11-28T03:28:16Z",
+                         "creators":  [
+                                          "Tool: tulpar-sbom-generator-0.1.0",
+                                          "Organization: The Tulpar Engine Authors"
+                                      ]
+                     },
+    "dataLicense":  "CC0-1.0",
+    "documentNamespace":  "https://tulpar.org/spdxdocs/tulpar-browser-0.1.0-1616871386",
+    "packages":  [
+                     {
+                         "name":  "adler2",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "0BSD OR MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-adler2-2.0.1",
+                         "licenseDeclared":  "0BSD OR MIT OR Apache-2.0",
+                         "versionInfo":  "2.0.1"
+                     },
+                     {
+                         "name":  "ahash",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-ahash-0.8.14",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.8.14"
+                     },
+                     {
+                         "name":  "aligned-vec",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-aligned-vec-0.6.4",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "0.6.4"
+                     },
+                     {
+                         "name":  "alloc-no-stdlib",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "BSD-3-Clause",
+                         "SPDXID":  "SPDXRef-Package-alloc-no-stdlib-2.0.4",
+                         "licenseDeclared":  "BSD-3-Clause",
+                         "versionInfo":  "2.0.4"
+                     },
+                     {
+                         "name":  "alloc-stdlib",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "BSD-3-Clause",
+                         "SPDXID":  "SPDXRef-Package-alloc-stdlib-0.2.4",
+                         "licenseDeclared":  "BSD-3-Clause",
+                         "versionInfo":  "0.2.4"
+                     },
+                     {
+                         "name":  "allocator-api2",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-allocator-api2-0.2.21",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.2.21"
+                     },
+                     {
+                         "name":  "android-activity",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-android-activity-0.5.2",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.5.2"
+                     },
+                     {
+                         "name":  "android-properties",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-android-properties-0.2.2",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "0.2.2"
+                     },
+                     {
+                         "name":  "android_system_properties",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-android_system_properties-0.1.6",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.1.6"
+                     },
+                     {
+                         "name":  "arrayvec",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-arrayvec-0.7.8",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.7.8"
+                     },
+                     {
+                         "name":  "ash",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-ash-0.37.3+1.3.251",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.37.3+1.3.251"
+                     },
+                     {
+                         "name":  "async-channel",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0 OR MIT",
+                         "SPDXID":  "SPDXRef-Package-async-channel-2.5.0",
+                         "licenseDeclared":  "Apache-2.0 OR MIT",
+                         "versionInfo":  "2.5.0"
+                     },
+                     {
+                         "name":  "atomic-waker",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0 OR MIT",
+                         "SPDXID":  "SPDXRef-Package-atomic-waker-1.1.2",
+                         "licenseDeclared":  "Apache-2.0 OR MIT",
+                         "versionInfo":  "1.1.2"
+                     },
+                     {
+                         "name":  "autocfg",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0 OR MIT",
+                         "SPDXID":  "SPDXRef-Package-autocfg-1.5.1",
+                         "licenseDeclared":  "Apache-2.0 OR MIT",
+                         "versionInfo":  "1.5.1"
+                     },
+                     {
+                         "name":  "bit-set",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT/Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-bit-set-0.5.3",
+                         "licenseDeclared":  "MIT/Apache-2.0",
+                         "versionInfo":  "0.5.3"
+                     },
+                     {
+                         "name":  "bit-vec",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT/Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-bit-vec-0.6.3",
+                         "licenseDeclared":  "MIT/Apache-2.0",
+                         "versionInfo":  "0.6.3"
+                     },
+                     {
+                         "name":  "bitflags",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT/Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-bitflags-1.3.2",
+                         "licenseDeclared":  "MIT/Apache-2.0",
+                         "versionInfo":  "1.3.2"
+                     },
+                     {
+                         "name":  "bitflags",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-bitflags-2.13.2",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "2.13.2"
+                     },
+                     {
+                         "name":  "block",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-block-0.1.6",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "0.1.6"
+                     },
+                     {
+                         "name":  "block-sys",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-block-sys-0.2.1",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "0.2.1"
+                     },
+                     {
+                         "name":  "block2",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-block2-0.3.0",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "0.3.0"
+                     },
+                     {
+                         "name":  "boa_ast",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Unlicense OR MIT",
+                         "SPDXID":  "SPDXRef-Package-boa_ast-0.22.0",
+                         "licenseDeclared":  "Unlicense OR MIT",
+                         "versionInfo":  "0.22.0"
+                     },
+                     {
+                         "name":  "boa_engine",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Unlicense OR MIT",
+                         "SPDXID":  "SPDXRef-Package-boa_engine-0.22.0",
+                         "licenseDeclared":  "Unlicense OR MIT",
+                         "versionInfo":  "0.22.0"
+                     },
+                     {
+                         "name":  "boa_gc",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Unlicense OR MIT",
+                         "SPDXID":  "SPDXRef-Package-boa_gc-0.22.0",
+                         "licenseDeclared":  "Unlicense OR MIT",
+                         "versionInfo":  "0.22.0"
+                     },
+                     {
+                         "name":  "boa_interner",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Unlicense OR MIT",
+                         "SPDXID":  "SPDXRef-Package-boa_interner-0.22.0",
+                         "licenseDeclared":  "Unlicense OR MIT",
+                         "versionInfo":  "0.22.0"
+                     },
+                     {
+                         "name":  "boa_macros",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Unlicense OR MIT",
+                         "SPDXID":  "SPDXRef-Package-boa_macros-0.22.0",
+                         "licenseDeclared":  "Unlicense OR MIT",
+                         "versionInfo":  "0.22.0"
+                     },
+                     {
+                         "name":  "boa_parser",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Unlicense OR MIT",
+                         "SPDXID":  "SPDXRef-Package-boa_parser-0.22.0",
+                         "licenseDeclared":  "Unlicense OR MIT",
+                         "versionInfo":  "0.22.0"
+                     },
+                     {
+                         "name":  "boa_string",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Unlicense OR MIT",
+                         "SPDXID":  "SPDXRef-Package-boa_string-0.22.0",
+                         "licenseDeclared":  "Unlicense OR MIT",
+                         "versionInfo":  "0.22.0"
+                     },
+                     {
+                         "name":  "brotli",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "BSD-3-Clause AND MIT",
+                         "SPDXID":  "SPDXRef-Package-brotli-7.0.0",
+                         "licenseDeclared":  "BSD-3-Clause AND MIT",
+                         "versionInfo":  "7.0.0"
+                     },
+                     {
+                         "name":  "brotli-decompressor",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "BSD-3-Clause/MIT",
+                         "SPDXID":  "SPDXRef-Package-brotli-decompressor-4.0.3",
+                         "licenseDeclared":  "BSD-3-Clause/MIT",
+                         "versionInfo":  "4.0.3"
+                     },
+                     {
+                         "name":  "bumpalo",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-bumpalo-3.20.4",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "3.20.4"
+                     },
+                     {
+                         "name":  "bytemuck",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Zlib OR Apache-2.0 OR MIT",
+                         "SPDXID":  "SPDXRef-Package-bytemuck-1.25.2",
+                         "licenseDeclared":  "Zlib OR Apache-2.0 OR MIT",
+                         "versionInfo":  "1.25.2"
+                     },
+                     {
+                         "name":  "bytemuck_derive",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Zlib OR Apache-2.0 OR MIT",
+                         "SPDXID":  "SPDXRef-Package-bytemuck_derive-1.12.1",
+                         "licenseDeclared":  "Zlib OR Apache-2.0 OR MIT",
+                         "versionInfo":  "1.12.1"
+                     },
+                     {
+                         "name":  "byteorder-lite",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Unlicense OR MIT",
+                         "SPDXID":  "SPDXRef-Package-byteorder-lite-0.1.0",
+                         "licenseDeclared":  "Unlicense OR MIT",
+                         "versionInfo":  "0.1.0"
+                     },
+                     {
+                         "name":  "bytes",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-bytes-1.12.2",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "1.12.2"
+                     },
+                     {
+                         "name":  "calloop",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-calloop-0.12.4",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "0.12.4"
+                     },
+                     {
+                         "name":  "cc",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-cc-1.11.3",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "1.11.3"
+                     },
+                     {
+                         "name":  "cesu8",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0/MIT",
+                         "SPDXID":  "SPDXRef-Package-cesu8-1.1.0",
+                         "licenseDeclared":  "Apache-2.0/MIT",
+                         "versionInfo":  "1.1.0"
+                     },
+                     {
+                         "name":  "cfg-if",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-cfg-if-1.0.5",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "1.0.5"
+                     },
+                     {
+                         "name":  "cfg_aliases",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-cfg_aliases-0.1.1",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "0.1.1"
+                     },
+                     {
+                         "name":  "chacha20",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-chacha20-0.10.2",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.10.2"
+                     },
+                     {
+                         "name":  "codespan-reporting",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-codespan-reporting-0.11.1",
+                         "licenseDeclared":  "Apache-2.0",
+                         "versionInfo":  "0.11.1"
+                     },
+                     {
+                         "name":  "com",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-com-0.6.0",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "0.6.0"
+                     },
+                     {
+                         "name":  "com_macros",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-com_macros-0.6.0",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "0.6.0"
+                     },
+                     {
+                         "name":  "com_macros_support",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-com_macros_support-0.6.0",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "0.6.0"
+                     },
+                     {
+                         "name":  "combine",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-combine-4.6.9",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "4.6.9"
+                     },
+                     {
+                         "name":  "concurrent-queue",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0 OR MIT",
+                         "SPDXID":  "SPDXRef-Package-concurrent-queue-2.5.0",
+                         "licenseDeclared":  "Apache-2.0 OR MIT",
+                         "versionInfo":  "2.5.0"
+                     },
+                     {
+                         "name":  "core-foundation",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-core-foundation-0.9.4",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.9.4"
+                     },
+                     {
+                         "name":  "core-foundation-sys",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-core-foundation-sys-0.8.7",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.8.7"
+                     },
+                     {
+                         "name":  "core-graphics",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-core-graphics-0.23.2",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.23.2"
+                     },
+                     {
+                         "name":  "core-graphics-types",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-core-graphics-types-0.1.3",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.1.3"
+                     },
+                     {
+                         "name":  "cow-utils",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-cow-utils-0.1.3",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "0.1.3"
+                     },
+                     {
+                         "name":  "cpufeatures",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-cpufeatures-0.3.1",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.3.1"
+                     },
+                     {
+                         "name":  "crc32fast",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-crc32fast-1.5.6",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "1.5.6"
+                     },
+                     {
+                         "name":  "crossbeam-utils",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-crossbeam-utils-0.8.23",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.8.23"
+                     },
+                     {
+                         "name":  "cursor-icon",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0 OR Zlib",
+                         "SPDXID":  "SPDXRef-Package-cursor-icon-1.2.0",
+                         "licenseDeclared":  "MIT OR Apache-2.0 OR Zlib",
+                         "versionInfo":  "1.2.0"
+                     },
+                     {
+                         "name":  "dashmap",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-dashmap-6.2.1",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "6.2.1"
+                     },
+                     {
+                         "name":  "deranged",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-deranged-0.5.9",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.5.9"
+                     },
+                     {
+                         "name":  "dispatch",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-dispatch-0.2.0",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "0.2.0"
+                     },
+                     {
+                         "name":  "displaydoc",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-displaydoc-0.2.7",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.2.7"
+                     },
+                     {
+                         "name":  "dlib",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-dlib-0.5.3",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "0.5.3"
+                     },
+                     {
+                         "name":  "document-features",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-document-features-0.2.12",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.2.12"
+                     },
+                     {
+                         "name":  "dynify",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-dynify-0.1.2",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.1.2"
+                     },
+                     {
+                         "name":  "dynify-macros",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-dynify-macros-0.1.2",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.1.2"
+                     },
+                     {
+                         "name":  "either",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-either-1.19.0",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "1.19.0"
+                     },
+                     {
+                         "name":  "equator",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-equator-0.4.2",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "0.4.2"
+                     },
+                     {
+                         "name":  "equator-macro",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-equator-macro-0.4.2",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "0.4.2"
+                     },
+                     {
+                         "name":  "equivalent",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0 OR MIT",
+                         "SPDXID":  "SPDXRef-Package-equivalent-1.0.3",
+                         "licenseDeclared":  "Apache-2.0 OR MIT",
+                         "versionInfo":  "1.0.3"
+                     },
+                     {
+                         "name":  "errno",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-errno-0.3.15",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.3.15"
+                     },
+                     {
+                         "name":  "event-listener",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0 OR MIT",
+                         "SPDXID":  "SPDXRef-Package-event-listener-5.4.2",
+                         "licenseDeclared":  "Apache-2.0 OR MIT",
+                         "versionInfo":  "5.4.2"
+                     },
+                     {
+                         "name":  "event-listener-strategy",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0 OR MIT",
+                         "SPDXID":  "SPDXRef-Package-event-listener-strategy-0.5.4",
+                         "licenseDeclared":  "Apache-2.0 OR MIT",
+                         "versionInfo":  "0.5.4"
+                     },
+                     {
+                         "name":  "fallible-iterator",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT/Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-fallible-iterator-0.3.0",
+                         "licenseDeclared":  "MIT/Apache-2.0",
+                         "versionInfo":  "0.3.0"
+                     },
+                     {
+                         "name":  "fallible-streaming-iterator",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT/Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-fallible-streaming-iterator-0.1.9",
+                         "licenseDeclared":  "MIT/Apache-2.0",
+                         "versionInfo":  "0.1.9"
+                     },
+                     {
+                         "name":  "fast-float2",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-fast-float2-0.2.4",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.2.4"
+                     },
+                     {
+                         "name":  "fastrand",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0 OR MIT",
+                         "SPDXID":  "SPDXRef-Package-fastrand-2.5.0",
+                         "licenseDeclared":  "Apache-2.0 OR MIT",
+                         "versionInfo":  "2.5.0"
+                     },
+                     {
+                         "name":  "fdeflate",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-fdeflate-0.3.7",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.3.7"
+                     },
+                     {
+                         "name":  "find-msvc-tools",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-find-msvc-tools-0.1.15",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.1.15"
+                     },
+                     {
+                         "name":  "fixedbitset",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-fixedbitset-0.5.9",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.5.9"
+                     },
+                     {
+                         "name":  "flate2",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-flate2-1.1.11",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "1.1.11"
+                     },
+                     {
+                         "name":  "foldhash",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Zlib",
+                         "SPDXID":  "SPDXRef-Package-foldhash-0.1.5",
+                         "licenseDeclared":  "Zlib",
+                         "versionInfo":  "0.1.5"
+                     },
+                     {
+                         "name":  "foldhash",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Zlib",
+                         "SPDXID":  "SPDXRef-Package-foldhash-0.2.0",
+                         "licenseDeclared":  "Zlib",
+                         "versionInfo":  "0.2.0"
+                     },
+                     {
+                         "name":  "foreign-types",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT/Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-foreign-types-0.5.0",
+                         "licenseDeclared":  "MIT/Apache-2.0",
+                         "versionInfo":  "0.5.0"
+                     },
+                     {
+                         "name":  "foreign-types-macros",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT/Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-foreign-types-macros-0.2.4",
+                         "licenseDeclared":  "MIT/Apache-2.0",
+                         "versionInfo":  "0.2.4"
+                     },
+                     {
+                         "name":  "foreign-types-shared",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT/Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-foreign-types-shared-0.3.1",
+                         "licenseDeclared":  "MIT/Apache-2.0",
+                         "versionInfo":  "0.3.1"
+                     },
+                     {
+                         "name":  "futures-concurrency",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-futures-concurrency-7.7.1",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "7.7.1"
+                     },
+                     {
+                         "name":  "futures-core",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-futures-core-0.3.34",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.3.34"
+                     },
+                     {
+                         "name":  "futures-io",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-futures-io-0.3.34",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.3.34"
+                     },
+                     {
+                         "name":  "futures-lite",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0 OR MIT",
+                         "SPDXID":  "SPDXRef-Package-futures-lite-2.6.1",
+                         "licenseDeclared":  "Apache-2.0 OR MIT",
+                         "versionInfo":  "2.6.1"
+                     },
+                     {
+                         "name":  "futures-task",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-futures-task-0.3.34",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.3.34"
+                     },
+                     {
+                         "name":  "futures-util",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-futures-util-0.3.34",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.3.34"
+                     },
+                     {
+                         "name":  "getrandom",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-getrandom-0.2.17",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.2.17"
+                     },
+                     {
+                         "name":  "getrandom",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-getrandom-0.4.3",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.4.3"
+                     },
+                     {
+                         "name":  "gl_generator",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-gl_generator-0.14.0",
+                         "licenseDeclared":  "Apache-2.0",
+                         "versionInfo":  "0.14.0"
+                     },
+                     {
+                         "name":  "glow",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0 OR Zlib",
+                         "SPDXID":  "SPDXRef-Package-glow-0.13.1",
+                         "licenseDeclared":  "MIT OR Apache-2.0 OR Zlib",
+                         "versionInfo":  "0.13.1"
+                     },
+                     {
+                         "name":  "glutin_wgl_sys",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-glutin_wgl_sys-0.5.0",
+                         "licenseDeclared":  "Apache-2.0",
+                         "versionInfo":  "0.5.0"
+                     },
+                     {
+                         "name":  "gpu-alloc",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-gpu-alloc-0.6.2",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.6.2"
+                     },
+                     {
+                         "name":  "gpu-alloc-types",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-gpu-alloc-types-0.3.1",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.3.1"
+                     },
+                     {
+                         "name":  "gpu-allocator",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-gpu-allocator-0.25.0",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.25.0"
+                     },
+                     {
+                         "name":  "gpu-descriptor",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-gpu-descriptor-0.3.2",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.3.2"
+                     },
+                     {
+                         "name":  "gpu-descriptor-types",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-gpu-descriptor-types-0.2.0",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.2.0"
+                     },
+                     {
+                         "name":  "hashbrown",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-hashbrown-0.14.5",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.14.5"
+                     },
+                     {
+                         "name":  "hashbrown",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-hashbrown-0.15.5",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.15.5"
+                     },
+                     {
+                         "name":  "hashbrown",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-hashbrown-0.17.2",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.17.2"
+                     },
+                     {
+                         "name":  "hashlink",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-hashlink-0.9.1",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.9.1"
+                     },
+                     {
+                         "name":  "hassle-rs",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-hassle-rs-0.11.0",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "0.11.0"
+                     },
+                     {
+                         "name":  "heck",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-heck-0.5.0",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.5.0"
+                     },
+                     {
+                         "name":  "hermit-abi",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-hermit-abi-0.5.3",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.5.3"
+                     },
+                     {
+                         "name":  "hexf-parse",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "CC0-1.0",
+                         "SPDXID":  "SPDXRef-Package-hexf-parse-0.2.1",
+                         "licenseDeclared":  "CC0-1.0",
+                         "versionInfo":  "0.2.1"
+                     },
+                     {
+                         "name":  "icrate",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-icrate-0.0.4",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "0.0.4"
+                     },
+                     {
+                         "name":  "icu_collections",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Unicode-3.0",
+                         "SPDXID":  "SPDXRef-Package-icu_collections-2.3.0",
+                         "licenseDeclared":  "Unicode-3.0",
+                         "versionInfo":  "2.3.0"
+                     },
+                     {
+                         "name":  "icu_locale_core",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Unicode-3.0",
+                         "SPDXID":  "SPDXRef-Package-icu_locale_core-2.4.0",
+                         "licenseDeclared":  "Unicode-3.0",
+                         "versionInfo":  "2.4.0"
+                     },
+                     {
+                         "name":  "icu_normalizer",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Unicode-3.0",
+                         "SPDXID":  "SPDXRef-Package-icu_normalizer-2.3.0",
+                         "licenseDeclared":  "Unicode-3.0",
+                         "versionInfo":  "2.3.0"
+                     },
+                     {
+                         "name":  "icu_normalizer_data",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Unicode-3.0",
+                         "SPDXID":  "SPDXRef-Package-icu_normalizer_data-2.3.0",
+                         "licenseDeclared":  "Unicode-3.0",
+                         "versionInfo":  "2.3.0"
+                     },
+                     {
+                         "name":  "icu_properties",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Unicode-3.0",
+                         "SPDXID":  "SPDXRef-Package-icu_properties-2.3.0",
+                         "licenseDeclared":  "Unicode-3.0",
+                         "versionInfo":  "2.3.0"
+                     },
+                     {
+                         "name":  "icu_properties_data",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Unicode-3.0",
+                         "SPDXID":  "SPDXRef-Package-icu_properties_data-2.3.0",
+                         "licenseDeclared":  "Unicode-3.0",
+                         "versionInfo":  "2.3.0"
+                     },
+                     {
+                         "name":  "icu_provider",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Unicode-3.0",
+                         "SPDXID":  "SPDXRef-Package-icu_provider-2.4.0",
+                         "licenseDeclared":  "Unicode-3.0",
+                         "versionInfo":  "2.4.0"
+                     },
+                     {
+                         "name":  "image",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-image-0.25.10",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.25.10"
+                     },
+                     {
+                         "name":  "image-webp",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-image-webp-0.2.4",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.2.4"
+                     },
+                     {
+                         "name":  "indexmap",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0 OR MIT",
+                         "SPDXID":  "SPDXRef-Package-indexmap-2.14.2",
+                         "licenseDeclared":  "Apache-2.0 OR MIT",
+                         "versionInfo":  "2.14.2"
+                     },
+                     {
+                         "name":  "intrusive-collections",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-intrusive-collections-0.10.3",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.10.3"
+                     },
+                     {
+                         "name":  "itertools",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-itertools-0.15.0",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.15.0"
+                     },
+                     {
+                         "name":  "itoa",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-itoa-1.0.19",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "1.0.19"
+                     },
+                     {
+                         "name":  "jni",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT/Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-jni-0.21.1",
+                         "licenseDeclared":  "MIT/Apache-2.0",
+                         "versionInfo":  "0.21.1"
+                     },
+                     {
+                         "name":  "jni-sys",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-jni-sys-0.3.1",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.3.1"
+                     },
+                     {
+                         "name":  "jni-sys",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-jni-sys-0.4.1",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.4.1"
+                     },
+                     {
+                         "name":  "jni-sys-macros",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-jni-sys-macros-0.4.1",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.4.1"
+                     },
+                     {
+                         "name":  "jobserver",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-jobserver-0.1.35",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.1.35"
+                     },
+                     {
+                         "name":  "js-sys",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-js-sys-0.3.107",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.3.107"
+                     },
+                     {
+                         "name":  "khronos-egl",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT/Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-khronos-egl-6.0.0",
+                         "licenseDeclared":  "MIT/Apache-2.0",
+                         "versionInfo":  "6.0.0"
+                     },
+                     {
+                         "name":  "khronos_api",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-khronos_api-3.1.0",
+                         "licenseDeclared":  "Apache-2.0",
+                         "versionInfo":  "3.1.0"
+                     },
+                     {
+                         "name":  "libc",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-libc-0.2.191",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.2.191"
+                     },
+                     {
+                         "name":  "libloading",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "ISC",
+                         "SPDXID":  "SPDXRef-Package-libloading-0.7.4",
+                         "licenseDeclared":  "ISC",
+                         "versionInfo":  "0.7.4"
+                     },
+                     {
+                         "name":  "libloading",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "ISC",
+                         "SPDXID":  "SPDXRef-Package-libloading-0.8.9",
+                         "licenseDeclared":  "ISC",
+                         "versionInfo":  "0.8.9"
+                     },
+                     {
+                         "name":  "libredox",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-libredox-0.1.25",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "0.1.25"
+                     },
+                     {
+                         "name":  "libsqlite3-sys",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-libsqlite3-sys-0.30.1",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "0.30.1"
+                     },
+                     {
+                         "name":  "linux-raw-sys",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+                         "SPDXID":  "SPDXRef-Package-linux-raw-sys-0.4.15",
+                         "licenseDeclared":  "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+                         "versionInfo":  "0.4.15"
+                     },
+                     {
+                         "name":  "linux-raw-sys",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+                         "SPDXID":  "SPDXRef-Package-linux-raw-sys-0.12.1",
+                         "licenseDeclared":  "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+                         "versionInfo":  "0.12.1"
+                     },
+                     {
+                         "name":  "litemap",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Unicode-3.0",
+                         "SPDXID":  "SPDXRef-Package-litemap-0.8.3",
+                         "licenseDeclared":  "Unicode-3.0",
+                         "versionInfo":  "0.8.3"
+                     },
+                     {
+                         "name":  "litrs",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-litrs-1.1.0",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "1.1.0"
+                     },
+                     {
+                         "name":  "lock_api",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-lock_api-0.4.14",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.4.14"
+                     },
+                     {
+                         "name":  "log",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-log-0.4.35",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.4.35"
+                     },
+                     {
+                         "name":  "malloc_buf",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-malloc_buf-0.0.6",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "0.0.6"
+                     },
+                     {
+                         "name":  "memchr",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Unlicense OR MIT",
+                         "SPDXID":  "SPDXRef-Package-memchr-2.8.3",
+                         "licenseDeclared":  "Unlicense OR MIT",
+                         "versionInfo":  "2.8.3"
+                     },
+                     {
+                         "name":  "metal",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-metal-0.28.0",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.28.0"
+                     },
+                     {
+                         "name":  "miniz_oxide",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Zlib OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-miniz_oxide-0.8.9",
+                         "licenseDeclared":  "MIT OR Zlib OR Apache-2.0",
+                         "versionInfo":  "0.8.9"
+                     },
+                     {
+                         "name":  "miniz_oxide",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Zlib OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-miniz_oxide-0.9.1",
+                         "licenseDeclared":  "MIT OR Zlib OR Apache-2.0",
+                         "versionInfo":  "0.9.1"
+                     },
+                     {
+                         "name":  "moxcms",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "BSD-3-Clause OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-moxcms-0.8.1",
+                         "licenseDeclared":  "BSD-3-Clause OR Apache-2.0",
+                         "versionInfo":  "0.8.1"
+                     },
+                     {
+                         "name":  "naga",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-naga-0.20.0",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.20.0"
+                     },
+                     {
+                         "name":  "ndk",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-ndk-0.8.0",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.8.0"
+                     },
+                     {
+                         "name":  "ndk-context",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-ndk-context-0.1.1",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.1.1"
+                     },
+                     {
+                         "name":  "ndk-sys",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-ndk-sys-0.5.0+25.2.9519653",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.5.0+25.2.9519653"
+                     },
+                     {
+                         "name":  "num-bigint",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-num-bigint-0.5.1",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.5.1"
+                     },
+                     {
+                         "name":  "num-conv",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-num-conv-0.2.2",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.2.2"
+                     },
+                     {
+                         "name":  "num-integer",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-num-integer-0.1.47",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.1.47"
+                     },
+                     {
+                         "name":  "num-traits",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-num-traits-0.2.19",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.2.19"
+                     },
+                     {
+                         "name":  "num_enum",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "BSD-3-Clause OR MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-num_enum-0.7.6",
+                         "licenseDeclared":  "BSD-3-Clause OR MIT OR Apache-2.0",
+                         "versionInfo":  "0.7.6"
+                     },
+                     {
+                         "name":  "num_enum_derive",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "BSD-3-Clause OR MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-num_enum_derive-0.7.6",
+                         "licenseDeclared":  "BSD-3-Clause OR MIT OR Apache-2.0",
+                         "versionInfo":  "0.7.6"
+                     },
+                     {
+                         "name":  "num_threads",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-num_threads-0.1.8",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.1.8"
+                     },
+                     {
+                         "name":  "objc",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-objc-0.2.7",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "0.2.7"
+                     },
+                     {
+                         "name":  "objc-sys",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-objc-sys-0.3.5",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "0.3.5"
+                     },
+                     {
+                         "name":  "objc2",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-objc2-0.4.1",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "0.4.1"
+                     },
+                     {
+                         "name":  "objc2-encode",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-objc2-encode-3.0.0",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "3.0.0"
+                     },
+                     {
+                         "name":  "once_cell",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-once_cell-1.21.4",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "1.21.4"
+                     },
+                     {
+                         "name":  "oneshot",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-oneshot-0.2.1",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.2.1"
+                     },
+                     {
+                         "name":  "orbclient",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-orbclient-0.3.55",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "0.3.55"
+                     },
+                     {
+                         "name":  "parking",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0 OR MIT",
+                         "SPDXID":  "SPDXRef-Package-parking-2.2.1",
+                         "licenseDeclared":  "Apache-2.0 OR MIT",
+                         "versionInfo":  "2.2.1"
+                     },
+                     {
+                         "name":  "parking_lot",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-parking_lot-0.12.5",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.12.5"
+                     },
+                     {
+                         "name":  "parking_lot_core",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-parking_lot_core-0.9.12",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.9.12"
+                     },
+                     {
+                         "name":  "paste",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-paste-1.0.15",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "1.0.15"
+                     },
+                     {
+                         "name":  "pastey",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-pastey-0.2.3",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.2.3"
+                     },
+                     {
+                         "name":  "phf",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-phf-0.14.0",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "0.14.0"
+                     },
+                     {
+                         "name":  "phf_generator",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-phf_generator-0.14.0",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "0.14.0"
+                     },
+                     {
+                         "name":  "phf_macros",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-phf_macros-0.14.0",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "0.14.0"
+                     },
+                     {
+                         "name":  "phf_shared",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-phf_shared-0.14.0",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "0.14.0"
+                     },
+                     {
+                         "name":  "pin-project",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0 OR MIT",
+                         "SPDXID":  "SPDXRef-Package-pin-project-1.2.0",
+                         "licenseDeclared":  "Apache-2.0 OR MIT",
+                         "versionInfo":  "1.2.0"
+                     },
+                     {
+                         "name":  "pin-project-internal",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0 OR MIT",
+                         "SPDXID":  "SPDXRef-Package-pin-project-internal-1.2.0",
+                         "licenseDeclared":  "Apache-2.0 OR MIT",
+                         "versionInfo":  "1.2.0"
+                     },
+                     {
+                         "name":  "pin-project-lite",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0 OR MIT",
+                         "SPDXID":  "SPDXRef-Package-pin-project-lite-0.2.18",
+                         "licenseDeclared":  "Apache-2.0 OR MIT",
+                         "versionInfo":  "0.2.18"
+                     },
+                     {
+                         "name":  "pkg-config",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-pkg-config-0.3.34",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.3.34"
+                     },
+                     {
+                         "name":  "plain",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT/Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-plain-0.2.3",
+                         "licenseDeclared":  "MIT/Apache-2.0",
+                         "versionInfo":  "0.2.3"
+                     },
+                     {
+                         "name":  "png",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-png-0.18.1",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.18.1"
+                     },
+                     {
+                         "name":  "polling",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0 OR MIT",
+                         "SPDXID":  "SPDXRef-Package-polling-3.11.0",
+                         "licenseDeclared":  "Apache-2.0 OR MIT",
+                         "versionInfo":  "3.11.0"
+                     },
+                     {
+                         "name":  "portable-atomic",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0 OR MIT",
+                         "SPDXID":  "SPDXRef-Package-portable-atomic-1.15.0",
+                         "licenseDeclared":  "Apache-2.0 OR MIT",
+                         "versionInfo":  "1.15.0"
+                     },
+                     {
+                         "name":  "potential_utf",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Unicode-3.0",
+                         "SPDXID":  "SPDXRef-Package-potential_utf-0.1.6",
+                         "licenseDeclared":  "Unicode-3.0",
+                         "versionInfo":  "0.1.6"
+                     },
+                     {
+                         "name":  "powerfmt",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-powerfmt-0.2.1",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.2.1"
+                     },
+                     {
+                         "name":  "presser",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-presser-0.3.1",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.3.1"
+                     },
+                     {
+                         "name":  "proc-macro-crate",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-proc-macro-crate-3.5.0",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "3.5.0"
+                     },
+                     {
+                         "name":  "proc-macro2",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-proc-macro2-1.0.107",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "1.0.107"
+                     },
+                     {
+                         "name":  "profiling",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-profiling-1.0.18",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "1.0.18"
+                     },
+                     {
+                         "name":  "pxfm",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "BSD-3-Clause OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-pxfm-0.1.30",
+                         "licenseDeclared":  "BSD-3-Clause OR Apache-2.0",
+                         "versionInfo":  "0.1.30"
+                     },
+                     {
+                         "name":  "quick-error",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT/Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-quick-error-2.0.1",
+                         "licenseDeclared":  "MIT/Apache-2.0",
+                         "versionInfo":  "2.0.1"
+                     },
+                     {
+                         "name":  "quote",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-quote-1.0.47",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "1.0.47"
+                     },
+                     {
+                         "name":  "r-efi",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0 OR LGPL-2.1-or-later",
+                         "SPDXID":  "SPDXRef-Package-r-efi-6.0.0",
+                         "licenseDeclared":  "MIT OR Apache-2.0 OR LGPL-2.1-or-later",
+                         "versionInfo":  "6.0.0"
+                     },
+                     {
+                         "name":  "rand",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-rand-0.10.4",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.10.4"
+                     },
+                     {
+                         "name":  "rand_core",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-rand_core-0.10.1",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.10.1"
+                     },
+                     {
+                         "name":  "raw-window-handle",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0 OR Zlib",
+                         "SPDXID":  "SPDXRef-Package-raw-window-handle-0.6.2",
+                         "licenseDeclared":  "MIT OR Apache-2.0 OR Zlib",
+                         "versionInfo":  "0.6.2"
+                     },
+                     {
+                         "name":  "redox_syscall",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-redox_syscall-0.3.5",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "0.3.5"
+                     },
+                     {
+                         "name":  "redox_syscall",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-redox_syscall-0.5.18",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "0.5.18"
+                     },
+                     {
+                         "name":  "redox_syscall",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-redox_syscall-0.9.5",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "0.9.5"
+                     },
+                     {
+                         "name":  "regress",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-regress-0.12.0",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.12.0"
+                     },
+                     {
+                         "name":  "renderdoc-sys",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-renderdoc-sys-1.1.0",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "1.1.0"
+                     },
+                     {
+                         "name":  "ring",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0 AND ISC",
+                         "SPDXID":  "SPDXRef-Package-ring-0.17.14",
+                         "licenseDeclared":  "Apache-2.0 AND ISC",
+                         "versionInfo":  "0.17.14"
+                     },
+                     {
+                         "name":  "rusqlite",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-rusqlite-0.32.1",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "0.32.1"
+                     },
+                     {
+                         "name":  "rustc-hash",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0/MIT",
+                         "SPDXID":  "SPDXRef-Package-rustc-hash-1.1.0",
+                         "licenseDeclared":  "Apache-2.0/MIT",
+                         "versionInfo":  "1.1.0"
+                     },
+                     {
+                         "name":  "rustc-hash",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0 OR MIT",
+                         "SPDXID":  "SPDXRef-Package-rustc-hash-2.1.3",
+                         "licenseDeclared":  "Apache-2.0 OR MIT",
+                         "versionInfo":  "2.1.3"
+                     },
+                     {
+                         "name":  "rustix",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+                         "SPDXID":  "SPDXRef-Package-rustix-0.38.44",
+                         "licenseDeclared":  "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+                         "versionInfo":  "0.38.44"
+                     },
+                     {
+                         "name":  "rustix",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+                         "SPDXID":  "SPDXRef-Package-rustix-1.1.6",
+                         "licenseDeclared":  "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+                         "versionInfo":  "1.1.6"
+                     },
+                     {
+                         "name":  "rustls",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0 OR ISC OR MIT",
+                         "SPDXID":  "SPDXRef-Package-rustls-0.23.46",
+                         "licenseDeclared":  "Apache-2.0 OR ISC OR MIT",
+                         "versionInfo":  "0.23.46"
+                     },
+                     {
+                         "name":  "rustls-pki-types",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-rustls-pki-types-1.16.0",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "1.16.0"
+                     },
+                     {
+                         "name":  "rustls-webpki",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "ISC",
+                         "SPDXID":  "SPDXRef-Package-rustls-webpki-0.103.17",
+                         "licenseDeclared":  "ISC",
+                         "versionInfo":  "0.103.17"
+                     },
+                     {
+                         "name":  "rustversion",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-rustversion-1.0.23",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "1.0.23"
+                     },
+                     {
+                         "name":  "ryu-js",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0 OR BSL-1.0",
+                         "SPDXID":  "SPDXRef-Package-ryu-js-1.0.4",
+                         "licenseDeclared":  "Apache-2.0 OR BSL-1.0",
+                         "versionInfo":  "1.0.4"
+                     },
+                     {
+                         "name":  "same-file",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Unlicense/MIT",
+                         "SPDXID":  "SPDXRef-Package-same-file-1.0.6",
+                         "licenseDeclared":  "Unlicense/MIT",
+                         "versionInfo":  "1.0.6"
+                     },
+                     {
+                         "name":  "scopeguard",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-scopeguard-1.2.0",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "1.2.0"
+                     },
+                     {
+                         "name":  "serde",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-serde-1.0.229",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "1.0.229"
+                     },
+                     {
+                         "name":  "serde_core",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-serde_core-1.0.229",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "1.0.229"
+                     },
+                     {
+                         "name":  "serde_derive",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-serde_derive-1.0.229",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "1.0.229"
+                     },
+                     {
+                         "name":  "serde_json",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-serde_json-1.0.154",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "1.0.154"
+                     },
+                     {
+                         "name":  "shlex",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-shlex-2.0.1",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "2.0.1"
+                     },
+                     {
+                         "name":  "simd-adler32",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-simd-adler32-0.3.10",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "0.3.10"
+                     },
+                     {
+                         "name":  "siphasher",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-siphasher-1.0.4",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "1.0.4"
+                     },
+                     {
+                         "name":  "slab",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-slab-0.4.12",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "0.4.12"
+                     },
+                     {
+                         "name":  "slotmap",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Zlib",
+                         "SPDXID":  "SPDXRef-Package-slotmap-1.1.1",
+                         "licenseDeclared":  "Zlib",
+                         "versionInfo":  "1.1.1"
+                     },
+                     {
+                         "name":  "small_btree",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Unlicense OR MIT",
+                         "SPDXID":  "SPDXRef-Package-small_btree-0.1.0",
+                         "licenseDeclared":  "Unlicense OR MIT",
+                         "versionInfo":  "0.1.0"
+                     },
+                     {
+                         "name":  "smallvec",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-smallvec-1.16.6",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "1.16.6"
+                     },
+                     {
+                         "name":  "smol_str",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-smol_str-0.2.2",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.2.2"
+                     },
+                     {
+                         "name":  "spirv",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-spirv-0.3.0+sdk-1.3.268.0",
+                         "licenseDeclared":  "Apache-2.0",
+                         "versionInfo":  "0.3.0+sdk-1.3.268.0"
+                     },
+                     {
+                         "name":  "stable_deref_trait",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-stable_deref_trait-1.2.1",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "1.2.1"
+                     },
+                     {
+                         "name":  "static_assertions",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-static_assertions-1.1.0",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "1.1.0"
+                     },
+                     {
+                         "name":  "strum",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-strum-0.28.0",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "0.28.0"
+                     },
+                     {
+                         "name":  "strum_macros",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-strum_macros-0.28.0",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "0.28.0"
+                     },
+                     {
+                         "name":  "subtle",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "BSD-3-Clause",
+                         "SPDXID":  "SPDXRef-Package-subtle-2.6.1",
+                         "licenseDeclared":  "BSD-3-Clause",
+                         "versionInfo":  "2.6.1"
+                     },
+                     {
+                         "name":  "syn",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-syn-1.0.109",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "1.0.109"
+                     },
+                     {
+                         "name":  "syn",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-syn-2.0.119",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "2.0.119"
+                     },
+                     {
+                         "name":  "syn",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-syn-3.0.10",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "3.0.10"
+                     },
+                     {
+                         "name":  "synstructure",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-synstructure-0.14.0",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "0.14.0"
+                     },
+                     {
+                         "name":  "tag_ptr",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Unlicense OR MIT",
+                         "SPDXID":  "SPDXRef-Package-tag_ptr-0.1.0",
+                         "licenseDeclared":  "Unlicense OR MIT",
+                         "versionInfo":  "0.1.0"
+                     },
+                     {
+                         "name":  "tap",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-tap-1.0.1",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "1.0.1"
+                     },
+                     {
+                         "name":  "tempfile",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-tempfile-3.27.0",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "3.27.0"
+                     },
+                     {
+                         "name":  "termcolor",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Unlicense OR MIT",
+                         "SPDXID":  "SPDXRef-Package-termcolor-1.4.1",
+                         "licenseDeclared":  "Unlicense OR MIT",
+                         "versionInfo":  "1.4.1"
+                     },
+                     {
+                         "name":  "thin-vec",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-thin-vec-0.2.21",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.2.21"
+                     },
+                     {
+                         "name":  "thiserror",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-thiserror-1.0.69",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "1.0.69"
+                     },
+                     {
+                         "name":  "thiserror",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-thiserror-2.0.21",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "2.0.21"
+                     },
+                     {
+                         "name":  "thiserror-impl",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-thiserror-impl-1.0.69",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "1.0.69"
+                     },
+                     {
+                         "name":  "thiserror-impl",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-thiserror-impl-2.0.21",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "2.0.21"
+                     },
+                     {
+                         "name":  "time",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-time-0.3.55",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.3.55"
+                     },
+                     {
+                         "name":  "time-core",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-time-core-0.1.9",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.1.9"
+                     },
+                     {
+                         "name":  "time-macros",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-time-macros-0.2.32",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.2.32"
+                     },
+                     {
+                         "name":  "tinystr",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Unicode-3.0",
+                         "SPDXID":  "SPDXRef-Package-tinystr-0.8.5",
+                         "licenseDeclared":  "Unicode-3.0",
+                         "versionInfo":  "0.8.5"
+                     },
+                     {
+                         "name":  "tokio",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-tokio-1.54.1",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "1.54.1"
+                     },
+                     {
+                         "name":  "toml_datetime",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-toml_datetime-1.1.3+spec-1.1.0",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "1.1.3+spec-1.1.0"
+                     },
+                     {
+                         "name":  "toml_edit",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-toml_edit-0.25.21+spec-1.1.0",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.25.21+spec-1.1.0"
+                     },
+                     {
+                         "name":  "toml_parser",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-toml_parser-1.1.7+spec-1.1.0",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "1.1.7+spec-1.1.0"
+                     },
+                     {
+                         "name":  "tulpar-browser",
+                         "downloadLocation":  "NOASSERTION",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-tulpar-browser-0.1.0",
+                         "licenseDeclared":  "Apache-2.0",
+                         "versionInfo":  "0.1.0"
+                     },
+                     {
+                         "name":  "tulpar-core",
+                         "downloadLocation":  "NOASSERTION",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-tulpar-core-0.1.0",
+                         "licenseDeclared":  "Apache-2.0",
+                         "versionInfo":  "0.1.0"
+                     },
+                     {
+                         "name":  "tulpar-css",
+                         "downloadLocation":  "NOASSERTION",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-tulpar-css-0.1.0",
+                         "licenseDeclared":  "Apache-2.0",
+                         "versionInfo":  "0.1.0"
+                     },
+                     {
+                         "name":  "tulpar-devtools",
+                         "downloadLocation":  "NOASSERTION",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-tulpar-devtools-0.1.0",
+                         "licenseDeclared":  "Apache-2.0",
+                         "versionInfo":  "0.1.0"
+                     },
+                     {
+                         "name":  "tulpar-dom",
+                         "downloadLocation":  "NOASSERTION",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-tulpar-dom-0.1.0",
+                         "licenseDeclared":  "Apache-2.0",
+                         "versionInfo":  "0.1.0"
+                     },
+                     {
+                         "name":  "tulpar-embed",
+                         "downloadLocation":  "NOASSERTION",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-tulpar-embed-0.1.0",
+                         "licenseDeclared":  "Apache-2.0",
+                         "versionInfo":  "0.1.0"
+                     },
+                     {
+                         "name":  "tulpar-html",
+                         "downloadLocation":  "NOASSERTION",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-tulpar-html-0.1.0",
+                         "licenseDeclared":  "Apache-2.0",
+                         "versionInfo":  "0.1.0"
+                     },
+                     {
+                         "name":  "tulpar-js",
+                         "downloadLocation":  "NOASSERTION",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-tulpar-js-0.1.0",
+                         "licenseDeclared":  "Apache-2.0",
+                         "versionInfo":  "0.1.0"
+                     },
+                     {
+                         "name":  "tulpar-layout",
+                         "downloadLocation":  "NOASSERTION",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-tulpar-layout-0.1.0",
+                         "licenseDeclared":  "Apache-2.0",
+                         "versionInfo":  "0.1.0"
+                     },
+                     {
+                         "name":  "tulpar-media",
+                         "downloadLocation":  "NOASSERTION",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-tulpar-media-0.1.0",
+                         "licenseDeclared":  "Apache-2.0",
+                         "versionInfo":  "0.1.0"
+                     },
+                     {
+                         "name":  "tulpar-net",
+                         "downloadLocation":  "NOASSERTION",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-tulpar-net-0.1.0",
+                         "licenseDeclared":  "Apache-2.0",
+                         "versionInfo":  "0.1.0"
+                     },
+                     {
+                         "name":  "tulpar-paint",
+                         "downloadLocation":  "NOASSERTION",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-tulpar-paint-0.1.0",
+                         "licenseDeclared":  "Apache-2.0",
+                         "versionInfo":  "0.1.0"
+                     },
+                     {
+                         "name":  "tulpar-process",
+                         "downloadLocation":  "NOASSERTION",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-tulpar-process-0.1.0",
+                         "licenseDeclared":  "Apache-2.0",
+                         "versionInfo":  "0.1.0"
+                     },
+                     {
+                         "name":  "tulpar-security",
+                         "downloadLocation":  "NOASSERTION",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-tulpar-security-0.1.0",
+                         "licenseDeclared":  "Apache-2.0",
+                         "versionInfo":  "0.1.0"
+                     },
+                     {
+                         "name":  "tulpar-storage",
+                         "downloadLocation":  "NOASSERTION",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-tulpar-storage-0.1.0",
+                         "licenseDeclared":  "Apache-2.0",
+                         "versionInfo":  "0.1.0"
+                     },
+                     {
+                         "name":  "tulpar-style",
+                         "downloadLocation":  "NOASSERTION",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-tulpar-style-0.1.0",
+                         "licenseDeclared":  "Apache-2.0",
+                         "versionInfo":  "0.1.0"
+                     },
+                     {
+                         "name":  "unicode-ident",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "(MIT OR Apache-2.0) AND Unicode-3.0",
+                         "SPDXID":  "SPDXRef-Package-unicode-ident-1.0.27",
+                         "licenseDeclared":  "(MIT OR Apache-2.0) AND Unicode-3.0",
+                         "versionInfo":  "1.0.27"
+                     },
+                     {
+                         "name":  "unicode-segmentation",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-unicode-segmentation-1.13.3",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "1.13.3"
+                     },
+                     {
+                         "name":  "unicode-width",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-unicode-width-0.1.14",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.1.14"
+                     },
+                     {
+                         "name":  "unicode-xid",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-unicode-xid-0.2.6",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.2.6"
+                     },
+                     {
+                         "name":  "untrusted",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "ISC",
+                         "SPDXID":  "SPDXRef-Package-untrusted-0.9.0",
+                         "licenseDeclared":  "ISC",
+                         "versionInfo":  "0.9.0"
+                     },
+                     {
+                         "name":  "utf16_iter",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0 OR MIT",
+                         "SPDXID":  "SPDXRef-Package-utf16_iter-1.1.0",
+                         "licenseDeclared":  "Apache-2.0 OR MIT",
+                         "versionInfo":  "1.1.0"
+                     },
+                     {
+                         "name":  "utf8_iter",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0 OR MIT",
+                         "SPDXID":  "SPDXRef-Package-utf8_iter-1.1.0",
+                         "licenseDeclared":  "Apache-2.0 OR MIT",
+                         "versionInfo":  "1.1.0"
+                     },
+                     {
+                         "name":  "utf_types",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0 OR MIT",
+                         "SPDXID":  "SPDXRef-Package-utf_types-1.0.0",
+                         "licenseDeclared":  "Apache-2.0 OR MIT",
+                         "versionInfo":  "1.0.0"
+                     },
+                     {
+                         "name":  "vcpkg",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT/Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-vcpkg-0.2.15",
+                         "licenseDeclared":  "MIT/Apache-2.0",
+                         "versionInfo":  "0.2.15"
+                     },
+                     {
+                         "name":  "version_check",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT/Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-version_check-0.9.5",
+                         "licenseDeclared":  "MIT/Apache-2.0",
+                         "versionInfo":  "0.9.5"
+                     },
+                     {
+                         "name":  "walkdir",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Unlicense/MIT",
+                         "SPDXID":  "SPDXRef-Package-walkdir-2.5.1",
+                         "licenseDeclared":  "Unlicense/MIT",
+                         "versionInfo":  "2.5.1"
+                     },
+                     {
+                         "name":  "wasi",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+                         "SPDXID":  "SPDXRef-Package-wasi-0.11.1+wasi-snapshot-preview1",
+                         "licenseDeclared":  "Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT",
+                         "versionInfo":  "0.11.1+wasi-snapshot-preview1"
+                     },
+                     {
+                         "name":  "wasm-bindgen",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-wasm-bindgen-0.2.130",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.2.130"
+                     },
+                     {
+                         "name":  "wasm-bindgen-futures",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-wasm-bindgen-futures-0.4.80",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.4.80"
+                     },
+                     {
+                         "name":  "wasm-bindgen-macro",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-wasm-bindgen-macro-0.2.130",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.2.130"
+                     },
+                     {
+                         "name":  "wasm-bindgen-macro-support",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-wasm-bindgen-macro-support-0.2.130",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.2.130"
+                     },
+                     {
+                         "name":  "wasm-bindgen-shared",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-wasm-bindgen-shared-0.2.130",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.2.130"
+                     },
+                     {
+                         "name":  "web-sys",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-web-sys-0.3.107",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.3.107"
+                     },
+                     {
+                         "name":  "web-time",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-web-time-0.2.4",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.2.4"
+                     },
+                     {
+                         "name":  "webpki-roots",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "CDLA-Permissive-2.0",
+                         "SPDXID":  "SPDXRef-Package-webpki-roots-0.26.11",
+                         "licenseDeclared":  "CDLA-Permissive-2.0",
+                         "versionInfo":  "0.26.11"
+                     },
+                     {
+                         "name":  "webpki-roots",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "CDLA-Permissive-2.0",
+                         "SPDXID":  "SPDXRef-Package-webpki-roots-1.0.12",
+                         "licenseDeclared":  "CDLA-Permissive-2.0",
+                         "versionInfo":  "1.0.12"
+                     },
+                     {
+                         "name":  "wgpu",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-wgpu-0.20.1",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.20.1"
+                     },
+                     {
+                         "name":  "wgpu-core",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-wgpu-core-0.21.1",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.21.1"
+                     },
+                     {
+                         "name":  "wgpu-hal",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-wgpu-hal-0.21.1",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.21.1"
+                     },
+                     {
+                         "name":  "wgpu-types",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-wgpu-types-0.20.0",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.20.0"
+                     },
+                     {
+                         "name":  "widestring",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-widestring-1.2.1",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "1.2.1"
+                     },
+                     {
+                         "name":  "winapi",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT/Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-winapi-0.3.9",
+                         "licenseDeclared":  "MIT/Apache-2.0",
+                         "versionInfo":  "0.3.9"
+                     },
+                     {
+                         "name":  "winapi-i686-pc-windows-gnu",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT/Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-winapi-i686-pc-windows-gnu-0.4.0",
+                         "licenseDeclared":  "MIT/Apache-2.0",
+                         "versionInfo":  "0.4.0"
+                     },
+                     {
+                         "name":  "winapi-util",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Unlicense OR MIT",
+                         "SPDXID":  "SPDXRef-Package-winapi-util-0.1.11",
+                         "licenseDeclared":  "Unlicense OR MIT",
+                         "versionInfo":  "0.1.11"
+                     },
+                     {
+                         "name":  "winapi-x86_64-pc-windows-gnu",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT/Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-winapi-x86_64-pc-windows-gnu-0.4.0",
+                         "licenseDeclared":  "MIT/Apache-2.0",
+                         "versionInfo":  "0.4.0"
+                     },
+                     {
+                         "name":  "windows",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-windows-0.52.0",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.52.0"
+                     },
+                     {
+                         "name":  "windows-core",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-windows-core-0.52.0",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.52.0"
+                     },
+                     {
+                         "name":  "windows-link",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-windows-link-0.2.1",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.2.1"
+                     },
+                     {
+                         "name":  "windows-sys",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-windows-sys-0.45.0",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.45.0"
+                     },
+                     {
+                         "name":  "windows-sys",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-windows-sys-0.48.0",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.48.0"
+                     },
+                     {
+                         "name":  "windows-sys",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-windows-sys-0.52.0",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.52.0"
+                     },
+                     {
+                         "name":  "windows-sys",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-windows-sys-0.61.2",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.61.2"
+                     },
+                     {
+                         "name":  "windows-targets",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-windows-targets-0.42.2",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.42.2"
+                     },
+                     {
+                         "name":  "windows-targets",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-windows-targets-0.48.5",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.48.5"
+                     },
+                     {
+                         "name":  "windows-targets",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-windows-targets-0.52.6",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.52.6"
+                     },
+                     {
+                         "name":  "windows_aarch64_gnullvm",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-windows_aarch64_gnullvm-0.42.2",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.42.2"
+                     },
+                     {
+                         "name":  "windows_aarch64_gnullvm",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-windows_aarch64_gnullvm-0.48.5",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.48.5"
+                     },
+                     {
+                         "name":  "windows_aarch64_gnullvm",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-windows_aarch64_gnullvm-0.52.6",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.52.6"
+                     },
+                     {
+                         "name":  "windows_aarch64_msvc",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-windows_aarch64_msvc-0.42.2",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.42.2"
+                     },
+                     {
+                         "name":  "windows_aarch64_msvc",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-windows_aarch64_msvc-0.48.5",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.48.5"
+                     },
+                     {
+                         "name":  "windows_aarch64_msvc",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-windows_aarch64_msvc-0.52.6",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.52.6"
+                     },
+                     {
+                         "name":  "windows_i686_gnu",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-windows_i686_gnu-0.42.2",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.42.2"
+                     },
+                     {
+                         "name":  "windows_i686_gnu",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-windows_i686_gnu-0.48.5",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.48.5"
+                     },
+                     {
+                         "name":  "windows_i686_gnu",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-windows_i686_gnu-0.52.6",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.52.6"
+                     },
+                     {
+                         "name":  "windows_i686_gnullvm",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-windows_i686_gnullvm-0.52.6",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.52.6"
+                     },
+                     {
+                         "name":  "windows_i686_msvc",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-windows_i686_msvc-0.42.2",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.42.2"
+                     },
+                     {
+                         "name":  "windows_i686_msvc",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-windows_i686_msvc-0.48.5",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.48.5"
+                     },
+                     {
+                         "name":  "windows_i686_msvc",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-windows_i686_msvc-0.52.6",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.52.6"
+                     },
+                     {
+                         "name":  "windows_x86_64_gnu",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-windows_x86_64_gnu-0.42.2",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.42.2"
+                     },
+                     {
+                         "name":  "windows_x86_64_gnu",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-windows_x86_64_gnu-0.48.5",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.48.5"
+                     },
+                     {
+                         "name":  "windows_x86_64_gnu",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-windows_x86_64_gnu-0.52.6",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.52.6"
+                     },
+                     {
+                         "name":  "windows_x86_64_gnullvm",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-windows_x86_64_gnullvm-0.42.2",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.42.2"
+                     },
+                     {
+                         "name":  "windows_x86_64_gnullvm",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-windows_x86_64_gnullvm-0.48.5",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.48.5"
+                     },
+                     {
+                         "name":  "windows_x86_64_gnullvm",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-windows_x86_64_gnullvm-0.52.6",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.52.6"
+                     },
+                     {
+                         "name":  "windows_x86_64_msvc",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-windows_x86_64_msvc-0.42.2",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.42.2"
+                     },
+                     {
+                         "name":  "windows_x86_64_msvc",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-windows_x86_64_msvc-0.48.5",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.48.5"
+                     },
+                     {
+                         "name":  "windows_x86_64_msvc",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-windows_x86_64_msvc-0.52.6",
+                         "licenseDeclared":  "MIT OR Apache-2.0",
+                         "versionInfo":  "0.52.6"
+                     },
+                     {
+                         "name":  "winit",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0",
+                         "SPDXID":  "SPDXRef-Package-winit-0.29.15",
+                         "licenseDeclared":  "Apache-2.0",
+                         "versionInfo":  "0.29.15"
+                     },
+                     {
+                         "name":  "winnow",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-winnow-1.0.5",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "1.0.5"
+                     },
+                     {
+                         "name":  "write16",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0 OR MIT",
+                         "SPDXID":  "SPDXRef-Package-write16-1.0.0",
+                         "licenseDeclared":  "Apache-2.0 OR MIT",
+                         "versionInfo":  "1.0.0"
+                     },
+                     {
+                         "name":  "writeable",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Unicode-3.0",
+                         "SPDXID":  "SPDXRef-Package-writeable-0.6.4",
+                         "licenseDeclared":  "Unicode-3.0",
+                         "versionInfo":  "0.6.4"
+                     },
+                     {
+                         "name":  "xkbcommon-dl",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-xkbcommon-dl-0.4.2",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "0.4.2"
+                     },
+                     {
+                         "name":  "xkeysym",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0 OR Zlib",
+                         "SPDXID":  "SPDXRef-Package-xkeysym-0.2.1",
+                         "licenseDeclared":  "MIT OR Apache-2.0 OR Zlib",
+                         "versionInfo":  "0.2.1"
+                     },
+                     {
+                         "name":  "xml-rs",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-xml-rs-0.8.29",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "0.8.29"
+                     },
+                     {
+                         "name":  "yoke",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Unicode-3.0",
+                         "SPDXID":  "SPDXRef-Package-yoke-0.8.4",
+                         "licenseDeclared":  "Unicode-3.0",
+                         "versionInfo":  "0.8.4"
+                     },
+                     {
+                         "name":  "yoke-derive",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Unicode-3.0",
+                         "SPDXID":  "SPDXRef-Package-yoke-derive-0.8.4",
+                         "licenseDeclared":  "Unicode-3.0",
+                         "versionInfo":  "0.8.4"
+                     },
+                     {
+                         "name":  "zerocopy",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "BSD-2-Clause OR Apache-2.0 OR MIT",
+                         "SPDXID":  "SPDXRef-Package-zerocopy-0.8.65",
+                         "licenseDeclared":  "BSD-2-Clause OR Apache-2.0 OR MIT",
+                         "versionInfo":  "0.8.65"
+                     },
+                     {
+                         "name":  "zerocopy-derive",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "BSD-2-Clause OR Apache-2.0 OR MIT",
+                         "SPDXID":  "SPDXRef-Package-zerocopy-derive-0.8.65",
+                         "licenseDeclared":  "BSD-2-Clause OR Apache-2.0 OR MIT",
+                         "versionInfo":  "0.8.65"
+                     },
+                     {
+                         "name":  "zerofrom",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Unicode-3.0",
+                         "SPDXID":  "SPDXRef-Package-zerofrom-0.1.8",
+                         "licenseDeclared":  "Unicode-3.0",
+                         "versionInfo":  "0.1.8"
+                     },
+                     {
+                         "name":  "zerofrom-derive",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Unicode-3.0",
+                         "SPDXID":  "SPDXRef-Package-zerofrom-derive-0.1.8",
+                         "licenseDeclared":  "Unicode-3.0",
+                         "versionInfo":  "0.1.8"
+                     },
+                     {
+                         "name":  "zeroize",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Apache-2.0 OR MIT",
+                         "SPDXID":  "SPDXRef-Package-zeroize-1.9.2",
+                         "licenseDeclared":  "Apache-2.0 OR MIT",
+                         "versionInfo":  "1.9.2"
+                     },
+                     {
+                         "name":  "zerotrie",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Unicode-3.0",
+                         "SPDXID":  "SPDXRef-Package-zerotrie-0.2.5",
+                         "licenseDeclared":  "Unicode-3.0",
+                         "versionInfo":  "0.2.5"
+                     },
+                     {
+                         "name":  "zerovec",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Unicode-3.0",
+                         "SPDXID":  "SPDXRef-Package-zerovec-0.11.9",
+                         "licenseDeclared":  "Unicode-3.0",
+                         "versionInfo":  "0.11.9"
+                     },
+                     {
+                         "name":  "zerovec-derive",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Unicode-3.0",
+                         "SPDXID":  "SPDXRef-Package-zerovec-derive-0.11.7",
+                         "licenseDeclared":  "Unicode-3.0",
+                         "versionInfo":  "0.11.7"
+                     },
+                     {
+                         "name":  "zlib-rs",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "Zlib",
+                         "SPDXID":  "SPDXRef-Package-zlib-rs-0.6.9",
+                         "licenseDeclared":  "Zlib",
+                         "versionInfo":  "0.6.9"
+                     },
+                     {
+                         "name":  "zmij",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT",
+                         "SPDXID":  "SPDXRef-Package-zmij-1.0.23",
+                         "licenseDeclared":  "MIT",
+                         "versionInfo":  "1.0.23"
+                     },
+                     {
+                         "name":  "zstd",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "BSD-3-Clause",
+                         "SPDXID":  "SPDXRef-Package-zstd-0.13.6",
+                         "licenseDeclared":  "BSD-3-Clause",
+                         "versionInfo":  "0.13.6"
+                     },
+                     {
+                         "name":  "zstd-safe",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "BSD-3-Clause",
+                         "SPDXID":  "SPDXRef-Package-zstd-safe-7.4.2",
+                         "licenseDeclared":  "BSD-3-Clause",
+                         "versionInfo":  "7.4.2"
+                     },
+                     {
+                         "name":  "zstd-sys",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "BSD-3-Clause AND BSD-2-Clause",
+                         "SPDXID":  "SPDXRef-Package-zstd-sys-2.2.0+zstd.1.6.0",
+                         "licenseDeclared":  "BSD-3-Clause AND BSD-2-Clause",
+                         "versionInfo":  "2.2.0+zstd.1.6.0"
+                     },
+                     {
+                         "name":  "zune-core",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0 OR Zlib",
+                         "SPDXID":  "SPDXRef-Package-zune-core-0.5.3",
+                         "licenseDeclared":  "MIT OR Apache-2.0 OR Zlib",
+                         "versionInfo":  "0.5.3"
+                     },
+                     {
+                         "name":  "zune-jpeg",
+                         "downloadLocation":  "registry+https://github.com/rust-lang/crates.io-index",
+                         "filesAnalyzed":  false,
+                         "licenseConcluded":  "MIT OR Apache-2.0 OR Zlib",
+                         "SPDXID":  "SPDXRef-Package-zune-jpeg-0.5.15",
+                         "licenseDeclared":  "MIT OR Apache-2.0 OR Zlib",
+                         "versionInfo":  "0.5.15"
+                     }
+                 ]
+}

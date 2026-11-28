@@ -31,5 +31,13 @@ jobs:
         if: matrix.os == 'ubuntu-latest'
         run: cargo clippy --workspace --all-targets -- -D warnings
 
+      - name: Install cargo-deny
+        if: matrix.os == 'ubuntu-latest'
+        uses: taiki-e/install-action@cargo-deny
+
+      - name: Run cargo deny check
+        if: matrix.os == 'ubuntu-latest'
+        run: cargo deny check
+
       - name: Run Workspace Tests
         run: cargo test --workspace --verbose

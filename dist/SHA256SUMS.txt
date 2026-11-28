@@ -1,0 +1,4 @@
+﻿68024496f67ad711e1376446c7bb29685ac5c60e499d1d908073b15dfef8853e *tulpar-browser.exe
+d50fb4ca4efa1db335b9af7d52c37c5bb94feb2f508a9e76f9b1873a544c9e3b *tulpar-browser-v0.1.0-windows-x86_64.zip
+a67f27fddbce1802fe3e6e07e46ffe6f5ef65b62a5653043a9f5447c1b50f238 *tulpar-browser-sbom-cyclonedx.json
+9838457eee9156b98d1d3854a9088a84c98563cda7d9e6e572c7f45b94ace25d *tulpar-browser-sbom-spdx.json

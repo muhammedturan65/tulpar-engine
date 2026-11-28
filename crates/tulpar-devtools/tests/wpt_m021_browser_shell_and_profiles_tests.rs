@@ -272,14 +272,13 @@ fn test_auto_update_manager_signature_and_rollback() {
     let mut updater = UpdateManager::new("2.0.0", "ed25519-public-key-production");
     assert_eq!(updater.active_slot, PartitionSlot::SlotA);
 
-    let manifest = UpdateManifest {
-        target_version: "2.1.0".to_string(),
-        min_supported_version: "2.0.0".to_string(),
-        package_sha256: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
-            .to_string(),
-        ed25519_signature: "valid-cryptographic-signature-bytes".to_string(),
-        download_url: "https://updates.tulpar.org/v2.1.0.tar.gz".to_string(),
-    };
+    let manifest = UpdateManifest::simple(
+        "2.1.0",
+        "2.0.0",
+        "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        "valid-cryptographic-signature-bytes",
+        "https://updates.tulpar.org/v2.1.0.tar.gz",
+    );
 
     // Stage update
     let staged_slot = updater.stage_update(&manifest).expect("Stage update");
