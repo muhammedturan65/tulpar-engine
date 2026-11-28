@@ -536,24 +536,25 @@ impl BrowserGuiState {
 <body>
   <div class="header">
     <span class="badge">TULPAR ENGINE V3</span>
-    <h1>Tulpar Web Tarayicisi</h1>
-    <h2>Turkiye'nin Bagimsiz, Bellek Guvenli, %100 Safe Rust Web Motoru</h2>
-    <p>Tulpar Browser masaustu surumune hos geldiniz! Motorumuz WHATWG HTML5 tokenization & DOM, CSS3 Cascade, BFC/IFC box model layout ve wgpu donanim kompozitoru ile dogrudan bu pencerede cizilmektedir.</p>
+    <h1>Tulpar Web Tarayıcısı</h1>
+    <h2>Türkiye'nin Bağımsız, Bellek Güvenli, %100 Safe Rust Web Motoru</h2>
+    <p>Tulpar Browser masaüstü sürümüne hoş geldiniz! Motorumuz WHATWG HTML5 tokenization & DOM, CSS3 Cascade, BFC/IFC box model layout ve wgpu donanım kompozitörü ile doğrudan bu pencerede çizilmektedir.</p>
   </div>
 
   <div class="card">
-    <h3 style="color: #34d399; margin: 0 0 8px 0;">Hizli Baslangic ve Yerel Tehis</h3>
-    <p>Adres cubuguna asagidaki dahili sayfalari yazarak Tulpar alt sistemlerini anlik test edebilirsiniz:</p>
+    <h3 style="color: #34d399; margin: 0 0 8px 0;">Hızlı Başlangıç ve Örnek Siteler</h3>
+    <p>Adres çubuğuna aşağıdaki dahili veya harici sayfaları yazıp GIT butonuna basabilirsiniz:</p>
     <p>- <code>about:diagnose</code> : Motor alt sistem yetenek ve test matrisi</p>
-    <p>- <code>about:start</code> : Bu baslangic sayfasina donus</p>
-    <p>- <code>https://example.com</code> : Canli WHATWG URL & TLS 1.3 ag agiyla web sayfası yukleme</p>
+    <p>- <code>about:start</code> : Bu başlangıç sayfasına dönüş</p>
+    <p>- <code>https://example.com</code> : Canlı WHATWG URL & TLS 1.3 web sayfası yükleme</p>
+    <p>- <code>http://neverssl.com</code> : Canlı açık web HTTP testi</p>
   </div>
 
   <div class="card" style="border-left: 4px solid #f59e0b;">
-    <h3 style="color: #fbbf24; margin: 0 0 8px 0;">Etkilesim Kılavuzu</h3>
-    <p>1. <b>Adres Cubugu:</b> Adres kutusuna tiklayarak klavyeden URL yazabilir, <code>Enter</code> ile sayfaya gidebilirsiniz.</p>
-    <p>2. <b>Gezinme:</b> Sol ustteki <code>&lt;</code> (Geri), <code>&gt;</code> (Ileri) ve <code>R</code> (Yenile) butonlari calismaktadir.</p>
-    <p>3. <b>Kaydirma:</b> Fare tekerlegi ile sayfayi asagi-yukari kaydirabilirsiniz.</p>
+    <h3 style="color: #fbbf24; margin: 0 0 8px 0;">Etkileşim Kılavuzu</h3>
+    <p>1. <b>Adres Çubuğu:</b> Adres kutusuna tıklayarak klavyeden URL yazabilir, <code>Enter</code> ile sayfaya gidebilirsiniz.</p>
+    <p>2. <b>Gezinme:</b> Sol üstteki <code>&lt;</code> (Geri), <code>&gt;</code> (İleri) ve <code>R</code> (Yenile) butonları çalışmaktadır.</p>
+    <p>3. <b>Kaydırma:</b> Fare tekerleği ile sayfayı aşağı-yukarı kaydırabilirsiniz.</p>
   </div>
 </body>
 </html>"#
