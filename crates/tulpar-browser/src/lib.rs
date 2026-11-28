@@ -2,6 +2,9 @@
 
 pub mod benchmark;
 pub mod extensions;
+pub mod gui;
+
+pub use gui::{run_desktop_browser, BrowserGuiState};
 
 pub use extensions::{
     ActionConfig, BackgroundConfig, CompatibilityStatus, ContentScriptConfig,

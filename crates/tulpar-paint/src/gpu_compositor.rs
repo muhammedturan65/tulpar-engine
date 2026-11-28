@@ -208,6 +208,46 @@ impl GpuCompositor {
                 DisplayItem::PopOpacity if opacity_stack.len() > 1 => {
                     opacity_stack.pop();
                 }
+                DisplayItem::DrawText {
+                    rect,
+                    text,
+                    font_size,
+                    color,
+                } => {
+                    let eff_opacity = *opacity_stack.last().unwrap_or(&1.0);
+                    let scale = (font_size / 10.0).max(1.0);
+                    let mut cur_x = rect.origin.x;
+                    let cur_y = rect.origin.y;
+
+                    for ch in text.chars() {
+                        if ch == ' ' {
+                            cur_x += 4.0 * scale;
+                            continue;
+                        }
+
+                        let glyph_bits = crate::rasterizer::get_glyph_bitmap(ch);
+                        for (row, bits) in glyph_bits.iter().enumerate() {
+                            for col in 0..5 {
+                                if (bits & (1 << (4 - col))) != 0 {
+                                    let px = cur_x + col as f32 * scale;
+                                    let py = cur_y + row as f32 * scale;
+                                    let pixel_rect = Rect::new(
+                                        tulpar_core::Point::new(px, py),
+                                        tulpar_core::Size::new(scale, scale),
+                                    );
+                                    self.append_quad(
+                                        &mut cmd,
+                                        &pixel_rect,
+                                        color,
+                                        eff_opacity,
+                                        active_clip,
+                                    );
+                                }
+                            }
+                        }
+                        cur_x += 6.0 * scale;
+                    }
+                }
                 _ => {}
             }
         }

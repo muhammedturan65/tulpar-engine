@@ -25,6 +25,12 @@ use benchmark::BenchmarkSuite;
 fn main() {
     let args: Vec<String> = env::args().collect();
 
+    if let Some(pos) = args.iter().position(|arg| arg == "--gui" || arg == "-g") {
+        let initial_url = args.get(pos + 1).cloned();
+        tulpar_browser::run_desktop_browser(initial_url);
+        return;
+    }
+
     if args.iter().any(|arg| arg == "--benchmark" || arg == "-b") {
         run_benchmarks();
         return;
@@ -617,9 +623,22 @@ fn main() {
         return;
     }
 
-    println!("Tulpar Engine v0.1.0");
-    println!("Usage: tulpar-browser [--benchmark | -b] [--diagnose | -d] [--cdp-diagnostics] [--ui-shell-diagnostics] [--process-diagnostics] [--graphics-diagnostics] [--render-canvas] [--output \"<out.ppm>\"] [--security-status] [--permissions-dump [origin]] [--fetch \"<url>\"] [--navigate \"<url>\"] [--storage-dump \"<origin>\"] [--clear-data \"<origin>\"] [--parse-html \"<html...>\"] [--parse-css \"<css...>\"] [--layout \"<html...>\" [--css \"<css...>\"]] [--paint \"<html...>\" [--css \"<css...>\"]] [--eval \"<js...>\"] [--eval-dom \"<html...>\" \"<js...>\"] [--version | -v]");
-    println!("\nRun with '--diagnose' to view the subsystem capability and conformance matrix.");
+    if args.iter().any(|arg| arg == "--help" || arg == "-h") {
+        println!("Tulpar Engine v0.1.0 (Independent Rust Web Browser Engine)");
+        println!("Usage: tulpar-browser [--gui [url]] [--benchmark | -b] [--diagnose | -d] [--cdp-diagnostics] [--ui-shell-diagnostics] [--process-diagnostics] [--graphics-diagnostics] [--render-canvas] [--output \"<out.ppm>\"] [--security-status] [--permissions-dump [origin]] [--fetch \"<url>\"] [--navigate \"<url>\"] [--storage-dump \"<origin>\"] [--clear-data \"<origin>\"] [--parse-html \"<html...>\"] [--parse-css \"<css...>\"] [--layout \"<html...>\" [--css \"<css...>\"]] [--paint \"<html...>\" [--css \"<css...>\"]] [--eval \"<js...>\"] [--eval-dom \"<html...>\" \"<js...>\"] [--version | -v] [url]");
+        println!("\nRun with '--diagnose' to view the subsystem capability and conformance matrix.");
+        println!("Run with no arguments or '--gui' to launch the interactive desktop browser window.");
+        return;
+    }
+
+    // Default entry point: When double-clicked or launched with URL / no flags -> Open Desktop GUI Window!
+    let initial_url = if args.len() > 1 && !args[1].starts_with('-') {
+        Some(args[1].clone())
+    } else {
+        None
+    };
+
+    tulpar_browser::run_desktop_browser(initial_url);
 }
 
 fn run_benchmarks() {

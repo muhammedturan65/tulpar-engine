@@ -398,7 +398,7 @@ fn intersect_rects(a: &Rect<f32>, b: &Rect<f32>) -> Rect<f32> {
 }
 
 /// Simple 5x7 bitmap representation for ASCII glyphs.
-fn get_glyph_bitmap(ch: char) -> [u8; 7] {
+pub(crate) fn get_glyph_bitmap(ch: char) -> [u8; 7] {
     match ch.to_ascii_uppercase() {
         'A' => [0x0E, 0x11, 0x11, 0x1F, 0x11, 0x11, 0x11],
         'B' => [0x1E, 0x11, 0x11, 0x1E, 0x11, 0x11, 0x1E],

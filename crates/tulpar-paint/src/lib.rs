@@ -62,3 +62,4 @@ pub use webgpu::{Gpu, GpuAdapter, GpuCanvasContext, GpuDevice, GpuError};
 pub use wgpu_renderer::{WgpuError, WgpuRenderer};
 pub use window::LiveWinitWindow;
 pub use wgpu;
+pub use winit;

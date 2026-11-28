@@ -1,4 +1,4 @@
-﻿68024496f67ad711e1376446c7bb29685ac5c60e499d1d908073b15dfef8853e *tulpar-browser.exe
-d50fb4ca4efa1db335b9af7d52c37c5bb94feb2f508a9e76f9b1873a544c9e3b *tulpar-browser-v0.1.0-windows-x86_64.zip
+﻿11f85eb023b18893ac35b2545af449adcd7aa6dde0491e9597507f8503a52769 *tulpar-browser.exe
+ce7b46d241f46dccda5746d0a99aebf83146499995481cc37a1e435e836c1534 *tulpar-browser-v0.1.0-windows-x86_64.zip
 a67f27fddbce1802fe3e6e07e46ffe6f5ef65b62a5653043a9f5447c1b50f238 *tulpar-browser-sbom-cyclonedx.json
 9838457eee9156b98d1d3854a9088a84c98563cda7d9e6e572c7f45b94ace25d *tulpar-browser-sbom-spdx.json
